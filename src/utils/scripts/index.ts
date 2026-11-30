@@ -696,3 +696,5 @@ export * from './prospectTargetingGuided.ts';
 export { getMonthlyCommercialMonth, isMonthlyCommercialMonthValid, formatMonthlyCommercialMonth } from './monthlyCommercial.ts';
 
 export { buildFlexibleQuoteLines, getQuoteFixedTotals, isQuoteFixedLine, validateQuoteComposition } from './quoteComposition.ts';
+export { getQuoteInvoiceCandidates } from './quoteInvoice.ts';
+export type { QuoteInvoiceCandidate } from './quoteInvoice.ts';

@@ -12,7 +12,7 @@ import type {
   StatutCampagne,
   CampaignInvoicePaStatus,
   ClientAccountBillingMode,
-  InvoiceAdjustment,
+  InvoiceAdjustment, InvoiceDraftRecord, InvoiceDraftSnapshot, QuoteAllocation,
   BillingPreview,
 } from '../../utils/types/index.ts';
 
@@ -101,7 +101,7 @@ export const transfererAgentService = async (
 
 export const downloadCampagneFacturXDocumentService = async (
   idCampagne: number,
-  payload: { adjustments?: InvoiceAdjustment[]; date_debut: string; date_fin: string; mode?: string; lot_quantity?: number; account_quantity?: number; account_mode?: ClientAccountBillingMode }
+  payload: { adjustments?: InvoiceAdjustment[]; manual_only?: boolean; invoice_key?: string; invoice_kind?: 'standard' | 'advance' | 'final'; date_debut: string; date_fin: string; mode?: string; lot_quantity?: number; account_quantity?: number; account_mode?: ClientAccountBillingMode }
 ): Promise<Blob> => {
   const response = await axios.post(`/campagnes/${idCampagne}/facturation/factur-x`, payload, {
     headers: {
@@ -116,7 +116,7 @@ export const downloadCampagneFacturXDocumentService = async (
 
 export const sendCampagneFacturationEmailService = async (
   idCampagne: number,
-  payload: { adjustments?: InvoiceAdjustment[]; date_debut: string; date_fin: string; recipient_email: string; account_quantity?: number; account_mode?: ClientAccountBillingMode }
+  payload: { adjustments?: InvoiceAdjustment[]; manual_only?: boolean; invoice_key?: string; invoice_kind?: 'standard' | 'advance' | 'final'; date_debut: string; date_fin: string; recipient_email: string; account_quantity?: number; account_mode?: ClientAccountBillingMode }
 ): Promise<{ success: boolean; message?: string }> => {
   const response: AxiosResponse<{ success: boolean; message?: string }> = await postRequest(
     `/campagnes/${idCampagne}/facturation/email`,
@@ -128,13 +128,14 @@ export const sendCampagneFacturationEmailService = async (
 
 export const getCampagneFacturationPaStatusService = async (
   idCampagne: number,
-  params: { date_debut: string; date_fin: string; refresh?: boolean },
+  params: { date_debut: string; date_fin: string; refresh?: boolean; invoice_key?: string },
 ): Promise<CampaignInvoicePaStatus | null> => {
   const searchParams = new URLSearchParams({
     date_debut: params.date_debut,
     date_fin: params.date_fin,
   });
   if (params.refresh) searchParams.set('refresh', 'true');
+  if (params.invoice_key) searchParams.set('invoice_key', params.invoice_key);
 
   const response: AxiosResponse<ApiResponse<CampaignInvoicePaStatus | null>> = await getRequest(
     `/campagnes/${idCampagne}/facturation/pa?${searchParams.toString()}`,
@@ -148,7 +149,7 @@ export const getCampagneFacturationPaStatusService = async (
 
 export const issueCampagneFacturationThroughPaService = async (
   idCampagne: number,
-  payload: { adjustments?: InvoiceAdjustment[]; date_debut: string; date_fin: string; account_quantity?: number; account_mode?: ClientAccountBillingMode },
+  payload: { adjustments?: InvoiceAdjustment[]; manual_only?: boolean; invoice_key?: string; invoice_kind?: 'standard' | 'advance' | 'final'; date_debut: string; date_fin: string; account_quantity?: number; account_mode?: ClientAccountBillingMode },
 ): Promise<CampaignInvoicePaStatus> => {
   const response: AxiosResponse<ApiResponse<CampaignInvoicePaStatus>> = await postRequest(
     `/campagnes/${idCampagne}/facturation/pa`,
@@ -163,7 +164,7 @@ export const issueCampagneFacturationThroughPaService = async (
 
 export const testCampagneFacturationThroughPaService = async (
   idCampagne: number,
-  payload: { adjustments?: InvoiceAdjustment[]; date_debut: string; date_fin: string; account_quantity?: number; account_mode?: ClientAccountBillingMode },
+  payload: { adjustments?: InvoiceAdjustment[]; manual_only?: boolean; invoice_key?: string; invoice_kind?: 'standard' | 'advance' | 'final'; date_debut: string; date_fin: string; account_quantity?: number; account_mode?: ClientAccountBillingMode },
 ): Promise<CampaignInvoicePaStatus> => {
   const response: AxiosResponse<ApiResponse<CampaignInvoicePaStatus>> = await postRequest(
     `/campagnes/${idCampagne}/facturation/pa/test`,
@@ -176,9 +177,37 @@ export const testCampagneFacturationThroughPaService = async (
   return response.data.data;
 };
 
-export const getCampagneFacturationPreviewService = async (idCampagne: number, period: { date_debut: string; date_fin: string }): Promise<BillingPreview> => {
+export const getCampagneFacturationPreviewService = async (idCampagne: number, period: { date_debut: string; date_fin: string; invoice_key?: string }): Promise<BillingPreview> => {
   const query = new URLSearchParams(period);
   const response: AxiosResponse<ApiResponse<BillingPreview>> = await getRequest(`/campagnes/${idCampagne}/facturation/preview?${query.toString()}`);
   if (response.data.success && response.data.data) return response.data.data;
   throw new Error(response.data.message || 'Impossible de charger l’aperçu de facturation.');
+};
+
+export const listCampagneInvoicesService = async (idCampagne: number, period: { date_debut: string; date_fin: string }): Promise<CampaignInvoicePaStatus[]> => {
+  const response: AxiosResponse<ApiResponse<CampaignInvoicePaStatus[]>> = await getRequest(`/campagnes/${idCampagne}/facturation/invoices?${new URLSearchParams(period).toString()}`);
+  if (!response.data.success || !response.data.data) throw new Error('Impossible de charger les factures de cette période.');
+  return response.data.data;
+};
+
+export const listInvoiceDraftsService = async (id: number, period: { date_debut: string; date_fin: string }): Promise<InvoiceDraftRecord[]> => {
+  const result: AxiosResponse<ApiResponse<InvoiceDraftRecord[]>> = await getRequest(`/campagnes/${id}/facturation/brouillons?${new URLSearchParams(period).toString()}`);
+  if (!result.data.success || !result.data.data) throw new Error('Impossible de charger les brouillons.');
+  return result.data.data;
+};
+export const saveInvoiceDraftService = async (id: number, key: string, payload: { date_debut: string; date_fin: string; revision: number; snapshot: InvoiceDraftSnapshot }): Promise<{ id: string; revision: number }> => {
+  const result: AxiosResponse<ApiResponse<{ id: string; revision: number }>> = await putRequest(`/campagnes/${id}/facturation/brouillons/${key}`, payload);
+  if (!result.data.success || !result.data.data) throw new Error('Impossible de sauvegarder le brouillon.');
+  return result.data.data;
+};
+
+export const getQuoteAllocationsService = async (id: number, quoteId: string, refresh = false): Promise<QuoteAllocation[]> => {
+  const result: AxiosResponse<ApiResponse<QuoteAllocation[]>> = await getRequest(`/campagnes/${id}/facturation/devis/${encodeURIComponent(quoteId)}/allocations${refresh ? '?refresh=true' : ''}`);
+  if (!result.data.success || !result.data.data) throw new Error('Impossible de consulter les montants déjà facturés.');
+  return result.data.data;
+};
+
+export const recordInvoicePaymentService = async (campaignId: number, invoiceId: number, payload: { id: string; amount: number; paid_date: string }): Promise<void> => {
+  const response: AxiosResponse<ApiResponse<{ id: string }>> = await postRequest(`/campagnes/${campaignId}/facturation/invoices/${invoiceId}/payments`, payload);
+  if (!response.data.success) throw new Error(response.data.message || 'Impossible d’enregistrer le règlement.');
 };

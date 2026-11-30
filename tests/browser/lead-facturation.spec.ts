@@ -531,8 +531,137 @@ test('en décembre une campagne arrêtée permet de ressortir novembre avec ses 
   await expect(page.getByLabel('Libellé 1', { exact: true })).toHaveValue('Pénalité novembre');
   await expect(page.getByLabel('Commentaire 1', { exact: true })).toHaveValue('Commentaire original');
   await expect(page.getByRole('button', { name: 'Ajouter un ajustement' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Facture réelle émise' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Facture réelle émise' })).toHaveCount(0);
   await page.getByRole('button', { name: /Télécharger la facture/ }).click();
   await expect.poll(() => downloaded).toMatchObject({ date_debut: '2026-11-01', date_fin: '2026-11-30', adjustments });
   expect(unhandled).toEqual([]);
+});
+
+test('reprend une prestation du devis pour une facture sans activité', async ({ page }) => {
+  let savedDraft: { id: string; id_campagne: number; period_start: string; period_end: string; revision: number; snapshot: unknown; updated_at: string } | null = null;
+  const quote = { id: 'quote-1', title: 'Forfait projet', revision: 2, created_at: '', updated_at: '', snapshot: {
+    version: 1, selectedTemplateIds: [], campaignType: 'qualified_appointment', commercialCommissionRate: null, appointmentRate: null, appointmentDescription: '', customClauses: [], thirdPartyServices: [],
+    formState: { companyName: 'Client test', contactName: '', contactRole: '', email: '', phone: '', needSummary: '', objective: '', budgetBand: '<3k', timeline: '', billingRhythm: 'commande', engagement: 'mission_unique', commercialConditions: '' },
+    projectSections: [{ id: 'p', title: 'Projet', lines: [{ id: 'l', label: 'Mise en place', description: 'Déploiement', included: false, amount: 500 }] }],
+  } };
+  await installApiRoute(page, async (route, request) => {
+    if (request.method === 'GET' && request.path === '/campagnes') { await fulfillJson(route, apiSuccess([SALES_CAMPAIGN])); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/preview`) { await fulfillJson(route, apiSuccess({ source: 'ventes', rows: [], stats: { total: { count: 0, total_montant: 0 }, validees: { count: 0, total_montant: 0 }, enAttente: { count: 0, total_montant: 0 }, annulees: { count: 0, total_montant: 0 }, frigo: { count: 0, total_montant: 0 } } })); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/pa`) { await fulfillJson(route, apiSuccess(null)); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/invoices`) { await fulfillJson(route, apiSuccess([])); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/brouillons`) { await fulfillJson(route, apiSuccess(savedDraft ? [savedDraft] : [])); return true; }
+    if (request.method === 'PUT' && request.path.startsWith(`/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/brouillons/`)) {
+      const payload = route.request().postDataJSON() as { date_debut: string; date_fin: string; revision: number; snapshot: unknown };
+      savedDraft = { id: request.path.split('/').at(-1) ?? '', id_campagne: SALES_CAMPAIGN.id_campagne, period_start: payload.date_debut, period_end: payload.date_fin, revision: payload.revision + 1, snapshot: payload.snapshot, updated_at: '2026-11-30' };
+      await fulfillJson(route, apiSuccess({ id: savedDraft.id, revision: savedDraft.revision })); return true;
+    }
+    if (request.method === 'GET' && request.path === '/devis/brouillons') { await fulfillJson(route, apiSuccess([quote])); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/devis/quote-1/allocations`) { await fulfillJson(route, apiSuccess([])); return true; }
+    if (request.method === 'GET' && request.path === '/devis/brouillons/quote-1') { await fulfillJson(route, apiSuccess(quote)); return true; }
+    return false;
+  });
+  await page.goto('/commercial/facturation');
+  await page.getByRole('button', { name: 'Nouvelle facture' }).click();
+  await page.getByText('Composition de la facture').locator('..').locator('select').selectOption('manual');
+  await page.getByRole('button', { name: 'Charger les devis' }).click();
+  await page.getByLabel('Devis à reprendre').selectOption('quote-1');
+  await expect(page.getByText('Client du devis :')).toContainText('Client test');
+  await page.getByRole('button', { name: 'Ajouter cette ligne' }).click();
+  await expect(page.getByLabel('Libellé 1')).toHaveValue('Mise en place');
+  await expect(page.getByLabel('Valeur 1')).toHaveValue('500');
+  await expect(page.getByLabel('Ajustements de facture')).toContainText('500,00');
+  await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click();
+  await expect.poll(() => savedDraft).not.toBeNull();
+  await page.reload();
+  await page.getByRole('button', { name: 'Voir les factures et brouillons' }).click();
+  await page.getByRole('button', { name: /Reprendre le brouillon/ }).click();
+  await expect(page.getByLabel('Libellé 1')).toHaveValue('Mise en place');
+  await expect(page.getByLabel('Valeur 1')).toHaveValue('500');
+});
+
+test('prépare le solde restant après un acompte payé', async ({ page }) => {
+  let sent: Record<string, unknown> | null = null;
+  const quoteId = '96d1a4dd-c42e-4a29-9ac2-7074c2939e11';
+  const quote = { id: quoteId, title: 'Projet', revision: 2, created_at: '', updated_at: '', snapshot: {
+    version: 1, selectedTemplateIds: [], campaignType: 'qualified_appointment', commercialCommissionRate: null, appointmentRate: null, appointmentDescription: '', customClauses: [], thirdPartyServices: [],
+    formState: { companyName: 'Client test', contactName: '', contactRole: '', email: '', phone: '', needSummary: '', objective: '', budgetBand: '<3k', timeline: '', billingRhythm: '50_50', engagement: 'mission_unique', commercialConditions: '' },
+    projectSections: [{ id: 'p', title: 'Projet', lines: [{ id: 'l', label: 'Mise en place', description: '', included: false, amount: 1000 }] }],
+  } };
+  await installApiRoute(page, async (route, request) => {
+    if (request.method === 'GET' && request.path === '/campagnes') { await fulfillJson(route, apiSuccess([SALES_CAMPAIGN])); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/preview`) { await fulfillJson(route, apiSuccess({ source: 'ventes', rows: [], stats: { total: { count: 0, total_montant: 0 }, validees: { count: 0, total_montant: 0 }, enAttente: { count: 0, total_montant: 0 }, annulees: { count: 0, total_montant: 0 }, frigo: { count: 0, total_montant: 0 } } })); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/pa`) { await fulfillJson(route, apiSuccess(null)); return true; }
+    if (request.method === 'GET' && request.path === '/devis/brouillons') { await fulfillJson(route, apiSuccess([quote])); return true; }
+    if (request.method === 'GET' && request.path === `/devis/brouillons/${quoteId}`) { await fulfillJson(route, apiSuccess(quote)); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/devis/${quoteId}/allocations`) { await fulfillJson(route, apiSuccess([{ lineId: 'projet:l', revision: 2, amountHt: 500, invoiceId: 7, invoiceNumber: 'AC-1', periodStart: '2026-10-01', periodEnd: '2026-10-31', issuedAt: '2026-10-31', invoiceKind: 'advance', paymentStatus: 'paid', paidTtc: 600, totalTtc: 600, paymentRefreshed: true }])); return true; }
+    if (request.method === 'POST' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/factur-x`) { sent = route.request().postDataJSON() as Record<string, unknown>; await route.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF-test' }); return true; }
+    return false;
+  });
+  await page.goto('/commercial/facturation');
+  await page.getByRole('button', { name: 'Nouvelle facture' }).click();
+  await page.getByText('Type de facture').locator('..').locator('select').selectOption('final');
+  await page.getByRole('button', { name: 'Charger les devis' }).click();
+  await page.getByLabel('Devis à reprendre').selectOption(quoteId);
+  await expect(page.getByText(/Acompte AC-1/)).toContainText('Payé');
+  await page.getByRole('button', { name: 'Ajouter cette ligne' }).click();
+  await expect(page.getByLabel('Valeur 1')).toHaveValue('500');
+  await expect(page.getByRole('button', { name: 'Créer un document test' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Émettre la facture réelle' })).toHaveCount(0);
+  await expect(page.getByText('Le PDF s’appuie sur la campagne active', { exact: false })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Envoyer la facture par email' })).toBeVisible();
+  await page.getByRole('button', { name: 'Télécharger la facture (pdf format Factur-X)' }).click();
+  await expect.poll(() => sent).toMatchObject({ invoice_kind: 'final', manual_only: true, adjustments: [{ value: 500, quoteSource: { quoteId, lineId: 'projet:l' } }] });
+});
+
+test('enregistre dans USV le règlement d’un acompte local', async ({ page }) => {
+  let recorded: Record<string, unknown> | null = null;
+  const quoteId = '96d1a4dd-c42e-4a29-9ac2-7074c2939e11';
+  const quote = { id: quoteId, title: 'Projet', revision: 2, created_at: '', updated_at: '', snapshot: {
+    version: 1, selectedTemplateIds: [], campaignType: 'qualified_appointment', commercialCommissionRate: null, appointmentRate: null, appointmentDescription: '', customClauses: [], thirdPartyServices: [],
+    formState: { companyName: 'Client test', contactName: '', contactRole: '', email: '', phone: '', needSummary: '', objective: '', budgetBand: '<3k', timeline: '', billingRhythm: '50_50', engagement: 'mission_unique', commercialConditions: '' },
+    projectSections: [{ id: 'p', title: 'Projet', lines: [{ id: 'l', label: 'Mise en place', description: '', included: false, amount: 1000 }] }],
+  } };
+  await installApiRoute(page, async (route, request) => {
+    if (request.method === 'GET' && request.path === '/campagnes') { await fulfillJson(route, apiSuccess([SALES_CAMPAIGN])); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/preview`) { await fulfillJson(route, apiSuccess({ source: 'ventes', rows: [], stats: { total: { count: 0, total_montant: 0 }, validees: { count: 0, total_montant: 0 }, enAttente: { count: 0, total_montant: 0 }, annulees: { count: 0, total_montant: 0 }, frigo: { count: 0, total_montant: 0 } } })); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/pa`) { await fulfillJson(route, apiSuccess(null)); return true; }
+    if (request.method === 'GET' && request.path === '/devis/brouillons') { await fulfillJson(route, apiSuccess([quote])); return true; }
+    if (request.method === 'GET' && request.path === `/devis/brouillons/${quoteId}`) { await fulfillJson(route, apiSuccess(quote)); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/devis/${quoteId}/allocations`) {
+      const payments = recorded ? [{ id: recorded.id, amountTtc: 600, paidDate: recorded.paid_date, authorId: 1, createdAt: '2026-11-30' }] : [];
+      await fulfillJson(route, apiSuccess([{ lineId: 'projet:l', revision: 2, amountHt: 500, invoiceId: 7, invoiceNumber: 'AC-1', periodStart: '2026-10-01', periodEnd: '2026-10-31', issuedAt: '2026-10-31', invoiceKind: 'advance', paymentStatus: recorded ? 'paid' : 'issued', paidTtc: recorded ? 600 : 0, totalTtc: 600, paymentRefreshed: true, paymentSource: 'local', localIssued: true, payments }])); return true;
+    }
+    if (request.method === 'POST' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/invoices/7/payments`) { recorded = route.request().postDataJSON() as Record<string, unknown>; await fulfillJson(route, apiSuccess({ id: recorded.id })); return true; }
+    return false;
+  });
+  await page.goto('/commercial/facturation');
+  await page.getByRole('button', { name: 'Charger les devis' }).click();
+  await page.getByLabel('Devis à reprendre').selectOption(quoteId);
+  await page.getByRole('button', { name: 'Enregistrer un règlement' }).click();
+  await expect(page.getByLabel('Montant reçu TTC')).toHaveValue('600.00');
+  await page.getByRole('button', { name: 'Valider le règlement' }).click();
+  await page.locator('.alert--confirm').getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await expect.poll(() => recorded).toMatchObject({ amount: 600 });
+  await expect(page.getByText(/Acompte AC-1/)).toContainText('Payé');
+});
+
+test('enregistre un règlement sur un acompte sans devis associé', async ({ page }) => {
+  let recorded: Record<string, unknown> | null = null;
+  await installApiRoute(page, async (route, request) => {
+    if (request.method === 'GET' && request.path === '/campagnes') { await fulfillJson(route, apiSuccess([SALES_CAMPAIGN])); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/preview`) { await fulfillJson(route, apiSuccess({ source: 'ventes', rows: [], stats: { total: { count: 0, total_montant: 0 }, validees: { count: 0, total_montant: 0 }, enAttente: { count: 0, total_montant: 0 }, annulees: { count: 0, total_montant: 0 }, frigo: { count: 0, total_montant: 0 } } })); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/pa`) { await fulfillJson(route, apiSuccess(null)); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/invoices`) { await fulfillJson(route, apiSuccess([{ id_campaign_invoice: 7, campaign_id: SALES_CAMPAIGN.id_campagne, invoice_key: 'a', invoice_number: 'AC-1', status: 'issued', invoice_kind: 'advance', local_issued: true, total_ttc: 600, local_paid_ttc: recorded ? 200 : 0, local_payments: recorded ? [{ id: recorded.id, paidDate: recorded.paid_date, amountTtc: 200 }] : [] }])); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/brouillons`) { await fulfillJson(route, apiSuccess([])); return true; }
+    if (request.method === 'POST' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/invoices/7/payments`) { recorded = route.request().postDataJSON() as Record<string, unknown>; await fulfillJson(route, apiSuccess({ id: recorded.id })); return true; }
+    return false;
+  });
+  await page.goto('/commercial/facturation');
+  await page.getByRole('button', { name: 'Voir les factures et brouillons' }).click();
+  await page.getByRole('button', { name: 'Enregistrer un règlement' }).click();
+  await page.getByLabel('Montant reçu TTC').fill('200');
+  await page.getByRole('button', { name: 'Valider le règlement' }).click();
+  await page.locator('.alert--confirm').getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await expect.poll(() => recorded).toMatchObject({ amount: 200 });
+  await expect(page.getByText('Règlements enregistrés')).toBeVisible();
 });

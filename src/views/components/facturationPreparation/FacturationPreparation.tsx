@@ -9,22 +9,89 @@ interface FacturationPreparationProps {
   state: FacturationState;
 }
 
+interface PaymentPanelProps {
+  state: FacturationState;
+  invoiceId: number;
+  invoiceNumber: string | null;
+  totalTtc: number;
+  paidTtc: number | null;
+  localIssued: boolean;
+  invoiceKind: string;
+  payments: Array<{ id: string; paidDate: string; amountTtc: number }>;
+}
+
+function PaymentPanel({ state, invoiceId, invoiceNumber, totalTtc, paidTtc, localIssued, invoiceKind, payments }: PaymentPanelProps): ReactElement {
+  return <>
+    {payments.length > 0 && <details><summary>Règlements enregistrés</summary>{payments.map(payment => <p key={payment.id}>{formatBillingDate(payment.paidDate)} · {formatBillingCurrency(payment.amountTtc)} TTC</p>)}</details>}
+    {localIssued && invoiceKind === 'advance' && ((paidTtc ?? 0) < totalTtc || state.hasPendingInvoicePayment(invoiceId)) && state.paymentDraft?.invoiceId !== invoiceId && <Button style="white" onClick={() => state.startInvoicePayment({ invoiceId, invoiceNumber, totalTtc, paidTtc, paymentSource: 'local' })}>Enregistrer un règlement</Button>}
+    {state.paymentDraft?.invoiceId === invoiceId && <div><label>Montant reçu TTC<input type="number" min="0.01" step="0.01" disabled={state.paymentDraft.locked || state.isRecordingPayment} value={state.paymentDraft.amount} onChange={(event) => state.updatePaymentDraft('amount', event.target.value)} /></label><label>Date de réception<input type="date" disabled={state.paymentDraft.locked || state.isRecordingPayment} value={state.paymentDraft.paidDate} onChange={(event) => state.updatePaymentDraft('paidDate', event.target.value)} /></label>
+      {state.paymentDraft.locked && <p>Une tentative doit être confirmée : réessayez pour vérifier son enregistrement sans doublon.</p>}
+      <Button style="seaGreen" disabled={state.isRecordingPayment} onClick={() => { void state.recordInvoicePayment(); }}>{state.paymentDraft.locked ? 'Vérifier le règlement' : 'Valider le règlement'}</Button>
+      {!state.paymentDraft.locked && <Button style="white" disabled={state.isRecordingPayment} onClick={state.cancelInvoicePayment}>Annuler</Button>}
+    </div>}
+  </>;
+}
+
 export function FacturationPreparation({ state }: FacturationPreparationProps): ReactElement {
   return (
     <article className="facturationView__panel">
-      <div className="facturationView__panel-header"><MdOutlineInsights /><div><h2>Préparation de facture</h2><p>Zone prête pour brancher les règles de calcul, la numérotation et l’export.</p></div></div>
+      <div className="facturationView__panel-header"><MdOutlineInsights /><div><h2>Préparation de facture</h2><p>Vérifiez les éléments avant de télécharger ou d’envoyer la facture.</p></div></div>
+      {state.paymentError && <p role="alert">{state.paymentError}</p>}
+      {state.paInvoice?.provider_mismatch && <p role="alert">Les montants enregistrés sur VosFactures divergent. Un rapprochement est nécessaire avant toute réédition.</p>}
       <div className="facturationView__todo">
         <div><span>Campagne ciblée</span><strong>{state.selectedCampagne?.nom_campagne ?? '—'}</strong></div>
         <div><span>Période retenue</span><strong>{formatBillingDate(state.resolvedPeriod.start)} → {formatBillingDate(state.resolvedPeriod.end)}</strong></div>
         <div><span>Facturé à</span><strong>{state.resolvedBillingProfile?.fields.find((field) => field.label === 'Société facturée')?.value ?? '—'}</strong></div>
         <div><span>Source identité</span><strong>{state.resolvedBillingProfile?.sourceLabel ?? '—'}</strong></div>
-        <div><span>Statut VosFactures</span><strong>{state.isLoadingPaInvoice ? 'Chargement...' : state.paInvoice ? (state.paInvoice.invoice_number || state.paInvoice.internal_reference) : 'Non émise'}</strong></div>
-        <div><span>Document test VosFactures</span><strong>{state.testPaInvoice ? (state.testPaInvoice.invoice_number || state.testPaInvoice.internal_reference) : 'Aucun test effectué'}</strong></div>
-        <div><span>N° réel prévu</span><strong>{state.testPaInvoice?.expected_invoice_number || 'Calculé lors du test ou de l’émission'}</strong></div>
+        <div><span>Numéro de facture</span><strong>{state.isLoadingPaInvoice ? 'Chargement...' : state.paInvoice?.invoice_number || 'Attribué à la génération'}</strong></div>
       </div>
+      <section className="facturationView__adjustments" aria-label="Factures et brouillons">
+        <h3>Facture de la période</h3>
+        <p>{state.invoiceKey === 'legacy' ? 'Facture historique de cette période.' : 'Facture distincte sélectionnée.'} Enregistrez le brouillon avant de changer de facture.</p>
+        {state.invoiceKey !== 'legacy' && <div className="facturationView__adjustment-fields"><label>Nom de l’échéance<input maxLength={120} disabled={state.adjustmentsLocked} value={state.invoicePlan.label} onChange={(event) => state.setInvoicePlanField('label', event.target.value)} placeholder="Ex. Lancement, livraison" /></label><label>Date prévue<input type="date" disabled={state.adjustmentsLocked} value={state.invoicePlan.plannedDate} onChange={(event) => state.setInvoicePlanField('plannedDate', event.target.value)} /></label></div>}
+        <Button style="seaGreen" disabled={state.draftSaving} onClick={state.createInvoice}>Nouvelle facture</Button>
+        <Button style="white" disabled={state.draftSaving} onClick={() => { void state.loadPeriodInvoices(); }}>Voir les factures et brouillons</Button>
+        <Button style="white" disabled={state.invoiceKey === 'legacy' || state.adjustmentsLocked || state.draftSaving} onClick={() => { void state.saveInvoiceDraft(); }}>{state.draftSaving ? 'Enregistrement…' : 'Enregistrer le brouillon'}</Button>
+        {state.periodInvoices && <div><strong>Factures enregistrées</strong>{state.periodInvoices.length === 0 && <p>Aucune facture enregistrée pour cette période.</p>}{state.periodInvoices.map(invoice => <div key={invoice.invoice_key ?? 'legacy'}><Button style="white" onClick={() => state.selectInvoiceKey(invoice.invoice_key ?? 'legacy')}>{invoice.invoice_number || invoice.internal_reference} · {invoice.status}</Button>{invoice.local_issued && invoice.id_campaign_invoice !== null && <PaymentPanel state={state} invoiceId={invoice.id_campaign_invoice} invoiceNumber={invoice.invoice_number} totalTtc={invoice.total_ttc} paidTtc={invoice.local_paid_ttc ?? 0} localIssued invoiceKind={invoice.invoice_kind ?? 'standard'} payments={invoice.local_payments ?? []} />}</div>)}</div>}
+        {state.periodDrafts && <div><strong>Brouillons enregistrés</strong>{state.periodDrafts.length === 0 && <p>Aucun brouillon pour cette période.</p>}{state.periodDrafts.filter(draft => !state.periodInvoices?.some(invoice => invoice.invoice_key === draft.id && (invoice.provider_invoice_id || invoice.source_claimed))).map(draft => <div key={draft.id}><Button style="white" onClick={() => state.restoreInvoiceDraft(draft)}>Reprendre {draft.snapshot.label || 'le brouillon'}{draft.snapshot.plannedDate ? ` · prévu le ${formatBillingDate(draft.snapshot.plannedDate)}` : ''} · révision {draft.revision}</Button></div>)}</div>}
+      </section>
+      <label className="facturationView__field"><span>Type de facture</span>
+        <select value={state.invoiceKind} disabled={state.adjustmentsLocked} onChange={(event) => state.setInvoicePlanField('kind', event.target.value)}>
+          <option value="standard">Facture</option><option value="advance">Facture d’acompte</option><option value="final">Facture de solde</option>
+        </select>
+      </label>
+      {state.invoiceKind === 'final' && <p>Le solde reprend tous les forfaits restants d’un seul devis, dans la même révision. La TVA doit correspondre aux acomptes.</p>}
+      <label className="facturationView__field"><span>Composition de la facture</span>
+        <select value={state.manualOnly ? 'manual' : 'campaign'} disabled={state.adjustmentsLocked} onChange={(event) => state.setManualOnly(event.target.value === 'manual')}>
+          <option value="campaign">Activité de campagne et ajustements</option>
+          <option value="manual">Prestations et ajustements uniquement</option>
+        </select>
+      </label>
+      <section className="facturationView__adjustments" aria-label="Reprise d’un devis">
+        <h3>Reprendre des lignes d’un devis</h3>
+        <p>Choisissez chaque ligne à facturer et vérifiez le client, les montants et les conditions. Les devis proposés sont des brouillons et leur acceptation n’est pas vérifiée.</p>
+        {state.quoteSummaries === null ? <Button style="seaGreen" disabled={state.quoteLoading || state.adjustmentsLocked} onClick={() => { void state.loadQuoteSummaries(); }}>Charger les devis</Button> : <label>Devis
+          <select aria-label="Devis à reprendre" disabled={state.quoteLoading || state.adjustmentsLocked} value={state.selectedQuote?.id ?? ''} onChange={(event) => { void state.selectQuote(event.target.value); }}>
+            <option value="">Choisir un devis</option>
+            {state.quoteSummaries.map(quote => <option value={quote.id} key={quote.id}>{quote.title}</option>)}
+          </select>
+        </label>}
+        {state.quoteError && <p role="alert">{state.quoteError}</p>}
+        {state.selectedQuote && <><p>Client du devis : <strong>{state.selectedQuote.snapshot.formState.companyName || 'Non renseigné'}</strong>. Les lignes incluses ou offertes ne sont pas ajoutées. Les résultats variables doivent être vérifiés manuellement ; les forfaits sont contrôlés au moment de l’émission.</p>
+          {state.quoteAllocations.length > 0 && <div><h4>Factures associées au devis</h4>
+            {state.quoteAllocations.some(row => row.paymentSource === 'vosfactures') && <Button style="white" disabled={state.quoteLoading} onClick={() => { void state.refreshQuotePayments(); }}>Actualiser les paiements VosFactures</Button>}
+            {state.quoteAllocations.filter((row, index, rows) => rows.findIndex(item => item.invoiceId === row.invoiceId) === index).map(row => <div key={row.invoiceId}>
+              <p>{row.invoiceKind === 'advance' ? 'Acompte' : 'Facture'} {row.invoiceNumber || 'en cours'} · {formatBillingCurrency(row.totalTtc)} TTC · {row.paymentStatus === 'paid' ? 'Payé' : row.paymentStatus === 'partial' ? 'Partiellement payé' : row.paymentStatus === 'issued' || row.paymentStatus === 'sent' ? 'Non soldé' : row.paymentStatus === 'pending' ? 'Génération à reprendre' : 'Statut à vérifier'} · {row.paidTtc === null ? 'Montant encaissé non communiqué' : `${formatBillingCurrency(row.paidTtc)} encaissé`}{row.paymentSource === 'vosfactures' ? (row.paymentRefreshed ? ' · actualisé' : ' · dernier état connu') : ''}</p>
+              {row.paymentSource === 'local' && !state.periodInvoices?.some(invoice => invoice.id_campaign_invoice === row.invoiceId) && <PaymentPanel state={state} invoiceId={row.invoiceId} invoiceNumber={row.invoiceNumber} totalTtc={row.totalTtc} paidTtc={row.paidTtc} localIssued={row.localIssued} invoiceKind={row.invoiceKind} payments={row.payments ?? []} />}
+            </div>)}
+          </div>}
+          {state.quoteCandidates.length === 0 && <p>Aucune ligne tarifée à reprendre.</p>}
+          {state.quoteCandidates.map(candidate => <div key={candidate.id}><strong>{candidate.label}</strong> — {candidate.detail} · Déjà réservé ou facturé : {formatBillingCurrency(state.quoteAllocations.filter(row => row.lineId === candidate.id).reduce((sum, row) => sum + row.amountHt, 0))} HT {candidate.fixedTotalHt !== undefined && <> · Reste : {formatBillingCurrency(Math.max(0, candidate.fixedTotalHt - state.quoteAllocations.filter(row => row.lineId === candidate.id).reduce((sum, row) => sum + row.amountHt, 0)))} HT</>} <Button style="white" disabled={state.adjustmentsLocked || state.adjustments.length >= 50 || state.adjustments.some(row => row.quoteSource?.quoteId === candidate.adjustment.quoteSource?.quoteId && row.quoteSource?.lineId === candidate.adjustment.quoteSource?.lineId)} onClick={() => state.addQuoteCandidate(candidate.id)}>Ajouter cette ligne</Button>{candidate.fixedTotalHt !== undefined && <Button style="white" disabled={state.adjustmentsLocked || state.adjustments.length >= 50 || state.adjustments.some(row => row.quoteSource?.quoteId === candidate.adjustment.quoteSource?.quoteId && row.quoteSource?.lineId === candidate.adjustment.quoteSource?.lineId)} onClick={() => state.addQuoteCandidate(candidate.id, 'half')}>Ajouter 50 %</Button>}</div>)}
+        </>}
+      </section>
       <section className="facturationView__adjustments" aria-label="Ajustements de facture">
         <h3>Ajustements de facture</h3>
-        <p>Ajouts et déductions HT. Chaque pourcentage porte sur le sous-total HT initial de {formatBillingCurrency(state.baseTotals.totalHt)}, sans cumul entre les lignes.</p>
+        <p>Ajouts et déductions HT. Vérifiez les quantités et bases des lignes ajoutées depuis un devis. Les pourcentages portent par défaut sur le sous-total HT initial de {formatBillingCurrency(state.baseTotals.totalHt)} ; vous pouvez préciser une autre base.</p>
         {state.adjustments.map((row, index) => (
           <fieldset key={index} disabled={state.adjustmentsLocked}>
             <legend>Ajustement {index + 1}</legend>
@@ -32,8 +99,9 @@ export function FacturationPreparation({ state }: FacturationPreparationProps): 
             <label>Commentaire<textarea aria-label={`Commentaire ${index + 1}`} maxLength={2000} value={row.comment} onChange={(event) => state.updateAdjustment(index, { comment: event.target.value })} /></label>
             <div className="facturationView__adjustment-fields">
               <label>Sens<select aria-label={`Sens ${index + 1}`} value={row.direction} onChange={(event) => state.updateAdjustment(index, { direction: event.target.value === 'deduction' ? 'deduction' : 'addition' })}><option value="addition">Ajouter (+)</option><option value="deduction">Retirer (-)</option></select></label>
-              <label>Unité<select aria-label={`Unité ${index + 1}`} value={row.unit} onChange={(event) => state.updateAdjustment(index, { unit: event.target.value === 'percent' ? 'percent' : 'euro' })}><option value="euro">Euros HT</option><option value="percent">Pourcentage</option></select></label>
-              <label>Valeur<input aria-label={`Valeur ${index + 1}`} type="number" min="0.01" step="0.01" value={row.value || ''} onChange={(event) => state.updateAdjustment(index, { value: Number(event.target.value) })} /></label>
+              <label>Unité<select aria-label={`Unité ${index + 1}`} value={row.unit} onChange={(event) => state.updateAdjustment(index, { unit: event.target.value === 'percent' ? 'percent' : 'euro', quantity: undefined, percentBase: undefined })}><option value="euro">Euros HT</option><option value="percent">Pourcentage</option></select></label>
+              <label>{row.unit === 'euro' ? 'Prix unitaire HT' : 'Taux (%)'}<input aria-label={`Valeur ${index + 1}`} type="number" min="0.01" step="0.01" value={row.value || ''} onChange={(event) => state.updateAdjustment(index, { value: Number(event.target.value) })} /></label>
+              {row.unit === 'euro' ? <label>Quantité<input aria-label={`Quantité ${index + 1}`} type="number" min="0.01" step="0.01" value={row.quantity ?? 1} onChange={(event) => state.updateAdjustment(index, { quantity: event.target.value === '' ? 0 : Number(event.target.value) })} /></label> : <label>Base HT personnalisée<input aria-label={`Base HT ${index + 1}`} type="number" min="0" step="0.01" placeholder="Sous-total initial" value={row.percentBase ?? ''} onChange={(event) => state.updateAdjustment(index, { percentBase: event.target.value === '' ? undefined : Number(event.target.value) })} /></label>}
               <label>TVA<select aria-label={`TVA ${index + 1}`} value={row.vat} onChange={(event) => state.updateAdjustment(index, { vat: event.target.value === 'none' ? 'none' : 'campaign' })}><option value="campaign">TVA campagne</option><option value="none">Hors champ TVA</option></select></label>
             </div>
             <p>Montant HT : <strong>{formatBillingCurrency(state.adjustmentPreview.lines[index]?.totalHt ?? 0)}</strong></p>
@@ -46,12 +114,9 @@ export function FacturationPreparation({ state }: FacturationPreparationProps): 
         {(state.paInvoice?.provider_invoice_id || state.paInvoice?.source_claimed) && <p>Les ajustements sont conservés pour cette facture.</p>}
       </section>
       <div className="facturationView__placeholder">
-        <p>Le PDF s’appuie sur la campagne active, le type de campagne et la période affichée. L’export Factur-X bêta conserve le rendu ANTL et embarque les données structurées de la facture; il reste à valider avant toute émission réglementaire. Le document test VosFactures utilise obligatoirement une numérotation isolée avec le suffixe <code>_TEST</code>; l’émission réelle applique la nomenclature campagne.</p>
         <div className="facturationView__placeholder-actions">
-          <Button style={state.canTestInvoiceThroughPa ? 'seaGreen' : 'grey'} onClick={() => { void state.testInvoiceThroughPa(); }} disabled={!state.canTestInvoiceThroughPa}>{state.isTestingPaInvoice ? 'Test...' : 'Créer un document test'}</Button>
-          <Button style={state.canIssueInvoiceThroughPa ? 'gradient' : 'grey'} onClick={() => { void state.issueInvoiceThroughPa(); }} disabled={!state.canIssueInvoiceThroughPa}>{state.isIssuingPaInvoice ? 'Émission...' : state.paInvoice?.provider_invoice_id ? 'Facture réelle émise' : state.paInvoice?.source_claimed ? 'Reprendre l’émission' : 'Émettre la facture réelle'}</Button>
           <Button style={state.canGenerateInvoice ? 'seaGreen' : 'grey'} onClick={() => { void state.generateFacturX(); }} disabled={!state.canGenerateInvoice || state.isGeneratingFacturX}>{state.isGeneratingFacturX ? 'Génération...' : 'Télécharger la facture (pdf format Factur-X)'}</Button>
-          {state.isSwissLifeCampaign && (
+          {state.isSwissLifeCampaign && !state.manualOnly && (
             <Button style={state.canGenerateInvoice ? 'seaGreen' : 'grey'} onClick={() => { void state.generateFacturXLot10Rdv(); }} disabled={!state.canGenerateInvoice || state.isGeneratingFacturX}>
               Lot(s) de 10 rendez-vous qualifiés
             </Button>
