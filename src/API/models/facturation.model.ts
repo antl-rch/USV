@@ -214,14 +214,14 @@ export function buildResolvedBillingProfile(campagne: Campagne | null): Resolved
 
 export function computeAdjustedInvoiceTotals(base: BillingAmounts, adjustments: InvoiceAdjustment[], vatRate: number) {
   const lines = adjustments.map((row) => {
-    const totalHt = roundCurrency((row.unit === 'percent' ? base.totalHt * row.value / 100 : row.value) * (row.direction === 'deduction' ? -1 : 1));
+    const totalHt = roundCurrency((row.unit === 'percent' ? (row.percentBase ?? base.totalHt) * row.value / 100 : row.value * (row.quantity ?? 1)) * (row.direction === 'deduction' ? -1 : 1));
     return { totalHt, totalTva: roundCurrency(totalHt * (row.vat === 'none' ? 0 : vatRate)) };
   });
   const totalHt = roundCurrency(base.totalHt + lines.reduce((sum, line) => sum + line.totalHt, 0));
   const taxableAdjustment = lines.reduce((sum, line, index) => sum + (adjustments[index].vat === 'none' ? 0 : line.totalHt), 0);
   const totalTva = roundCurrency((base.totalHt + taxableAdjustment) * vatRate);
-  const error = adjustments.some((row) => !row.label.trim() || row.label.length > 200 || row.comment.length > 2000 || !Number.isFinite(row.value) || row.value <= 0 || row.value > 100000000)
-    ? 'Complétez chaque libellé et saisissez un montant strictement positif.'
+  const error = adjustments.some((row) => !row.label.trim() || row.label.length > 200 || row.comment.length > 2000 || !Number.isFinite(row.value) || row.value <= 0 || row.value > 100000000 || (row.quantity !== undefined && (row.unit !== 'euro' || !Number.isFinite(row.quantity) || row.quantity <= 0 || row.quantity > 1000000 || row.value * row.quantity > 100000000 || Math.abs(row.value * 100 - Math.round(row.value * 100)) > 1e-7)) || (row.percentBase !== undefined && (row.unit !== 'percent' || !Number.isFinite(row.percentBase) || row.percentBase < 0 || row.percentBase > 100000000)))
+    ? 'Vérifiez les libellés, les montants, les quantités et les bases HT de chaque ligne.'
     : totalHt < 0 || totalHt + totalTva < 0 ? 'Les déductions ne peuvent pas rendre la facture négative.' : null;
   return { totals: { ...base, totalHt, totalTtc: roundCurrency(totalHt + totalTva) }, lines, error };
 }

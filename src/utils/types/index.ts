@@ -300,6 +300,7 @@ export type {
 
 export type {
   InvoiceAdjustment,
+  InvoiceDraftRecord, InvoiceDraftSnapshot, QuoteAllocation,
   BillingAmounts,
   BillingField,
   BillingPeriod,

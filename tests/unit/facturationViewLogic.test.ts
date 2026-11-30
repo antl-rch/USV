@@ -225,3 +225,12 @@ test('les ajustements gardent une assiette HT initiale et une TVA distincte', ()
   assert.deepEqual(result.totals, { assietteHt: 1000, totalHt: 1090, totalTtc: 1280 });
   assert.equal(result.error, null);
 });
+
+test('les lignes libres utilisent la quantité et une base personnalisée', () => {
+  const result = computeAdjustedInvoiceTotals({ assietteHt: 1000, totalHt: 1000, totalTtc: 1200 }, [
+    { label: 'Clients signés', comment: '', direction: 'addition', unit: 'euro', value: 150, quantity: 3, vat: 'campaign' },
+    { label: 'Prime', comment: '', direction: 'addition', unit: 'percent', value: 5, percentBase: 10000, vat: 'campaign' },
+  ], 0.2);
+  assert.deepEqual(result.totals, { assietteHt: 1000, totalHt: 1950, totalTtc: 2340 });
+  assert.equal(result.error, null);
+});

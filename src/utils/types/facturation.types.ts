@@ -69,10 +69,17 @@ export type ClientAccountBillingMode = 'validated' | 'manual';
 
 export interface CampaignInvoicePaStatus {
   adjustments?: InvoiceAdjustment[];
+  manual_only?: boolean;
   base_total_ht?: number;
   source_claimed?: boolean;
+  provider_mismatch?: boolean;
+  local_issued?: boolean;
+  local_paid_ttc?: number;
+  local_payments?: InvoicePayment[];
   account_mode?: ClientAccountBillingMode | null;
   account_quantity?: number | null;
+  invoice_key?: string;
+  invoice_kind?: 'standard' | 'advance' | 'final';
   id_campaign_invoice: number | null;
   campaign_id: number;
   period_start: string;
@@ -102,4 +109,30 @@ export interface InvoiceAdjustment {
   unit: 'euro' | 'percent';
   value: number;
   vat: 'campaign' | 'none';
+  quantity?: number;
+  percentBase?: number;
+  quoteSource?: { quoteId: string; revision: number; lineId: string };
 }
+
+export interface InvoiceDraftSnapshot {
+  version: 1;
+  label?: string;
+  plannedDate?: string;
+  invoiceKind?: 'standard' | 'advance' | 'final';
+  manualOnly: boolean;
+  adjustments: InvoiceAdjustment[];
+  accountMode: ClientAccountBillingMode;
+  accountCount: string;
+}
+export interface InvoiceDraftRecord {
+  id: string;
+  id_campagne: number;
+  period_start: string;
+  period_end: string;
+  revision: number;
+  snapshot: InvoiceDraftSnapshot;
+  updated_at: string;
+}
+
+export interface InvoicePayment { id: string; amountTtc: number; paidDate: string; authorId: number; createdAt: string }
+export interface QuoteAllocation { lineId: string; revision: number; amountHt: number; invoiceNumber: string | null; invoiceId: number; periodStart: string; periodEnd: string; issuedAt: string | null; invoiceKind: string; paymentStatus: string | null; paidTtc: number | null; totalTtc: number; paymentRefreshed: boolean; paymentSource: 'local' | 'vosfactures'; localIssued: boolean; payments: InvoicePayment[] }

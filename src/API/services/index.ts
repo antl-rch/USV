@@ -409,3 +409,8 @@ export { getMonthlyCommercialsService, getMonthlyCommercialStatsService, addMont
 export { getTransferOptions, getTransferCounts, previewTransfer, executeTransfer, getTransferHistory } from './ProspectTransfer.service.ts';
 
 export { scriptDocumentService } from './scriptDocument.service.ts';
+
+export { listCampagneInvoicesService } from './campagne.service.ts';
+export { listInvoiceDraftsService, saveInvoiceDraftService } from './campagne.service.ts';
+export { getQuoteAllocationsService } from './campagne.service.ts';
+export { recordInvoicePaymentService } from './campagne.service.ts';

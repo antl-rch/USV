@@ -20,7 +20,8 @@ interface FacturationPreviewProps {
 export function FacturationPreview({ state }: FacturationPreviewProps): ReactElement {
   const { preview } = state;
   let content: ReactElement;
-  if (state.isManualAccountBilling) content = (
+  if (state.manualOnly) content = <div className="facturationView__warning">Les ventes et rendez-vous de la période ne seront pas ajoutés à cette facture. Les lignes renseignées dans la préparation constituent son montant.</div>;
+  else if (state.isManualAccountBilling) content = (
     <div className="facturationView__kpis">
       <div className="facturationView__kpi"><span>Comptes clients à réaliser</span><strong>{state.accountQuantity ?? '—'}</strong></div>
       <div className="facturationView__kpi"><span>Tarif HT par compte</span><strong>{state.clientAccountUnitPriceHt === null ? 'Non renseigné' : formatBillingCurrency(state.clientAccountUnitPriceHt)}</strong></div>
@@ -82,7 +83,7 @@ export function FacturationPreview({ state }: FacturationPreviewProps): ReactEle
     <section className="facturationView__panel">
       <div className="facturationView__panel-header"><MdOutlineInsights /><div><h2>Aperçu de période</h2><p>Lecture directe des éléments facturables sur la période sélectionnée.</p></div></div>
       {state.previewError && <div className="facturationView__error facturationView__error--inline">{state.previewError}</div>}
-      {state.isClientAccountCampaign && (
+      {state.isClientAccountCampaign && !state.manualOnly && (
         <div className="facturationView__kpis">
           <label className="facturationView__kpi">
             <span>Mode de facturation des comptes clients</span>
