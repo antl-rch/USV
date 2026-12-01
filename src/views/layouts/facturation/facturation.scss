@@ -12,6 +12,10 @@
   flex-direction: column;
   gap: 1.25em;
 }
+#facturationView .facturationView__container .facturationView__back .seaGreenButton span {
+ color: vars.$navTextColorActive !important;
+}
+
 #facturationView .facturationView__hero,
 #facturationView .facturationView__panel,
 #facturationView .facturationView__summary-card {
@@ -424,3 +428,12 @@
 }
 .facturationView__adjustment-fields { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 480px) { .facturationView__adjustment-fields { grid-template-columns: 1fr; } }
+
+#facturationView .facturationView__back { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+#facturationView .facturationView__history-filters { margin-top: 1rem; }
+@media (min-width: 1100px) {
+  #facturationView .facturationView__history-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+#facturationView .facturationView__history-filter-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; color: #536579; }
+
+#facturationView .facturationView__history-document-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }

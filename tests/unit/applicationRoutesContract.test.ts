@@ -20,6 +20,7 @@ const EXPECTED_ROUTES = [
   'commercial',
   'commercial/sites-prospection',
   'commercial/facturation',
+  'commercial/facturation/historique',
   'commercial/publications-reseaux-sociaux',
   'commercial/publications-reseaux-sociaux/historique',
   'commercial/devis',

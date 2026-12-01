@@ -49,6 +49,8 @@ export {
   removeAgentCampagneService,
   transfererAgentService,
   downloadCampagneFacturXDocumentService,
+  getInvoiceHistoryService,
+  downloadInvoiceOriginalService,
   sendCampagneFacturationEmailService,
   getCampagneFacturationPaStatusService,
   getCampagneFacturationPreviewService,

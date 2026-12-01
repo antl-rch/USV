@@ -698,3 +698,5 @@ export { getMonthlyCommercialMonth, isMonthlyCommercialMonthValid, formatMonthly
 export { buildFlexibleQuoteLines, getQuoteFixedTotals, isQuoteFixedLine, validateQuoteComposition } from './quoteComposition.ts';
 export { getQuoteInvoiceCandidates } from './quoteInvoice.ts';
 export type { QuoteInvoiceCandidate } from './quoteInvoice.ts';
+export { emptyInvoiceHistoryFilters, filterInvoiceHistory, invoiceHistoryCampaigns } from './invoiceHistory.ts';
+export type { InvoiceHistoryFilters } from './invoiceHistory.ts';

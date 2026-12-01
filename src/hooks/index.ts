@@ -276,3 +276,6 @@ export { useProspectTransferHistory } from './useProspectTransferHistory.ts';
 export { useMonthlyPrimeAdjustments } from './useMonthlyPrimeAdjustments.ts';
 
 export { useScriptDocuments } from './useScriptDocuments.ts';
+
+export { useInvoiceHistory } from './useInvoiceHistory.ts';
+export type { InvoiceHistoryState } from './useInvoiceHistory.ts';

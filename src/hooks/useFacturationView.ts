@@ -9,7 +9,8 @@ export function useFacturationView() {
   const navigateBack = useCallback((): void => {
     void navigate('/commercial');
   }, [navigate]);
-  return { facturation, navigateBack };
+  const navigateHistory = useCallback((): void => { void navigate('/commercial/facturation/historique'); }, [navigate]);
+  return { facturation, navigateBack, navigateHistory };
 }
 
 export type FacturationViewModel = ReturnType<typeof useFacturationView>;
