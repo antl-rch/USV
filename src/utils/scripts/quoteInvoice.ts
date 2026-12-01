@@ -28,7 +28,7 @@ export function getQuoteInvoiceCandidates(quote: QuoteDraft): QuoteInvoiceCandid
   return lines.filter(line => !line.included && Number.isFinite(line.amount) && line.amount > 0 && line.label.trim()).map(line => {
     const percent = line.amount_kind === 'percentage';
     const unit = !percent && (line.pricing_basis === 'unit' || line.pricing_basis === 'variable' || line.line_type === 'prime');
-    const comment = [`Devis : ${quote.title} (révision ${quote.revision})`, line.description].filter(Boolean).join('\n').slice(0, 2000);
+    const comment = (line.description || '').slice(0, 2000);
     return {
       id: line.id,
       ...(isQuoteFixedLine(line) ? { fixedTotalHt: line.amount } : {}),

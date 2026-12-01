@@ -117,6 +117,9 @@ const injectVersion = () => {
 
 export default defineConfig({
   plugins: [react(), generateCSP(), injectVersion()],
+  // Le serveur Playwright ne doit pas remplacer le cache du serveur de développement actif.
+  cacheDir: process.env.USV_BROWSER_TEST ? 'node_modules/.vite-browser-tests' : 'node_modules/.vite',
+  optimizeDeps: { include: ['react-pdf'] },
   base: "/",
   build: {
     // Optimisations pour PWA

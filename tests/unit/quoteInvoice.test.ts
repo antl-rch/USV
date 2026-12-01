@@ -17,6 +17,8 @@ test('la reprise conserve les tarifs et impose de compléter les bases et quanti
   const result = getQuoteInvoiceCandidates(quote);
   assert.equal(result.length, 3);
   assert.equal(result.find(line => line.label === 'Mise en place')?.adjustment.value, 500);
+  assert.equal(result.find(line => line.label === 'Mise en place')?.adjustment.comment, 'Déploiement');
+  assert.deepEqual(result.find(line => line.label === 'Mise en place')?.adjustment.quoteSource, { quoteId: 'q1', revision: 2, lineId: 'projet:p' });
   assert.equal(result.find(line => line.label === 'Prime')?.adjustment.percentBase, -1);
   assert.equal(result.find(line => line.label === 'Rendez-vous')?.adjustment.quantity, 0);
   assert.match(result.find(line => line.label === 'Prime')?.adjustment.comment ?? '', /Sur commandes signées/);

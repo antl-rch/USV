@@ -34,6 +34,7 @@ import type {
 } from '../utils/types/index.ts';
 import {
   CAMPAIGN_VARIANTS,
+  invoiceErrorMessage,
   buildInvoiceEmailOptions,
   campaignBillingDisplayName,
   formatBillingCurrency,
@@ -101,6 +102,7 @@ export function useFacturation() {
   const selectedCampagneId = selectedCampagne?.id_campagne ?? null;
   const selectedVariant = normalizeCampaignVariant(selectedCampagne?.type_campagne);
   const isClientAccountCampaign = selectedVariant === CAMPAIGN_VARIANTS.client_account;
+  const isLeadCampaign = selectedVariant === CAMPAIGN_VARIANTS.lead_b2b;
   const configuredAccountPrice = selectedCampagne?.bon_commande_config?.client_account_billing?.unit_price_ht;
   const clientAccountUnitPriceHt = typeof configuredAccountPrice === 'number' && Number.isFinite(configuredAccountPrice) && configuredAccountPrice > 0
     ? configuredAccountPrice : null;
@@ -407,11 +409,13 @@ export function useFacturation() {
       triggerBlobDownload(blob, `factur-x_${sanitizeBillingFileSegment(selectedCampagne.nom_campagne)}_${resolvedPeriod.start}_${resolvedPeriod.end}.pdf`);
       await refreshGeneratedInvoice();
     } catch (generationError) {
-      setPreviewError(generationError instanceof Error ? generationError.message : 'Impossible de générer le document Factur-X.');
+      const message = await invoiceErrorMessage(generationError, 'Impossible de générer le document Factur-X.');
+      setPreviewError(message);
+      await showError(message, 'Échec de la génération');
     } finally {
       setIsGeneratingFacturX(false);
     }
-  }, [adjustments, manualOnly, invoiceKind, invoiceKey, accountBillingMode, accountQuantity, canGenerateInvoice, refreshGeneratedInvoice, resolvedPeriod, selectedCampagne]);
+  }, [adjustments, manualOnly, invoiceKind, invoiceKey, accountBillingMode, accountQuantity, canGenerateInvoice, refreshGeneratedInvoice, resolvedPeriod, selectedCampagne, showError]);
 
   const generateFacturXLot10Rdv = useCallback(async (): Promise<void> => {
     if (!selectedCampagne || !canGenerateInvoice) return;
@@ -439,11 +443,13 @@ export function useFacturation() {
       });
       triggerBlobDownload(blob, `factur-x_lots10rdv_${lotQuantity}lot${lotQuantity > 1 ? 's' : ''}_${sanitizeBillingFileSegment(selectedCampagne.nom_campagne)}_${resolvedPeriod.start}_${resolvedPeriod.end}.pdf`);
     } catch (generationError) {
-      setPreviewError(generationError instanceof Error ? generationError.message : 'Impossible de générer le document Factur-X pour 1 lot de 10 rendez-vous.');
+      const message = await invoiceErrorMessage(generationError, 'Impossible de générer la facture des lots de rendez-vous.');
+      setPreviewError(message);
+      await showError(message, 'Échec de la génération');
     } finally {
       setIsGeneratingFacturX(false);
     }
-  }, [adjustments, canGenerateInvoice, leadBillingSettings.unitPriceHt, resolvedPeriod, selectedCampagne, showNumberConfirm]);
+  }, [adjustments, canGenerateInvoice, leadBillingSettings.unitPriceHt, resolvedPeriod, selectedCampagne, showError, showNumberConfirm]);
 
   const issueInvoiceThroughPa = useCallback(async (): Promise<void> => {
     if (!selectedCampagne || !canIssueInvoiceThroughPa) return;
@@ -558,7 +564,7 @@ export function useFacturation() {
       await refreshGeneratedInvoice();
       await showSuccess(response.message || `La facture a bien été envoyée à ${resolvedRecipientEmail}.`, 'Envoi confirmé');
     } catch (sendError) {
-      await showError(sendError instanceof Error ? sendError.message : 'Impossible d’envoyer la facture par email.', 'Échec de l’envoi');
+      await showError(await invoiceErrorMessage(sendError, 'Impossible d’envoyer la facture par email.'), 'Échec de l’envoi');
     } finally {
       setIsSendingInvoiceEmail(false);
     }
@@ -668,6 +674,7 @@ export function useFacturation() {
     isEmailModalOpen,
     isGeneratingFacturX,
     isIssuingPaInvoice,
+    isLeadCampaign,
     isSwissLifeCampaign,
     isTestingPaInvoice,
     isLoadingPaInvoice,
