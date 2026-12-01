@@ -275,3 +275,5 @@ export { DevisFlexibleServices } from './devisFlexibleServices/index.ts';
 export { DevisSectionHeading } from './devisSectionHeading/index.ts';
 
 export { CampagneScriptDocuments } from './campagneScriptDocuments/index.ts';
+export { InvoiceHistoryFilters } from './invoiceHistoryFilters/index.ts';
+export { InvoiceHistoryTable } from './invoiceHistoryTable/index.ts';

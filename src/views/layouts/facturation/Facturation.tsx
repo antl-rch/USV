@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { MdArrowBack } from 'react-icons/md';
+import { MdArrowBack, MdHistory } from 'react-icons/md';
 
 import './facturation.scss';
 
@@ -29,7 +29,7 @@ function Facturation(): ReactElement {
       <SubNav />
       <main>
         <div className="facturationView__container">
-          <div className="facturationView__back"><Button style="back" onClick={viewModel.navigateBack}><MdArrowBack /><span>Retour</span></Button></div>
+          <div className="facturationView__back"><Button style="back" onClick={viewModel.navigateBack}><MdArrowBack /><span>Retour</span></Button><Button style="seaGreen" onClick={viewModel.navigateHistory}><MdHistory fill='#ffffff' /><span>Historique factures</span></Button></div>
           <section className="facturationView__hero"><div><p className="facturationView__eyebrow">Commercial / Facturation</p><h1>Facturation campagnes</h1><p className="facturationView__subtitle">Espace de préparation pour la génération des factures B2B par campagne et par période.</p></div></section>
           {facturation.error && <div className="facturationView__error">{facturation.error}</div>}
           {facturation.isLoading ? <Loader /> : facturation.activeCampagnes.length === 0 ? (

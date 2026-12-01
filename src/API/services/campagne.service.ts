@@ -211,3 +211,14 @@ export const recordInvoicePaymentService = async (campaignId: number, invoiceId:
   const response: AxiosResponse<ApiResponse<{ id: string }>> = await postRequest(`/campagnes/${campaignId}/facturation/invoices/${invoiceId}/payments`, payload);
   if (!response.data.success) throw new Error(response.data.message || 'Impossible d’enregistrer le règlement.');
 };
+
+export const getInvoiceHistoryService = async (): Promise<import('../../utils/types/index.ts').InvoiceHistoryItem[]> => {
+  const response = await getRequest('/campagnes/facturation/historique');
+  if (!response.data.success || !Array.isArray(response.data.data)) throw new Error('Impossible de charger l’historique des factures.');
+  return response.data.data;
+};
+
+export const downloadInvoiceOriginalService = async (id: number): Promise<{ blob: Blob; duplicate: boolean }> => {
+  const response = await axios.get(`/campagnes/facturation/historique/${id}/pdf`, { responseType: 'blob', withCredentials: true });
+  return { blob: response.data, duplicate: response.headers['x-antl-document-original'] === 'false' };
+};

@@ -575,3 +575,4 @@ export type { MonthlyCommercial, CommercialActivityFilter, MonthlyCommercialPeri
 export type { TransferCommercial, TransferCampaign, TransferOptions, TransferCriteria, TransferPreviewRequest, TransferCounts, TransferSummary, TransferPreview, TransferResult, TransferHistory } from './prospectTransfer.types.ts';
 
 export type * from './scriptDocument.types.ts';
+export type { InvoiceHistoryItem } from './invoiceHistory.types.ts';

@@ -46,6 +46,7 @@ import {
   Devis as DevisWithAuth,
   Documentation as DocumentationWithAuth,
   Facturation as FacturationWithAuth,
+  FacturationHistory,
   SocialPublications as SocialPublicationsWithAuth,
   SocialPublicationHistory as SocialPublicationHistoryWithAuth,
   Home as HomeWithAuth,
@@ -172,6 +173,7 @@ function App(): ReactElement {
         <Route path={"commercial"} element={<CommercialWithAuth />}></Route>
         <Route path={"commercial/sites-prospection"} element={<SitesProspectionWithAuth />}></Route>
         <Route path={"commercial/facturation"} element={<FacturationWithAuth />}></Route>
+        <Route path={"commercial/facturation/historique"} element={<FacturationHistory />}></Route>
         <Route path={"commercial/publications-reseaux-sociaux"} element={<SocialPublicationsWithAuth />}></Route>
         <Route path={"commercial/publications-reseaux-sociaux/historique"} element={<SocialPublicationHistoryWithAuth />}></Route>
         <Route path={"commercial/devis"} element={<DevisWithAuth />}></Route>
