@@ -568,6 +568,7 @@ test('reprend une prestation du devis pour une facture sans activité', async ({
   await expect(page.getByText('Client du devis :')).toContainText('Client test');
   await page.getByRole('button', { name: 'Ajouter cette ligne' }).click();
   await expect(page.getByLabel('Libellé 1')).toHaveValue('Mise en place');
+  await expect(page.getByLabel('Commentaire 1')).toHaveValue('Déploiement');
   await expect(page.getByLabel('Valeur 1')).toHaveValue('500');
   await expect(page.getByLabel('Ajustements de facture')).toContainText('500,00');
   await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click();

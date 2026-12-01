@@ -67,6 +67,7 @@ export function FacturationPreparation({ state }: FacturationPreparationProps): 
           <option value="manual">Prestations et ajustements uniquement</option>
         </select>
       </label>
+      {state.isLeadCampaign && state.manualOnly && <p>Renseignez le nombre de rendez-vous à réaliser et leur prix dans les lignes ci-dessous. Les rendez-vous réalisés ne sont pas automatiquement déduits de ce montant lors d’une prochaine facture.</p>}
       <section className="facturationView__adjustments" aria-label="Reprise d’un devis">
         <h3>Reprendre des lignes d’un devis</h3>
         <p>Choisissez chaque ligne à facturer et vérifiez le client, les montants et les conditions. Les devis proposés sont des brouillons et leur acceptation n’est pas vérifiée.</p>

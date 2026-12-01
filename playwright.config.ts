@@ -26,6 +26,7 @@ export default defineConfig({
     command: `npm run dev -- --host 127.0.0.1 --port ${browserPort}`,
     env: {
       ...process.env,
+      USV_BROWSER_TEST: '1',
       VITE_API_BASE_URL: `${browserBaseUrl}/api`,
     },
     reuseExistingServer: !process.env.CI,
