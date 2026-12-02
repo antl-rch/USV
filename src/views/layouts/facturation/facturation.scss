@@ -437,3 +437,8 @@
 #facturationView .facturationView__history-filter-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; color: #536579; }
 
 #facturationView .facturationView__history-document-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+#facturationView .facturationView__credit-email { display: grid; gap: .75rem; }
+#facturationView .facturationView__credit-email p { margin: 0; color: vars.$fontColorSecondary; line-height: 1.5; }
+#facturationView .facturationView__credit-email-actions { display: flex; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; margin-top: .5rem; }
+#facturationView .facturationView__history-document-actions button { white-space: normal; }

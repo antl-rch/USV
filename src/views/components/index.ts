@@ -78,7 +78,7 @@ export { EmailModal } from './emailModal/index.ts';
 export { ExportButton } from './exportButton/index.ts';
 export { FilterPanel } from './filterPanel/index.ts';
 export { FacturationConfiguration } from './facturationConfiguration/index.ts';
-export { FacturationEmailModal } from './facturationEmailModal/index.ts';
+export { FacturationEmailModal, InvoiceEmailSelect } from './facturationEmailModal/index.ts';
 export { FacturationFilters } from './facturationFilters/index.ts';
 export { FacturationPreparation } from './facturationPreparation/index.ts';
 export { FacturationPreview } from './facturationPreview/index.ts';
@@ -277,3 +277,5 @@ export { DevisSectionHeading } from './devisSectionHeading/index.ts';
 export { CampagneScriptDocuments } from './campagneScriptDocuments/index.ts';
 export { InvoiceHistoryFilters } from './invoiceHistoryFilters/index.ts';
 export { InvoiceHistoryTable } from './invoiceHistoryTable/index.ts';
+
+export { InvoiceCreditEmailModal } from './invoiceCreditEmailModal/index.ts';

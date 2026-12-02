@@ -195,6 +195,10 @@ export const listInvoiceDraftsService = async (id: number, period: { date_debut:
   if (!result.data.success || !result.data.data) throw new Error('Impossible de charger les brouillons.');
   return result.data.data;
 };
+export const deleteInvoiceDraftService = async (id: number, key: string, revision: number): Promise<void> => {
+  const result: AxiosResponse<ApiResponse<{ deleted: boolean }>> = await deleteRequest(`/campagnes/${id}/facturation/brouillons/${key}?revision=${revision}`);
+  if (!result.data.success || !result.data.data?.deleted) throw new Error('Impossible de supprimer le brouillon.');
+};
 export const saveInvoiceDraftService = async (id: number, key: string, payload: { date_debut: string; date_fin: string; revision: number; snapshot: InvoiceDraftSnapshot }): Promise<{ id: string; revision: number }> => {
   const result: AxiosResponse<ApiResponse<{ id: string; revision: number }>> = await putRequest(`/campagnes/${id}/facturation/brouillons/${key}`, payload);
   if (!result.data.success || !result.data.data) throw new Error('Impossible de sauvegarder le brouillon.');
@@ -221,4 +225,17 @@ export const getInvoiceHistoryService = async (): Promise<import('../../utils/ty
 export const downloadInvoiceOriginalService = async (id: number): Promise<{ blob: Blob; duplicate: boolean }> => {
   const response = await axios.get(`/campagnes/facturation/historique/${id}/pdf`, { responseType: 'blob', withCredentials: true });
   return { blob: response.data, duplicate: response.headers['x-antl-document-original'] === 'false' };
+};
+export const cancelInvoiceService = async (id: number): Promise<{ number: string }> => {
+  const response: AxiosResponse<ApiResponse<{ number: string }>> = await postRequest(`/campagnes/facturation/historique/${id}/annulation`, {});
+  if (!response.data.success || !response.data.data) throw new Error('Impossible d’annuler cette facture.');
+  return response.data.data;
+};
+export const downloadInvoiceCreditService = async (id: number): Promise<Blob> => {
+  const response = await axios.get(`/campagnes/facturation/historique/${id}/avoir`, { responseType: 'blob', withCredentials: true });
+  return response.data as Blob;
+};
+export const sendInvoiceCreditService = async (id: number, recipientEmail: string): Promise<void> => {
+  const response: AxiosResponse<ApiResponse<unknown>> = await postRequest(`/campagnes/facturation/historique/${id}/avoir/email`, { recipient_email: recipientEmail });
+  if (!response.data.success) throw new Error('Impossible d’envoyer l’avoir.');
 };

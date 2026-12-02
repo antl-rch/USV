@@ -11,4 +11,8 @@ export interface InvoiceHistoryItem {
   kind: string;
   originalAvailable: boolean;
   duplicateAvailable: boolean;
+  cancelled?: boolean;
+  creditNumber?: string | null;
+  canCancel?: boolean;
+  replacementDraftId?: string | null;
 }

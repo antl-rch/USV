@@ -1,8 +1,9 @@
 import axios from 'axios';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   downloadCampagneFacturXDocumentService,
-  getQuoteDraft, listQuoteDrafts, listCampagneInvoicesService, listInvoiceDraftsService, saveInvoiceDraftService, getQuoteAllocationsService, recordInvoicePaymentService,
+  getQuoteDraft, listQuoteDrafts, listCampagneInvoicesService, listInvoiceDraftsService, saveInvoiceDraftService, deleteInvoiceDraftService, getQuoteAllocationsService, recordInvoicePaymentService,
   getCampagneFacturationPreviewService,
   getCampagneFacturationPaStatusService,
   issueCampagneFacturationThroughPaService,
@@ -54,6 +55,9 @@ type PaymentTarget = { invoiceId: number; invoiceNumber: string | null; totalTtc
 
 
 export function useFacturation() {
+  const location = useLocation();
+  const replacement = useRef((location.state as { replacement?: { campaignId: number; periodStart: string; periodEnd: string; draftId: string } } | null)?.replacement ?? null);
+  const replacementStarted = useRef(false);
   const { showConfirm, showError, showNumberConfirm, showSuccess } = useAlert();
   const { campagnes, isLoading, error } = useCampagnes();
   const currentMonthBounds = useMemo(() => getBillingMonthBounds(0), []);
@@ -64,10 +68,10 @@ export function useFacturation() {
   const [invoicePlan, setInvoicePlan] = useState<{ key: string; label: string; plannedDate: string; kind: 'standard' | 'advance' | 'final' }>({ key: '', label: '', plannedDate: '', kind: 'standard' });
   const [draftSaving, setDraftSaving] = useState(false);
   const [periodInvoices, setPeriodInvoices] = useState<CampaignInvoicePaStatus[] | null>(null);
-  const [requestedCampagneId, setRequestedCampagneId] = useState<number | null>(null);
-  const [periodPreset, setPeriodPreset] = useState<FacturationPeriodPreset>('current_month');
-  const [customDateStart, setCustomDateStart] = useState(currentMonthBounds.start);
-  const [customDateEnd, setCustomDateEnd] = useState(currentMonthBounds.end);
+  const [requestedCampagneId, setRequestedCampagneId] = useState<number | null>(replacement.current?.campaignId ?? null);
+  const [periodPreset, setPeriodPreset] = useState<FacturationPeriodPreset>(replacement.current ? 'custom' : 'current_month');
+  const [customDateStart, setCustomDateStart] = useState(replacement.current?.periodStart ?? currentMonthBounds.start);
+  const [customDateEnd, setCustomDateEnd] = useState(replacement.current?.periodEnd ?? currentMonthBounds.end);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [loadedAccountPeriod, setLoadedAccountPeriod] = useState('');
@@ -279,6 +283,23 @@ export function useFacturation() {
     setInvoicePlan({ key: draft.id, label: draft.snapshot.label ?? '', plannedDate: draft.snapshot.plannedDate ?? '', kind: draft.snapshot.invoiceKind ?? 'standard' });
     selectInvoiceKey(draft.id);
   };
+  useEffect(() => {
+    const target = replacement.current;
+    if (!target || replacementStarted.current || selectedCampagneId !== target.campaignId || resolvedPeriod.start !== target.periodStart || resolvedPeriod.end !== target.periodEnd) return;
+    replacementStarted.current = true;
+    let active = true;
+    let finished = false;
+    void listInvoiceDraftsService(target.campaignId, { date_debut: target.periodStart, date_fin: target.periodEnd }).then(drafts => {
+      if (!active) return;
+      finished = true;
+      const draft = drafts.find(item => item.id === target.draftId);
+      if (!draft) { setPreviewError('Le brouillon de remplacement est introuvable.'); return; }
+      restoreInvoiceDraft(draft);
+    }).catch(() => { if (active) { finished = true; setPreviewError('Impossible de charger le brouillon de remplacement.'); } });
+    return () => { active = false; if (!finished) replacementStarted.current = false; };
+  // Le brouillon ne doit être repris qu’une seule fois, une fois la campagne chargée.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCampagneId, resolvedPeriod.start, resolvedPeriod.end]);
   const saveInvoiceDraft = async (): Promise<void> => {
     if (!selectedCampagneId || invoiceKey === 'legacy' || draftSaving || committedInvoice) return;
     setDraftSaving(true); setPreviewError(null);
@@ -289,6 +310,18 @@ export function useFacturation() {
       setDraftRevision({ key: invoiceKey, revision: saved.revision });
       await showSuccess('Brouillon enregistré.', 'Facture');
     } catch (error) { setPreviewError(error instanceof Error ? error.message : 'Impossible de sauvegarder le brouillon.'); }
+    finally { setDraftSaving(false); }
+  };
+  const deleteInvoiceDraft = async (draft: InvoiceDraftRecord): Promise<void> => {
+    if (!selectedCampagneId || draftSaving) return;
+    if (!await showConfirm('Supprimer ce brouillon ? Cette action ne supprime aucune facture émise.', 'Supprimer le brouillon', 'Supprimer', 'Annuler')) return;
+    setDraftSaving(true);
+    try {
+      await deleteInvoiceDraftService(selectedCampagneId, draft.id, draft.revision);
+      if (invoiceKey === draft.id) createInvoice();
+      await loadPeriodInvoices();
+      await showSuccess('Brouillon supprimé.', 'Facture');
+    } catch (error) { await showError(await invoiceErrorMessage(error, 'Impossible de supprimer le brouillon.'), 'Suppression impossible'); }
     finally { setDraftSaving(false); }
   };
   const removeAdjustment = (index: number): void => {
@@ -644,7 +677,7 @@ export function useFacturation() {
   return {
     adjustments, adjustmentsLocked, adjustmentPreview, baseTotals, addAdjustment, updateAdjustment, removeAdjustment, manualOnly, setManualOnly,
     quoteSummaries, selectedQuote, quoteError, quoteLoading, quoteCandidates, quoteAllocations, refreshQuotePayments, paymentDraft, isRecordingPayment, paymentError, hasPendingInvoicePayment, startInvoicePayment, updatePaymentDraft, cancelInvoicePayment, recordInvoicePayment, loadQuoteSummaries, selectQuote, addQuoteCandidate,
-    invoiceKey, invoicePlan: invoicePlan.key === invoiceKey ? invoicePlan : { label: '', plannedDate: '' }, invoiceKind, setInvoicePlanField, periodInvoices, periodDrafts, loadPeriodInvoices, selectInvoiceKey, createInvoice, restoreInvoiceDraft, saveInvoiceDraft, draftSaving,
+    invoiceKey, invoicePlan: invoicePlan.key === invoiceKey ? invoicePlan : { label: '', plannedDate: '' }, invoiceKind, setInvoicePlanField, periodInvoices, periodDrafts, loadPeriodInvoices, selectInvoiceKey, createInvoice, restoreInvoiceDraft, saveInvoiceDraft, deleteInvoiceDraft, draftSaving,
     activeCampagnes,
     billingSettings,
     isClientAccountCampaign,
