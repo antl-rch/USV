@@ -555,6 +555,11 @@ test('reprend une prestation du devis pour une facture sans activité', async ({
       savedDraft = { id: request.path.split('/').at(-1) ?? '', id_campagne: SALES_CAMPAIGN.id_campagne, period_start: payload.date_debut, period_end: payload.date_fin, revision: payload.revision + 1, snapshot: payload.snapshot, updated_at: '2026-11-30' };
       await fulfillJson(route, apiSuccess({ id: savedDraft.id, revision: savedDraft.revision })); return true;
     }
+    if (request.method === 'DELETE' && request.path.startsWith(`/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/brouillons/`)) {
+      expect(new URL(route.request().url()).searchParams.get('revision')).toBe('1');
+      savedDraft = null;
+      await fulfillJson(route, apiSuccess({ deleted: true })); return true;
+    }
     if (request.method === 'GET' && request.path === '/devis/brouillons') { await fulfillJson(route, apiSuccess([quote])); return true; }
     if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/devis/quote-1/allocations`) { await fulfillJson(route, apiSuccess([])); return true; }
     if (request.method === 'GET' && request.path === '/devis/brouillons/quote-1') { await fulfillJson(route, apiSuccess(quote)); return true; }
@@ -578,6 +583,10 @@ test('reprend une prestation du devis pour une facture sans activité', async ({
   await page.getByRole('button', { name: /Reprendre le brouillon/ }).click();
   await expect(page.getByLabel('Libellé 1')).toHaveValue('Mise en place');
   await expect(page.getByLabel('Valeur 1')).toHaveValue('500');
+  await page.getByRole('button', { name: 'Voir les factures et brouillons' }).click();
+  await page.getByRole('button', { name: 'Supprimer le brouillon' }).click();
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+  await expect.poll(() => savedDraft).toBeNull();
 });
 
 test('prépare le solde restant après un acompte payé', async ({ page }) => {

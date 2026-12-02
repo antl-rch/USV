@@ -50,7 +50,7 @@ export {
   transfererAgentService,
   downloadCampagneFacturXDocumentService,
   getInvoiceHistoryService,
-  downloadInvoiceOriginalService,
+  downloadInvoiceOriginalService, cancelInvoiceService, downloadInvoiceCreditService, sendInvoiceCreditService,
   sendCampagneFacturationEmailService,
   getCampagneFacturationPaStatusService,
   getCampagneFacturationPreviewService,
@@ -413,6 +413,6 @@ export { getTransferOptions, getTransferCounts, previewTransfer, executeTransfer
 export { scriptDocumentService } from './scriptDocument.service.ts';
 
 export { listCampagneInvoicesService } from './campagne.service.ts';
-export { listInvoiceDraftsService, saveInvoiceDraftService } from './campagne.service.ts';
+export { listInvoiceDraftsService, saveInvoiceDraftService, deleteInvoiceDraftService } from './campagne.service.ts';
 export { getQuoteAllocationsService } from './campagne.service.ts';
 export { recordInvoicePaymentService } from './campagne.service.ts';
