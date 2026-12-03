@@ -334,6 +334,13 @@ export function useFacturation() {
   const invoiceKind = committedInvoice?.invoice_kind ?? (invoicePlan.key === invoiceKey ? invoicePlan.kind : currentInvoice?.invoice_kind ?? 'standard');
   const adjustmentPreview = computeAdjustedInvoiceTotals(baseTotals, adjustments, billingSettings.vatRate);
   const adjustmentsLocked = accountSelectionLocked || draftSaving;
+  const quoteCandidateRows = useMemo(() => quoteCandidates.map(candidate => {
+    const allocated = quoteAllocations.filter(row => row.lineId === candidate.id).reduce((sum, row) => sum + row.amountHt, 0);
+    const remaining = candidate.fixedTotalHt === undefined ? null : Math.max(0, Math.round((candidate.fixedTotalHt - allocated) * 100) / 100);
+    const added = adjustments.some(row => row.quoteSource?.quoteId === candidate.adjustment.quoteSource?.quoteId && row.quoteSource?.lineId === candidate.adjustment.quoteSource?.lineId);
+    const exhausted = remaining !== null && remaining <= 0;
+    return { ...candidate, allocated, remaining, added, exhausted, disabled: adjustmentsLocked || adjustments.length >= 50 || added || exhausted };
+  }), [quoteCandidates, quoteAllocations, adjustments, adjustmentsLocked]);
   const canGenerateInvoice = !isGeneratingFacturX && !isSendingInvoiceEmail && !isIssuingPaInvoice && !isTestingPaInvoice && (manualOnly || loadedAccountPeriod === accountPeriod) && (manualOnly || !previewLoading) && !isLoadingPaInvoice && loadedPaKey === accountPeriod && !currentInvoice?.provider_mismatch && !adjustmentPreview.error && Boolean(selectedCampagne) && (manualOnly ? missingRequiredFields.filter(field => field !== 'Tarif HT par compte client').length === 0 : missingRequiredFields.length === 0)
     && (!manualOnly || adjustments.length > 0) && (manualOnly || !isClientAccountCampaign || (!isLoadingPaInvoice && (isManualAccountBilling || !previewLoading) && accountQuantity !== undefined));
   const previewTotals = committedInvoice ? { ...adjustmentPreview.totals, totalHt: committedInvoice.total_ht, totalTtc: committedInvoice.total_ttc } : adjustmentPreview.totals;
@@ -676,7 +683,7 @@ export function useFacturation() {
 
   return {
     adjustments, adjustmentsLocked, adjustmentPreview, baseTotals, addAdjustment, updateAdjustment, removeAdjustment, manualOnly, setManualOnly,
-    quoteSummaries, selectedQuote, quoteError, quoteLoading, quoteCandidates, quoteAllocations, refreshQuotePayments, paymentDraft, isRecordingPayment, paymentError, hasPendingInvoicePayment, startInvoicePayment, updatePaymentDraft, cancelInvoicePayment, recordInvoicePayment, loadQuoteSummaries, selectQuote, addQuoteCandidate,
+    quoteSummaries, selectedQuote, quoteError, quoteLoading, quoteCandidates, quoteCandidateRows, quoteAllocations, refreshQuotePayments, paymentDraft, isRecordingPayment, paymentError, hasPendingInvoicePayment, startInvoicePayment, updatePaymentDraft, cancelInvoicePayment, recordInvoicePayment, loadQuoteSummaries, selectQuote, addQuoteCandidate,
     invoiceKey, invoicePlan: invoicePlan.key === invoiceKey ? invoicePlan : { label: '', plannedDate: '' }, invoiceKind, setInvoicePlanField, periodInvoices, periodDrafts, loadPeriodInvoices, selectInvoiceKey, createInvoice, restoreInvoiceDraft, saveInvoiceDraft, deleteInvoiceDraft, draftSaving,
     activeCampagnes,
     billingSettings,

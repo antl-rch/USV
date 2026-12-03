@@ -70,7 +70,7 @@ export function FacturationPreparation({ state }: FacturationPreparationProps): 
       {state.isLeadCampaign && state.manualOnly && <p>Renseignez le nombre de rendez-vous à réaliser et leur prix dans les lignes ci-dessous. Les rendez-vous réalisés ne sont pas automatiquement déduits de ce montant lors d’une prochaine facture.</p>}
       <section className="facturationView__adjustments" aria-label="Reprise d’un devis">
         <h3>Reprendre des lignes d’un devis</h3>
-        <p>Choisissez chaque ligne à facturer et vérifiez le client, les montants et les conditions. Les devis proposés sont des brouillons et leur acceptation n’est pas vérifiée.</p>
+        <p>Choisissez les prestations à ajouter à cette facture. Vous pourrez ensuite ajuster leurs montants plus bas. Les devis proposés sont des brouillons : vérifiez leur acceptation.</p>
         {state.quoteSummaries === null ? <Button style="seaGreen" disabled={state.quoteLoading || state.adjustmentsLocked} onClick={() => { void state.loadQuoteSummaries(); }}>Charger les devis</Button> : <label>Devis
           <select aria-label="Devis à reprendre" disabled={state.quoteLoading || state.adjustmentsLocked} value={state.selectedQuote?.id ?? ''} onChange={(event) => { void state.selectQuote(event.target.value); }}>
             <option value="">Choisir un devis</option>
@@ -78,7 +78,7 @@ export function FacturationPreparation({ state }: FacturationPreparationProps): 
           </select>
         </label>}
         {state.quoteError && <p role="alert">{state.quoteError}</p>}
-        {state.selectedQuote && <><p>Client du devis : <strong>{state.selectedQuote.snapshot.formState.companyName || 'Non renseigné'}</strong>. Les lignes incluses ou offertes ne sont pas ajoutées. Les résultats variables doivent être vérifiés manuellement ; les forfaits sont contrôlés au moment de l’émission.</p>
+        {state.selectedQuote && <><p>Client du devis : <strong>{state.selectedQuote.snapshot.formState.companyName || 'Non renseigné'}</strong>. Les prestations incluses ou offertes ne sont pas proposées. Vérifiez les montants variables avant émission.</p>
           {state.quoteAllocations.length > 0 && <div><h4>Factures associées au devis</h4>
             {state.quoteAllocations.some(row => row.paymentSource === 'vosfactures') && <Button style="white" disabled={state.quoteLoading} onClick={() => { void state.refreshQuotePayments(); }}>Actualiser les paiements VosFactures</Button>}
             {state.quoteAllocations.filter((row, index, rows) => rows.findIndex(item => item.invoiceId === row.invoiceId) === index).map(row => <div key={row.invoiceId}>
@@ -87,7 +87,24 @@ export function FacturationPreparation({ state }: FacturationPreparationProps): 
             </div>)}
           </div>}
           {state.quoteCandidates.length === 0 && <p>Aucune ligne tarifée à reprendre.</p>}
-          {state.quoteCandidates.map(candidate => <div key={candidate.id}><strong>{candidate.label}</strong> — {candidate.detail} · Déjà réservé ou facturé : {formatBillingCurrency(state.quoteAllocations.filter(row => row.lineId === candidate.id).reduce((sum, row) => sum + row.amountHt, 0))} HT {candidate.fixedTotalHt !== undefined && <> · Reste : {formatBillingCurrency(Math.max(0, candidate.fixedTotalHt - state.quoteAllocations.filter(row => row.lineId === candidate.id).reduce((sum, row) => sum + row.amountHt, 0)))} HT</>} <Button style="white" disabled={state.adjustmentsLocked || state.adjustments.length >= 50 || state.adjustments.some(row => row.quoteSource?.quoteId === candidate.adjustment.quoteSource?.quoteId && row.quoteSource?.lineId === candidate.adjustment.quoteSource?.lineId)} onClick={() => state.addQuoteCandidate(candidate.id)}>Ajouter cette ligne</Button>{candidate.fixedTotalHt !== undefined && <Button style="white" disabled={state.adjustmentsLocked || state.adjustments.length >= 50 || state.adjustments.some(row => row.quoteSource?.quoteId === candidate.adjustment.quoteSource?.quoteId && row.quoteSource?.lineId === candidate.adjustment.quoteSource?.lineId)} onClick={() => state.addQuoteCandidate(candidate.id, 'half')}>Ajouter 50 %</Button>}</div>)}
+          <div className="facturationView__quote-lines">
+            {state.quoteCandidateRows.map(candidate => <article className="facturationView__quote-line" key={candidate.id}>
+              <div className="facturationView__quote-line-heading">
+                <div><h4>{candidate.label}</h4><p>{candidate.fixedTotalHt === undefined ? candidate.detail : `Montant du devis : ${formatBillingCurrency(candidate.fixedTotalHt)} HT`}</p></div>
+                <span className={`facturationView__quote-line-status ${candidate.added ? 'facturationView__quote-line-status--added' : candidate.exhausted ? 'facturationView__quote-line-status--unavailable' : 'facturationView__quote-line-status--available'}`}>
+                  {candidate.added ? 'Ajouté à cette facture' : candidate.exhausted ? 'Entièrement réservé ou facturé' : candidate.remaining === null ? 'Montant à déterminer' : 'Disponible'}
+                </span>
+              </div>
+              {candidate.remaining !== null && <div className="facturationView__quote-line-amounts">
+                <div><span>Disponible à facturer</span><strong>{formatBillingCurrency(candidate.remaining)} HT</strong></div>
+                {candidate.allocated > 0 && <div><span>Déjà réservé ou facturé</span><strong>{formatBillingCurrency(candidate.allocated)} HT</strong></div>}
+              </div>}
+              <div className="facturationView__quote-line-actions">
+                <Button style="seaGreen" disabled={candidate.disabled} onClick={() => state.addQuoteCandidate(candidate.id)}>Ajouter cette ligne</Button>
+                {candidate.remaining !== null && candidate.fixedTotalHt !== undefined && candidate.remaining >= Math.round(candidate.fixedTotalHt * 50) / 100 && <Button style="white" disabled={candidate.disabled} onClick={() => state.addQuoteCandidate(candidate.id, 'half')}>Ajouter 50 %</Button>}
+              </div>
+            </article>)}
+          </div>
         </>}
       </section>
       <section className="facturationView__adjustments" aria-label="Ajustements de facture">
