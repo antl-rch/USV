@@ -442,3 +442,57 @@
 #facturationView .facturationView__credit-email p { margin: 0; color: vars.$fontColorSecondary; line-height: 1.5; }
 #facturationView .facturationView__credit-email-actions { display: flex; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; margin-top: .5rem; }
 #facturationView .facturationView__history-document-actions button { white-space: normal; }
+
+#facturationView .facturationView__quote-lines {
+  display: grid;
+  gap: .75rem;
+}
+#facturationView .facturationView__quote-line {
+  display: grid;
+  gap: .9rem;
+  padding: 1rem;
+  border: 1px solid #ddd3f4;
+  border-radius: .75rem;
+  background: #fff;
+}
+#facturationView .facturationView__quote-line-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+#facturationView .facturationView__quote-line-heading h4 {
+  margin: 0 0 .25rem;
+  color: vars.$fontColorPrimary;
+  font-size: 1rem;
+}
+#facturationView .facturationView__quote-line-heading p {
+  margin: 0;
+  color: vars.$fontColorSecondary;
+  line-height: 1.45;
+}
+#facturationView .facturationView__quote-line-status {
+  display: inline-flex;
+  align-items: center;
+  padding: .3rem .65rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+}
+#facturationView .facturationView__quote-line-status--available { background: #e5f7ed; color: #17633c; }
+#facturationView .facturationView__quote-line-status--added { background: #ede9fe; color: #5b21b6; }
+#facturationView .facturationView__quote-line-status--unavailable { background: #f2f3f5; color: #505d6b; }
+#facturationView .facturationView__quote-line-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding: .75rem;
+  border-radius: .5rem;
+  background: #f7f5fc;
+}
+#facturationView .facturationView__quote-line-amounts div { display: grid; gap: .2rem; }
+#facturationView .facturationView__quote-line-amounts span { color: vars.$fontColorSecondary; font-size: .8rem; }
+#facturationView .facturationView__quote-line-amounts strong { color: vars.$fontColorPrimary; }
+#facturationView .facturationView__quote-line-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+#facturationView .facturationView__quote-line-actions .whiteButton { border: 1px solid #a798c3; color: #4a2d70; font-weight: 600; }

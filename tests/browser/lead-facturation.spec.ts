@@ -571,7 +571,16 @@ test('reprend une prestation du devis pour une facture sans activité', async ({
   await page.getByRole('button', { name: 'Charger les devis' }).click();
   await page.getByLabel('Devis à reprendre').selectOption('quote-1');
   await expect(page.getByText('Client du devis :')).toContainText('Client test');
+  await expect(page.getByText('Disponible à facturer')).toBeVisible();
+  await expect(page.getByText('Déjà réservé ou facturé')).toHaveCount(0);
+  await expect(page.getByText('Disponible', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Ajouter 50 %' }).click();
+  await expect(page.getByLabel('Valeur 1')).toHaveValue('250');
+  await expect(page.getByText('Ajouté à cette facture')).toBeVisible();
+  await page.getByRole('button', { name: 'Supprimer l’ajustement 1' }).click();
   await page.getByRole('button', { name: 'Ajouter cette ligne' }).click();
+  await expect(page.getByText('Ajouté à cette facture')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ajouter cette ligne' })).toBeDisabled();
   await expect(page.getByLabel('Libellé 1')).toHaveValue('Mise en place');
   await expect(page.getByLabel('Commentaire 1')).toHaveValue('Déploiement');
   await expect(page.getByLabel('Valeur 1')).toHaveValue('500');
@@ -674,4 +683,41 @@ test('enregistre un règlement sur un acompte sans devis associé', async ({ pag
   await page.locator('.alert--confirm').getByRole('button', { name: 'Enregistrer', exact: true }).click();
   await expect.poll(() => recorded).toMatchObject({ amount: 200 });
   await expect(page.getByText('Règlements enregistrés')).toBeVisible();
+});
+
+test('distingue les prestations partiellement et entièrement facturées', async ({ page }) => {
+  const quote = { id: 'quote-status', title: 'Projet', revision: 1, created_at: '', updated_at: '', snapshot: {
+    version: 1, selectedTemplateIds: [], campaignType: 'qualified_appointment', commercialCommissionRate: null, appointmentRate: null, appointmentDescription: '', customClauses: [], thirdPartyServices: [],
+    formState: { companyName: 'Client test', contactName: '', contactRole: '', email: '', phone: '', needSummary: '', objective: '', budgetBand: '<3k', timeline: '', billingRhythm: 'commande', engagement: 'mission_unique', commercialConditions: '' },
+    projectSections: [{ id: 'p', title: 'Projet', lines: [
+      { id: 'part', label: 'Partiellement facturée', description: '', included: false, amount: 500 },
+      { id: 'full', label: 'Entièrement facturée', description: '', included: false, amount: 500 },
+    ] }],
+  } };
+  const allocations = [
+    { lineId: 'projet:part', amountHt: 350, invoiceId: 1, paymentSource: 'local', paymentStatus: 'issued', totalTtc: 1020, paidTtc: 0 },
+    { lineId: 'projet:full', amountHt: 500, invoiceId: 1, paymentSource: 'local', paymentStatus: 'issued', totalTtc: 1020, paidTtc: 0 },
+  ];
+  await installApiRoute(page, async (route, request) => {
+    if (request.method === 'GET' && request.path === '/campagnes') { await fulfillJson(route, apiSuccess([SALES_CAMPAIGN])); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/preview`) { await fulfillJson(route, apiSuccess({ source: 'ventes', rows: [], stats: { total: { count: 0, total_montant: 0 }, validees: { count: 0, total_montant: 0 }, enAttente: { count: 0, total_montant: 0 }, annulees: { count: 0, total_montant: 0 }, frigo: { count: 0, total_montant: 0 } } })); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/pa`) { await fulfillJson(route, apiSuccess(null)); return true; }
+    if (request.method === 'GET' && request.path === '/devis/brouillons') { await fulfillJson(route, apiSuccess([quote])); return true; }
+    if (request.method === 'GET' && request.path === '/devis/brouillons/quote-status') { await fulfillJson(route, apiSuccess(quote)); return true; }
+    if (request.method === 'GET' && request.path === `/campagnes/${SALES_CAMPAIGN.id_campagne}/facturation/devis/quote-status/allocations`) { await fulfillJson(route, apiSuccess(allocations)); return true; }
+    return false;
+  });
+  await page.goto('/commercial/facturation');
+  await page.getByRole('button', { name: 'Nouvelle facture' }).click();
+  await page.getByRole('button', { name: 'Charger les devis' }).click();
+  await page.getByLabel('Devis à reprendre').selectOption('quote-status');
+  const partial = page.locator('.facturationView__quote-line').filter({ hasText: 'Partiellement facturée' });
+  await expect(partial).toContainText('150,00 € HT');
+  await expect(partial).toContainText('350,00 € HT');
+  await expect(partial.getByRole('button', { name: 'Ajouter 50 %' })).toHaveCount(0);
+  await partial.getByRole('button', { name: 'Ajouter cette ligne' }).click();
+  await expect(page.getByLabel('Valeur 1')).toHaveValue('150');
+  const full = page.locator('.facturationView__quote-line').filter({ hasText: 'Entièrement facturée' });
+  await expect(full).toContainText('Entièrement réservé ou facturé');
+  await expect(full.getByRole('button', { name: 'Ajouter cette ligne' })).toBeDisabled();
 });
