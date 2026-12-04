@@ -78,7 +78,7 @@ export function useProspectEnrichment() {
       await showError('Saisissez une référence de lot.', 'Référence requise');
       return;
     }
-    if (!await confirm(`Créer le lot « ${reference} » pour la campagne sélectionnée ? Les fiches déjà enrichies seront exclues.`, 'Créer un lot ciblé')) return;
+    if (!await confirm(`Créer le lot « ${reference} » pour la campagne sélectionnée ? Le registre Sirene sera contrôlé gratuitement. Les contrôles de moins de 30 jours seront exclus.`, 'Créer un lot ciblé')) return;
     try {
       setBatchLoading(true);
       const run = await createProspectEnrichmentRunService({ reference, id_campagne: batchCampaignId, limite_prospects: batchLimit });

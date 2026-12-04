@@ -33,9 +33,9 @@ export function ProspectEnrichmentBatch({
   return (
     <section className="prospectEnrichment__batchCard" aria-labelledby="prospect-enrichment-batch-title">
       <div>
-        <span className="prospectEnrichment__batchBadge">Lot ciblé</span>
-        <h2 id="prospect-enrichment-batch-title">Enrichir les fiches d’une campagne</h2>
-        <p>Seules les fiches B2B injectées dans la campagne sont prises en compte. Les fiches déjà étiquetées sont exclues ; seules les erreurs techniques restent relançables.</p>
+        <span className="prospectEnrichment__batchBadge">Sirene gratuit</span>
+        <h2 id="prospect-enrichment-batch-title">Contrôler les entreprises d’une campagne</h2>
+        <p>Contrôle gratuit du registre public, sans recherche web payante. Les établissements dont la fermeture est confirmée sont écartés de la prospection automatique. Une entreprise introuvable reste à vérifier. Les rappels sont conservés ; les contrôles de moins de 30 jours sont exclus.</p>
       </div>
       <div className="prospectEnrichment__batchFields">
         <label>
@@ -53,7 +53,7 @@ export function ProspectEnrichmentBatch({
           Fiches maximum
           <input type="number" min="1" max="100000" value={batchLimit} onChange={(event) => setBatchLimit(Number(event.target.value) || 1)} disabled={batchLoading} />
         </label>
-        <Button style="green" onClick={() => void createBatchRun()} disabled={batchLoading || !batchCampaignId}>Créer le lot</Button>
+        <Button style="green" onClick={() => void createBatchRun()} disabled={batchLoading || !batchCampaignId}>Créer le contrôle gratuit</Button>
       </div>
       {batchRuns.length > 0 && (
         <div className="prospectEnrichment__batchRuns">
@@ -62,7 +62,7 @@ export function ProspectEnrichmentBatch({
             <small>{run.total_traite} / {run.total_cible} traitées · {run.total_echecs_techniques} échec(s) technique(s)</small>
             {(run.statut === 'termine' || run.statut === 'annule') && <div className="prospectEnrichment__batchSummary">
               <strong>Bilan {run.statut === 'annule' ? 'à l’arrêt' : 'final'}</strong>
-              <span>{run.total_enrichi} enrichies · {run.total_faible_confiance} à faible confiance · {run.total_echecs_techniques} échec(s) technique(s)</span>
+              <span>{run.total_enrichi} {run.mode === 'registre_gratuit' ? 'états confirmés' : 'enrichies'} · {run.total_faible_confiance} à vérifier · {run.total_echecs_techniques} échec(s) technique(s)</span>
               <small>Limite demandée : {run.limite_prospects} fiche(s) · {run.total_traite} tentative(s) réellement effectuée(s)</small>
             </div>}
             <div className="prospectEnrichment__batchRunActions">
