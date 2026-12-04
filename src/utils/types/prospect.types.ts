@@ -396,6 +396,7 @@ export interface ProspectEnrichmentPreview {
 export type ProspectEnrichmentRunStatus = 'en_attente' | 'en_cours' | 'pause' | 'termine' | 'echec' | 'annule';
 
 export interface ProspectEnrichmentRun {
+  mode?: 'registre_gratuit' | 'evidence_pipeline_v3';
   id_enrichissement_lot: number;
   reference: string;
   id_campagne: number;
