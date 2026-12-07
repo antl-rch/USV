@@ -416,3 +416,5 @@ export { listCampagneInvoicesService } from './campagne.service.ts';
 export { listInvoiceDraftsService, saveInvoiceDraftService, deleteInvoiceDraftService } from './campagne.service.ts';
 export { getQuoteAllocationsService } from './campagne.service.ts';
 export { recordInvoicePaymentService } from './campagne.service.ts';
+
+export * from './monthlyProspection.service.ts';

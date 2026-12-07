@@ -1,0 +1,113 @@
+@use "../../../utils/styles/mixins" as mixins;
+@use "../../../utils/styles/variables" as vars;
+#monthlyProspection {
+  @include mixins.mainView;
+}
+#monthlyProspection .monthlyProspection__wrapper {
+  @include mixins.centeredContainer;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  padding: 2em 1em;
+  min-width: 0;
+}
+#monthlyProspection .monthlyProspection__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1em;
+}
+#monthlyProspection .monthlyProspection__header h1 {
+  margin: 0;
+  color: vars.$utilsPrimary;
+}
+#monthlyProspection .monthlyProspection__header p {
+  color: vars.$fontColorSecondary;
+  text-transform: capitalize;
+}
+#monthlyProspection .monthlyProspection__filters {
+  @include mixins.card(12px, light);
+  padding: 1.25em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1em;
+}
+#monthlyProspection .monthlyProspection__filters > div {
+  flex: 1;
+  min-width: 240px;
+}
+#monthlyProspection .monthlyProspection__filters label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5em;
+}
+#monthlyProspection .monthlyProspection__panel {
+  @include mixins.card(12px, light);
+  padding: 1.5em;
+  min-width: 0;
+}
+#monthlyProspection .monthlyProspection__title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+}
+#monthlyProspection .monthlyProspection__panel h2 {
+  font-size: 1.15rem;
+  color: vars.$fontColorPrimary;
+}
+#monthlyProspection .monthlyProspection__note {
+  font-size: 0.9rem;
+  color: vars.$fontColorSecondary;
+  line-height: 1.5;
+}
+#monthlyProspection .monthlyProspection__table-wrapper {
+  overflow-x: auto;
+}
+#monthlyProspection table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+#monthlyProspection th {
+  text-align: left;
+  color: vars.$fontColorSecondary;
+  background: vars.$greyBackground;
+  padding: 0.85em 1em;
+  white-space: nowrap;
+}
+#monthlyProspection td {
+  padding: 0.85em 1em;
+  border-bottom: 1px solid vars.$borderColor;
+}
+#monthlyProspection td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+#monthlyProspection tbody tr:nth-child(even) {
+  background: vars.$greyBackground;
+}
+@media (max-width: 768px) {
+  #monthlyProspection .monthlyProspection__filters > div {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  #monthlyProspection .monthlyProspection__panel {
+    padding: 1em;
+  }
+}
+
+#monthlyProspection .monthlyProspection__filters input,
+#monthlyProspection .monthlyProspection__filters select {
+  width: 100%;
+  min-height: 38px;
+  box-sizing: border-box;
+  border: 1px solid vars.$borderColor;
+  border-radius: 5px;
+  background: white;
+  padding: 0.5em;
+  color: vars.$fontColorPrimary;
+  font: inherit;
+}

@@ -33,3 +33,5 @@ export { formatComparisonValue, comparisonDelta, comparisonMonthLabel, compariso
 
 export { normalizeSiteProspection } from './siteProspection.model.ts';
 export { isQuoteDraftSnapshot, parseLocalQuoteDrafts } from './quoteDraft.model.ts';
+
+export { MonthlyProspectionModel } from './monthlyProspection.model.ts';

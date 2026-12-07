@@ -279,3 +279,5 @@ export { InvoiceHistoryFilters } from './invoiceHistoryFilters/index.ts';
 export { InvoiceHistoryTable } from './invoiceHistoryTable/index.ts';
 
 export { InvoiceCreditEmailModal } from './invoiceCreditEmailModal/index.ts';
+
+export { MonthlyProspectionContent } from './monthlyProspection/index.ts';

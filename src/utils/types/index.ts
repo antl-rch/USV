@@ -576,3 +576,5 @@ export type { TransferCommercial, TransferCampaign, TransferOptions, TransferCri
 
 export type * from './scriptDocument.types.ts';
 export type { InvoiceHistoryItem } from './invoiceHistory.types.ts';
+
+export * from './monthlyProspection.types.ts';
