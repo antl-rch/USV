@@ -88,6 +88,7 @@ export const SECTIONS_CONFIG: SectionConfig[] = [
     aliases: ['/campagnes', '/prospects', '/produits', '/paniers'],
     subsections: [
       { id: 'supervision', name: 'Supervision', path: '/supervision' },
+      { id: 'stats-mois-precedent', name: 'Statistiques — Stats mois précédent', path: '/operations/statistiques/mois-precedent' },
       { id: 'suivi-mensuel-commercial', name: 'Statistiques — Suivis mensuel commercial', path: '/operations/statistiques/suivi-mensuel-commercial' },
       { id: 'vigie', name: 'Statistiques — Vigie', path: '/operations/statistiques/vigie' },
       { id: 'commandes', name: 'Commandes', path: '/operations/commandes' },
@@ -269,8 +270,9 @@ export function hasAccessToPath(user: Employe | null, path: string): boolean {
     }
     if (cleanPath === '/operations') return true;
     if (cleanPath === '/operations/statistiques/suivi-mensuel-commercial') return hasAccessToSubsection(user, 'operations', 'suivi-mensuel-commercial');
+    if (cleanPath === '/operations/statistiques/mois-precedent') return hasAccessToSubsection(user, 'operations', 'stats-mois-precedent');
     if (cleanPath === '/operations/statistiques') {
-      return ['vigie', 'qualite-statistiques', 'qualite-comparatif', 'suivi-mensuel-commercial'].some(
+      return ['stats-mois-precedent', 'vigie', 'qualite-statistiques', 'qualite-comparatif', 'suivi-mensuel-commercial'].some(
         (id) => hasAccessToSubsection(user, 'operations', id),
       );
     }

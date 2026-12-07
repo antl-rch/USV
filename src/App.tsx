@@ -85,6 +85,7 @@ import {
   QualiteEcoutes as QualiteEcoutesWithAuth,
   QualiteStats as QualiteStatsWithAuth,
   QualiteComparatif as QualiteComparatifWithAuth,
+  MonthlyProspection,
   MonthlyCommercial as MonthlyCommercialWithAuth,
   Statistiques as StatistiquesWithAuth,
   SupervisionView as SupervisionViewWithAuth,
@@ -180,6 +181,7 @@ function App(): ReactElement {
         <Route path={"commercial/configuration-antl"} element={<AntlConfigurationWithAuth />}></Route>
         <Route path={"operations"} element={<CentreAppelsWithAuth />}></Route>
         <Route path="operations/statistiques/suivi-mensuel-commercial" element={<MonthlyCommercialWithAuth />} />
+        <Route path="operations/statistiques/mois-precedent" element={<MonthlyProspection />} />
         <Route path="operations/statistiques" element={<StatistiquesWithAuth />} />
         <Route path="operations/vigie" element={<StatisticsRedirect to="/operations/statistiques/vigie" />} />
         <Route path="operations/qualite/statistiques" element={<StatisticsRedirect to="/operations/statistiques/progpa" />} />

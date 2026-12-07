@@ -279,3 +279,6 @@ export { useScriptDocuments } from './useScriptDocuments.ts';
 
 export { useInvoiceHistory } from './useInvoiceHistory.ts';
 export type { InvoiceHistoryState } from './useInvoiceHistory.ts';
+
+export { useMonthlyProspection } from './useMonthlyProspection.ts';
+export type { MonthlyProspectionViewModel } from './useMonthlyProspection.ts';

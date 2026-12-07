@@ -71,3 +71,5 @@ export { MonthlyCommercial } from './monthlyCommercial/index.ts';
 export { ProspectTransfer } from './prospectTransfer/index.ts';
 
 export { default as FacturationHistory } from './facturationHistory/index.ts';
+
+export { MonthlyProspection } from './monthlyProspection/index.ts';

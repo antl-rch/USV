@@ -279,6 +279,7 @@ test('la matrice des postes recense chaque carte de hub comme sous-application',
   ]);
   assert.deepEqual(bySection.get('operations'), [
     'supervision',
+    'stats-mois-precedent',
     'suivi-mensuel-commercial',
     'vigie',
     'commandes',
