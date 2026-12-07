@@ -10,6 +10,7 @@ import type { MonthlyProspectionCampaign } from "../utils/types/index.ts";
 import {
   formatMonthlyCommercialMonth,
   getMonthlyCommercialMonth,
+  monthlyProspectionWeeks,
 } from "../utils/scripts/index.ts";
 
 const message = (error: unknown, fallback: string): string =>
@@ -23,6 +24,11 @@ export function useMonthlyProspection() {
     error: string | null;
   } | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const currentMonth = getMonthlyCommercialMonth("current");
+  const [month, setMonth] = useState(() =>
+    getMonthlyCommercialMonth("previous"),
+  );
+  const [week, setWeek] = useState("");
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{
     key: string;
@@ -31,7 +37,7 @@ export function useMonthlyProspection() {
   } | null>(null);
   const [exportingId, setExportingId] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
-  const key = `${selectedId}:${revision}`;
+  const key = `${selectedId}:${month}:${week}:${revision}`;
   const model = result?.key === key ? result.model : null;
   const latestId = useRef<string | null>(null);
   useEffect(() => {
@@ -59,8 +65,8 @@ export function useMonthlyProspection() {
   }, [directoryRevision]);
   useEffect(() => {
     let active = true;
-    if (selectedId === null) return;
-    getMonthlyProspectionReport(selectedId)
+    if (selectedId === null || !month) return;
+    getMonthlyProspectionReport(selectedId, month, week)
       .then((report) => {
         if (active) setResult({ key, model: report, error: null });
       })
@@ -75,10 +81,21 @@ export function useMonthlyProspection() {
     return () => {
       active = false;
     };
-  }, [selectedId, key]);
+  }, [selectedId, month, week, key]);
   const selectCampaign = (id: number | null) => {
     latestId.current = null;
     setSelectedId(id);
+    setExportError(null);
+  };
+  const selectMonth = (value: string) => {
+    latestId.current = null;
+    setMonth(value);
+    setWeek("");
+    setExportError(null);
+  };
+  const selectWeek = (value: string) => {
+    latestId.current = null;
+    setWeek(value);
     setExportError(null);
   };
   const refresh = () => {
@@ -116,16 +133,21 @@ export function useMonthlyProspection() {
     campaignOptions: campaigns.map((c) => ({ value: c.id, label: c.name })),
     selectedId,
     selectCampaign,
+    month,
+    currentMonth,
+    selectMonth,
+    week,
+    selectWeek,
+    weekOptions: monthlyProspectionWeeks(month),
+    showWeeks: month === currentMonth,
     directoryLoading: directory?.revision !== directoryRevision,
     directoryError:
       directory?.revision === directoryRevision ? directory.error : null,
     retryDirectory: () => setDirectoryRevision((value) => value + 1),
-    loading: selectedId !== null && result?.key !== key,
+    loading: selectedId !== null && !!month && result?.key !== key,
     error: result?.key === key ? result.error : null,
     model,
-    periodLabel:
-      model?.periodLabel ??
-      formatMonthlyCommercialMonth(getMonthlyCommercialMonth("previous")),
+    periodLabel: model?.periodLabel ?? formatMonthlyCommercialMonth(month),
     refresh,
     exportReport,
     exportError,

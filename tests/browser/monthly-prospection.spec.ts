@@ -185,3 +185,62 @@ test("aucun appel : tableau vide et taux non défini, sans zéro inventé", asyn
     page.getByRole("row").filter({ hasText: "Taux de conversion" }),
   ).toContainText("n.a.");
 });
+
+test("choisir un autre mois puis une semaine du mois courant transmet les bonnes bornes et efface la semaine au changement de mois", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-07T20:00:00Z"));
+  const selections: { month: string | null; week: string | null }[] = [];
+  await installApiRoute(
+    page,
+    async (route, request) => {
+      if (request.path === "/statistiques/mois-precedent/campagnes") {
+        await fulfillJson(route, apiSuccess([report.campaign]));
+        return true;
+      }
+      if (request.path === "/statistiques/mois-precedent/19") {
+        const q = new URLSearchParams(request.search),
+          month = q.get("month"),
+          week = q.get("week");
+        selections.push({ month, week });
+        await fulfillJson(
+          route,
+          apiSuccess({
+            ...report,
+            id: month + ":" + week,
+            period: {
+              ...report.period,
+              month,
+              week: week || undefined,
+              label: month,
+              dateStart: week || month + "-01",
+              dateEnd: week || month + "-30",
+            },
+          }),
+        );
+        return true;
+      }
+      return false;
+    },
+    [],
+    user,
+  );
+  await page.goto("/operations/statistiques/mois-precedent");
+  await page.getByLabel("Campagne", { exact: true }).fill("HEMEL");
+  await page.getByRole("option", { name: "Maison HEMEL", exact: true }).click();
+  await expect.poll(() => selections.at(-1)?.month).toBe("2026-11");
+  await page.getByLabel("Mois à extraire").fill("2026-10");
+  await expect
+    .poll(() => selections.at(-1))
+    .toEqual({ month: "2026-10", week: null });
+  await expect(page.getByLabel("Semaine du mois en cours")).toHaveCount(0);
+  await page.getByLabel("Mois à extraire").fill("2026-12");
+  await page.getByLabel("Semaine du mois en cours").selectOption("2026-12-01");
+  await expect
+    .poll(() => selections.at(-1))
+    .toEqual({ month: "2026-12", week: "2026-12-01" });
+  await page.getByLabel("Mois à extraire").fill("2026-11");
+  await expect
+    .poll(() => selections.at(-1))
+    .toEqual({ month: "2026-11", week: null });
+});

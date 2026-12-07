@@ -20,8 +20,12 @@ export async function getMonthlyProspectionCampaigns(): Promise<
 }
 export async function getMonthlyProspectionReport(
   id: number,
+  month?: string,
+  week?: string,
 ): Promise<MonthlyProspectionModel> {
-  const { data } = (await getRequest(`${base}/${id}`)) as {
+  const { data } = (await getRequest(`${base}/${id}`, {
+    params: { month, week: week || undefined },
+  })) as {
     data: ApiResponse<MonthlyProspectionReport>;
   };
   if (!data.success || !data.data)

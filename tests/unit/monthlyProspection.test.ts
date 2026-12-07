@@ -83,3 +83,35 @@ test("droit de poste dédié sur le hub et sur la page, aucun accès implicite d
     false,
   );
 });
+
+import { monthlyProspectionWeeks } from "../../src/utils/scripts/monthlyProspectionPeriod.ts";
+test("semaines Paris tronquées au mois et à aujourd’hui ; nom d’export sans ambiguïté", () => {
+  const weeks = monthlyProspectionWeeks(
+    "2026-12",
+    new Date("2026-12-07T20:00Z"),
+  );
+  assert.deepEqual(
+    weeks.map((w) => w.value),
+    ["2026-12-01", "2026-12-07"],
+  );
+  assert.match(weeks[0].label, /01\/12 au 06\/12/);
+  assert.match(weeks[1].label, /07\/12 au 07\/12/);
+  assert.deepEqual(
+    monthlyProspectionWeeks("2026-11", new Date("2026-12-07T20:00Z")),
+    [],
+  );
+  const model = new MonthlyProspectionModel({
+    ...report,
+    period: {
+      ...report.period,
+      month: "2026-12",
+      week: "2026-12-07",
+      dateStart: "2026-12-07",
+      dateEnd: "2026-12-07",
+    },
+  });
+  assert.equal(
+    model.filename,
+    "Statistiques_19_2026-12_2026-12-07_2026-12-07.xlsx",
+  );
+});

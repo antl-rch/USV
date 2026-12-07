@@ -51,6 +51,36 @@ export function MonthlyProspectionContent({
                 noOptionsMessage={() => "Aucune campagne disponible"}
               />
             </div>
+            <div>
+              <label htmlFor="monthly-prospection-month">Mois à extraire</label>
+              <input
+                id="monthly-prospection-month"
+                type="month"
+                value={vm.month}
+                max={vm.currentMonth}
+                min="1900-01"
+                onChange={(event) => vm.selectMonth(event.target.value)}
+              />
+            </div>
+            {vm.showWeeks && (
+              <div>
+                <label htmlFor="monthly-prospection-week">
+                  Semaine du mois en cours
+                </label>
+                <select
+                  id="monthly-prospection-week"
+                  value={vm.week}
+                  onChange={(event) => vm.selectWeek(event.target.value)}
+                >
+                  <option value="">Tout le mois à ce jour</option>
+                  {vm.weekOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <Button
               style="back"
               onClick={vm.refresh}
@@ -79,7 +109,7 @@ export function MonthlyProspectionContent({
           {vm.selectedId === null &&
             !vm.directoryLoading &&
             !vm.directoryError && (
-              <p>Choisissez une campagne pour consulter le mois précédent.</p>
+              <p>Choisissez une campagne et le mois à consulter.</p>
             )}
           {vm.loading && <p role="status">Chargement du rapport…</p>}
           {vm.error && (
@@ -106,8 +136,8 @@ export function MonthlyProspectionContent({
                   </strong>
                 </div>
                 <p className="monthlyProspection__note">
-                  Une fiche comptée dès un appel sur le mois. Informations des
-                  fiches et états commerciaux connus au{" "}
+                  Une fiche comptée dès un appel sur la période. Informations
+                  des fiches et états commerciaux connus au{" "}
                   {vm.model.generatedLabel}.
                 </p>
                 <div className="monthlyProspection__table-wrapper">

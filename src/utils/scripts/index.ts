@@ -701,3 +701,5 @@ export type { QuoteInvoiceCandidate } from './quoteInvoice.ts';
 export { emptyInvoiceHistoryFilters, filterInvoiceHistory, invoiceHistoryCampaigns } from './invoiceHistory.ts';
 export type { InvoiceHistoryFilters } from './invoiceHistory.ts';
 export { invoiceErrorMessage } from './invoiceErrors.ts';
+
+export { monthlyProspectionWeeks } from './monthlyProspectionPeriod.ts';

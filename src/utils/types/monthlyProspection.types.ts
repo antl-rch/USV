@@ -14,6 +14,7 @@ export interface MonthlyProspectionReport {
   campaign: MonthlyProspectionCampaign;
   period: {
     month: string;
+    week?: string;
     dateStart: string;
     dateEnd: string;
     start: string;

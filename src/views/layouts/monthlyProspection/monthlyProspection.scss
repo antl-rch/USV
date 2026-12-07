@@ -98,3 +98,16 @@
     padding: 1em;
   }
 }
+
+#monthlyProspection .monthlyProspection__filters input,
+#monthlyProspection .monthlyProspection__filters select {
+  width: 100%;
+  min-height: 38px;
+  box-sizing: border-box;
+  border: 1px solid vars.$borderColor;
+  border-radius: 5px;
+  background: white;
+  padding: 0.5em;
+  color: vars.$fontColorPrimary;
+  font: inherit;
+}

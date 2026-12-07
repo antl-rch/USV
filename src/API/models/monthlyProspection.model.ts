@@ -85,6 +85,6 @@ export class MonthlyProspectionModel {
     ];
   }
   get filename(): string {
-    return `Statistiques_${this.report.campaign.id}_${this.report.period.month}.xlsx`;
+    return `Statistiques_${this.report.campaign.id}_${this.report.period.month}${this.report.period.week ? `_${this.report.period.dateStart}_${this.report.period.dateEnd}` : ""}.xlsx`;
   }
 }
