@@ -104,7 +104,7 @@ test("droit dédié seul : hub, rapport, export du même instantané, expiration
   await expect(
     page.getByRole("button", { name: "Exporter XLSX" }),
   ).toBeDisabled();
-  await page.getByRole("combobox").fill("HEMEL");
+  await page.getByLabel("Campagne",{exact:true}).fill("HEMEL");
   await page.getByRole("option", { name: "Maison HEMEL", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Activités et zones géographiques" }),
@@ -115,6 +115,16 @@ test("droit dédié seul : hub, rapport, export du même instantané, expiration
   await expect(
     page.getByRole("row").filter({ hasText: "Nombre d’appels aboutis" }),
   ).toContainText("103");
+  await expect(
+    page
+      .getByRole("row")
+      .filter({
+        has: page.getByRole("cell", {
+          name: "Nombre de Fiches contacté",
+          exact: true,
+        }),
+      }),
+  ).toContainText(/4[\s\u202f\u00a0]?430/);
   await expect(
     page.getByRole("row").filter({ hasText: "Taux de conversion" }),
   ).toContainText("0,0");
@@ -176,7 +186,7 @@ test("aucun appel : tableau vide et taux non défini, sans zéro inventé", asyn
     user,
   );
   await page.goto("/operations/statistiques/mois-precedent");
-  await page.getByRole("combobox").fill("HEMEL");
+  await page.getByLabel("Campagne",{exact:true}).fill("HEMEL");
   await page.getByRole("option", { name: "Maison HEMEL", exact: true }).click();
   await expect(
     page.getByText("Aucune fiche appelée sur cette période."),
@@ -228,18 +238,18 @@ test("choisir un autre mois puis une semaine du mois courant transmet les bonnes
   await page.goto("/operations/statistiques/mois-precedent");
   await page.getByLabel("Campagne", { exact: true }).fill("HEMEL");
   await page.getByRole("option", { name: "Maison HEMEL", exact: true }).click();
-  await expect.poll(() => selections.at(-1)?.month).toBe("2026-11");
-  await page.getByLabel("Mois à extraire").fill("2026-10");
+  await expect.poll(() => selections.at(-1)?.month).toBe("2026-12");
+  await page.getByRole("button",{name:"Mois à extraire"}).click(); await page.getByRole("button",{name:"oct."}).click();
   await expect
     .poll(() => selections.at(-1))
     .toEqual({ month: "2026-10", week: null });
   await expect(page.getByLabel("Semaine du mois en cours")).toHaveCount(0);
-  await page.getByLabel("Mois à extraire").fill("2026-12");
-  await page.getByLabel("Semaine du mois en cours").selectOption("2026-12-01");
+  await page.getByRole("button",{name:"Mois à extraire"}).click(); await page.getByRole("button",{name:"déc."}).click();
+  await page.getByLabel("Semaine du mois en cours").click(); await page.getByRole("option",{name:"Du 01/12 au 06/12"}).click();
   await expect
     .poll(() => selections.at(-1))
     .toEqual({ month: "2026-12", week: "2026-12-01" });
-  await page.getByLabel("Mois à extraire").fill("2026-11");
+  await page.getByRole("button",{name:"Mois à extraire"}).click(); await page.getByRole("button",{name:"nov."}).click();
   await expect
     .poll(() => selections.at(-1))
     .toEqual({ month: "2026-11", week: null });

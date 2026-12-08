@@ -1,4 +1,5 @@
 import Select from "react-select";
+import {useState} from "react";
 import { MdArrowBack, MdDownload, MdRefresh } from "react-icons/md";
 import type { MonthlyProspectionViewModel } from "../../../hooks/index.ts";
 import { createReactSelectStyles } from "../../../utils/styles/index.ts";
@@ -7,11 +8,15 @@ const styles = createReactSelectStyles<
   { value: number; label: string },
   false
 >();
+const periodStyles = createReactSelectStyles<{ value: string; label: string }, false>();
 export function MonthlyProspectionContent({
   viewModel: vm,
 }: {
   viewModel: MonthlyProspectionViewModel;
 }) {
+  const [calendarOpen,setCalendarOpen]=useState(false);
+  const [calendarYear,setCalendarYear]=useState(Number(vm.month.slice(0,4)));
+  const months=Array.from({length:12},(_,i)=>{const value=`${calendarYear}-${String(i+1).padStart(2,"0")}`;return {value,label:new Intl.DateTimeFormat("fr-FR",{month:"short",timeZone:"UTC"}).format(new Date(Date.UTC(calendarYear,i,1)))};});
   return (
     <div id="monthlyProspection">
       <Header />
@@ -53,32 +58,20 @@ export function MonthlyProspectionContent({
             </div>
             <div>
               <label htmlFor="monthly-prospection-month">Mois à extraire</label>
-              <input
-                id="monthly-prospection-month"
-                type="month"
-                value={vm.month}
-                max={vm.currentMonth}
-                min="1900-01"
-                onChange={(event) => vm.selectMonth(event.target.value)}
-              />
+              <div className="monthPicker">
+                <button id="monthly-prospection-month" type="button" className="monthPicker__trigger" aria-expanded={calendarOpen} onClick={()=>{setCalendarYear(Number(vm.month.slice(0,4)));setCalendarOpen(!calendarOpen);}}>{new Intl.DateTimeFormat("fr-FR",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(vm.month+"-01T00:00:00Z"))} ▾</button>
+                {calendarOpen && <div className="monthPicker__panel" role="group" aria-label="Choisir un mois">
+                  <div className="monthPicker__year"><button type="button" aria-label="Année précédente" disabled={calendarYear<=2026} onClick={()=>setCalendarYear(calendarYear-1)}>‹</button><strong>{calendarYear}</strong><button type="button" aria-label="Année suivante" disabled={calendarYear>=Number(vm.currentMonth.slice(0,4))} onClick={()=>setCalendarYear(calendarYear+1)}>›</button></div>
+                  <div className="monthPicker__grid">{months.map(option=><button type="button" key={option.value} disabled={option.value<"2026-05" || option.value>vm.currentMonth} aria-pressed={option.value===vm.month} onClick={()=>{vm.selectMonth(option.value);setCalendarOpen(false);}}>{option.label}</button>)}</div>
+                </div>}
+              </div>
             </div>
             {vm.showWeeks && (
               <div>
                 <label htmlFor="monthly-prospection-week">
                   Semaine du mois en cours
                 </label>
-                <select
-                  id="monthly-prospection-week"
-                  value={vm.week}
-                  onChange={(event) => vm.selectWeek(event.target.value)}
-                >
-                  <option value="">Tout le mois à ce jour</option>
-                  {vm.weekOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                <Select inputId="monthly-prospection-week" styles={periodStyles} classNamePrefix="reactSelect" options={vm.weekOptions} value={vm.weekOptions.find(option=>option.value===vm.week) ?? null} onChange={option=>vm.selectWeek(option?.value ?? "")} />
               </div>
             )}
             <Button

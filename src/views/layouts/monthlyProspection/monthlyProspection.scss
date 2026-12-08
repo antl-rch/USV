@@ -111,3 +111,13 @@
   color: vars.$fontColorPrimary;
   font: inherit;
 }
+
+#monthlyProspection .monthPicker { position:relative; }
+#monthlyProspection .monthPicker__trigger { width:100%; min-height:38px; border:1px solid #ccc; border-radius:4px; background:white; text-align:left; padding:8px 12px; font:inherit; cursor:pointer; text-transform:capitalize; }
+#monthlyProspection .monthPicker__panel { position:absolute; z-index:20; top:calc(100% + 4px); left:0; width:260px; background:white; border:1px solid #ddd; border-radius:8px; padding:12px; box-shadow:0 6px 20px #0002; }
+#monthlyProspection .monthPicker__year { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+#monthlyProspection .monthPicker__grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+#monthlyProspection .monthPicker__panel button { border:0; border-radius:4px; background:white; padding:8px; font:inherit; cursor:pointer; text-transform:capitalize; }
+#monthlyProspection .monthPicker__panel button:hover { background:#eee8ff; }
+#monthlyProspection .monthPicker__panel button[aria-pressed="true"] { background:#7c3aed; color:white; }
+#monthlyProspection .monthPicker__panel button:disabled { color:#aaa; cursor:not-allowed; }
