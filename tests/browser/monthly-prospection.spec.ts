@@ -239,17 +239,17 @@ test("choisir un autre mois puis une semaine du mois courant transmet les bonnes
   await page.getByLabel("Campagne", { exact: true }).fill("HEMEL");
   await page.getByRole("option", { name: "Maison HEMEL", exact: true }).click();
   await expect.poll(() => selections.at(-1)?.month).toBe("2026-12");
-  await page.getByLabel("Mois à extraire").fill("octobre 2026"); await page.getByRole("option",{name:"octobre 2026"}).click();
+  await page.getByRole("button",{name:"Mois à extraire"}).click(); await page.getByRole("button",{name:"oct."}).click();
   await expect
     .poll(() => selections.at(-1))
     .toEqual({ month: "2026-10", week: null });
   await expect(page.getByLabel("Semaine du mois en cours")).toHaveCount(0);
-  await page.getByLabel("Mois à extraire").fill("décembre 2026"); await page.getByRole("option",{name:"décembre 2026"}).click();
+  await page.getByRole("button",{name:"Mois à extraire"}).click(); await page.getByRole("button",{name:"déc."}).click();
   await page.getByLabel("Semaine du mois en cours").click(); await page.getByRole("option",{name:"Du 01/12 au 06/12"}).click();
   await expect
     .poll(() => selections.at(-1))
     .toEqual({ month: "2026-12", week: "2026-12-01" });
-  await page.getByLabel("Mois à extraire").fill("novembre 2026"); await page.getByRole("option",{name:"novembre 2026"}).click();
+  await page.getByRole("button",{name:"Mois à extraire"}).click(); await page.getByRole("button",{name:"nov."}).click();
   await expect
     .poll(() => selections.at(-1))
     .toEqual({ month: "2026-11", week: null });

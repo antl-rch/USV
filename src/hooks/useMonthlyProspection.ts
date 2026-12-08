@@ -134,7 +134,7 @@ export function useMonthlyProspection() {
     selectedId,
     selectCampaign,
     month,
-    monthOptions: Array.from({length: (Number(currentMonth.slice(0,4))-1900)*12+Number(currentMonth.slice(5,7))}, (_,i) => { const date=new Date(Date.UTC(Number(currentMonth.slice(0,4)),Number(currentMonth.slice(5,7))-1-i,1)); const value=date.toISOString().slice(0,7); return {value,label:formatMonthlyCommercialMonth(value)}; }),
+
     currentMonth,
     selectMonth,
     week,
