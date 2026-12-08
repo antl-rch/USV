@@ -66,6 +66,7 @@ export class MonthlyProspectionModel {
   get resultRows() {
     const r = this.report.results;
     return [
+      { label: "Nombre de Fiches contacté", value: this.totalLabel },
       {
         label: "Nombre d’appels aboutis",
         value: count.format(r.answeredCalls),

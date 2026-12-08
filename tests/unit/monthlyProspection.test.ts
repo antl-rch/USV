@@ -43,13 +43,17 @@ const report: MonthlyProspectionReport = {
 test("vrais zéros, conversion non définie et total incohérent", () => {
   const model = new MonthlyProspectionModel(report);
   assert.equal(model.totalLabel, "2");
-  assert.match(model.resultRows[2].value, /0,0/);
-  assert.match(model.resultRows[3].value, /0,00/);
+  assert.deepEqual(model.resultRows[0], {
+    label: "Nombre de Fiches contacté",
+    value: "2",
+  });
+  assert.match(model.resultRows[3].value, /0,0/);
+  assert.match(model.resultRows[4].value, /0,00/);
   assert.equal(
     new MonthlyProspectionModel({
       ...report,
       results: { ...report.results, conversionRate: null },
-    }).resultRows[2].value,
+    }).resultRows[3].value,
     "n.a.",
   );
   assert.throws(

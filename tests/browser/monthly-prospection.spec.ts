@@ -116,6 +116,16 @@ test("droit dédié seul : hub, rapport, export du même instantané, expiration
     page.getByRole("row").filter({ hasText: "Nombre d’appels aboutis" }),
   ).toContainText("103");
   await expect(
+    page
+      .getByRole("row")
+      .filter({
+        has: page.getByRole("cell", {
+          name: "Nombre de Fiches contacté",
+          exact: true,
+        }),
+      }),
+  ).toContainText(/4[\s\u202f\u00a0]?430/);
+  await expect(
     page.getByRole("row").filter({ hasText: "Taux de conversion" }),
   ).toContainText("0,0");
   const download = page.waitForEvent("download");
