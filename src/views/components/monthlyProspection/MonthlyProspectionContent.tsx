@@ -118,6 +118,40 @@ export function MonthlyProspectionContent({
             <>
               <section
                 className="monthlyProspection__panel"
+                aria-labelledby="monthly-prospection-results"
+              >
+                <h2 id="monthly-prospection-results">Résultats commerciaux</h2>
+                <div className="monthlyProspection__table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Indicateur</th>
+                        <th>Valeur</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {vm.model.resultRows.map((row) => (
+                        <tr key={row.label}>
+                          <td>{row.label}</td>
+                          <td>{row.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="monthlyProspection__note">
+                  {vm.model.report.results.resultBasis}
+                </p>
+                <p className="monthlyProspection__note">
+                  {vm.model.report.results.revenueBasis}
+                </p>
+                <p className="monthlyProspection__note">
+                  Appels aboutis : qualification « abouti » enregistrée dans le
+                  script.
+                </p>
+              </section>
+              <section
+                className="monthlyProspection__panel"
                 aria-labelledby="monthly-prospection-activity"
               >
                 <div className="monthlyProspection__title">
@@ -158,40 +192,6 @@ export function MonthlyProspectionContent({
                 {vm.model.rows.length === 0 && (
                   <p>Aucune fiche appelée sur cette période.</p>
                 )}
-              </section>
-              <section
-                className="monthlyProspection__panel"
-                aria-labelledby="monthly-prospection-results"
-              >
-                <h2 id="monthly-prospection-results">Résultats commerciaux</h2>
-                <div className="monthlyProspection__table-wrapper">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Indicateur</th>
-                        <th>Valeur</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {vm.model.resultRows.map((row) => (
-                        <tr key={row.label}>
-                          <td>{row.label}</td>
-                          <td>{row.value}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <p className="monthlyProspection__note">
-                  {vm.model.report.results.resultBasis}
-                </p>
-                <p className="monthlyProspection__note">
-                  {vm.model.report.results.revenueBasis}
-                </p>
-                <p className="monthlyProspection__note">
-                  Appels aboutis : qualification « abouti » enregistrée dans le
-                  script.
-                </p>
               </section>
             </>
           )}
