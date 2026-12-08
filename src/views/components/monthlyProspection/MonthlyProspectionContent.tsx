@@ -7,6 +7,7 @@ const styles = createReactSelectStyles<
   { value: number; label: string },
   false
 >();
+const periodStyles = createReactSelectStyles<{ value: string; label: string }, false>();
 export function MonthlyProspectionContent({
   viewModel: vm,
 }: {
@@ -53,32 +54,14 @@ export function MonthlyProspectionContent({
             </div>
             <div>
               <label htmlFor="monthly-prospection-month">Mois à extraire</label>
-              <input
-                id="monthly-prospection-month"
-                type="month"
-                value={vm.month}
-                max={vm.currentMonth}
-                min="1900-01"
-                onChange={(event) => vm.selectMonth(event.target.value)}
-              />
+              <Select inputId="monthly-prospection-month" styles={periodStyles} classNamePrefix="reactSelect" options={vm.monthOptions} value={vm.monthOptions.find(option=>option.value===vm.month) ?? null} onChange={option=>{if(option)vm.selectMonth(option.value);}} noOptionsMessage={()=>"Aucun mois trouvé"} />
             </div>
             {vm.showWeeks && (
               <div>
                 <label htmlFor="monthly-prospection-week">
                   Semaine du mois en cours
                 </label>
-                <select
-                  id="monthly-prospection-week"
-                  value={vm.week}
-                  onChange={(event) => vm.selectWeek(event.target.value)}
-                >
-                  <option value="">Tout le mois à ce jour</option>
-                  {vm.weekOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                <Select inputId="monthly-prospection-week" styles={periodStyles} classNamePrefix="reactSelect" options={vm.weekOptions} value={vm.weekOptions.find(option=>option.value===vm.week) ?? null} onChange={option=>vm.selectWeek(option?.value ?? "")} />
               </div>
             )}
             <Button

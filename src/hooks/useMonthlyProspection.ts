@@ -26,7 +26,7 @@ export function useMonthlyProspection() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const currentMonth = getMonthlyCommercialMonth("current");
   const [month, setMonth] = useState(() =>
-    getMonthlyCommercialMonth("previous"),
+    getMonthlyCommercialMonth("current"),
   );
   const [week, setWeek] = useState("");
   const [revision, setRevision] = useState(0);
@@ -134,11 +134,12 @@ export function useMonthlyProspection() {
     selectedId,
     selectCampaign,
     month,
+    monthOptions: Array.from({length: (Number(currentMonth.slice(0,4))-1900)*12+Number(currentMonth.slice(5,7))}, (_,i) => { const date=new Date(Date.UTC(Number(currentMonth.slice(0,4)),Number(currentMonth.slice(5,7))-1-i,1)); const value=date.toISOString().slice(0,7); return {value,label:formatMonthlyCommercialMonth(value)}; }),
     currentMonth,
     selectMonth,
     week,
     selectWeek,
-    weekOptions: monthlyProspectionWeeks(month),
+    weekOptions: [{value:"",label:"Tout le mois à ce jour"}, ...monthlyProspectionWeeks(month)],
     showWeeks: month === currentMonth,
     directoryLoading: directory?.revision !== directoryRevision,
     directoryError:
