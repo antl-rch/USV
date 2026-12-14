@@ -252,7 +252,7 @@ for (const manage of [false, true]) {
   });
 }
 
-test('période personnalisée, synthèse et détail mensuel imprimable', async ({ page }, testInfo) => {
+test('période personnalisée cumulée et exports PDF sans suivi de la prime', async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date('2026-10-28T12:00:00Z'));
   const requests: URLSearchParams[] = [];
   const production = { ventes_mois_count: 4, ventes_mois_montant: 4000, leads_mois_count: 0, leads_mois_valeur: 0, valeur_realisee: 4000 };
@@ -280,7 +280,11 @@ test('période personnalisée, synthèse et détail mensuel imprimable', async (
     }
     await fulfillJson(route, apiSuccess({
       campagnes: data.campagnes,
-      synthese: { periode: { date_debut: start, date_fin: end }, progpa_stats: progpa(33), production },
+      synthese: {
+        periode: { date_debut: start, date_fin: end },
+        progpa_stats: { ...progpa(33), synthese: { total_appels: 33, prospects_uniques: 19, moyenne_progpa: 3.4 } },
+        production: { ...production, ventes_mois_count: 12, ventes_mois_montant: 12000, valeur_realisee: 12000 },
+      },
       mois: [
         makeMonth('2026-08', '2026-08-20', '2026-08-31', 9, false),
         makeMonth('2026-09', '2026-09-01', '2026-09-30', 14, true),
@@ -295,10 +299,13 @@ test('période personnalisée, synthèse et détail mensuel imprimable', async (
   const pdfButton = page.getByRole('button', { name: 'Générer au format PDF' });
   await expect(pdfButton).toBeEnabled();
   await expect(page.getByText('Motif interne confidentiel')).toBeVisible();
+  await expect(page.locator('.agentPrimeGauge')).toBeVisible();
 
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByText('Motif interne confidentiel')).toBeHidden();
-  await expect(page.locator('.agentPrimeGauge')).toBeVisible();
+  await expect(page.getByText('Suivi de la prime', { exact: true })).toBeHidden();
+  await expect(page.locator('.agentPrimeGauge')).toBeHidden();
+  await page.pdf({ path: testInfo.outputPath('suivi-commercial-mois.pdf'), preferCSSPageSize: true, printBackground: true });
   await page.emulateMedia({ media: 'screen' });
 
   await page.getByLabel('Période', { exact: true }).press('ArrowDown');
@@ -310,11 +317,13 @@ test('période personnalisée, synthèse et détail mensuel imprimable', async (
   await page.getByLabel('Date de début').fill('2026-08-20');
   const summary = page.getByRole('region', { name: 'Synthèse de la période' });
   await expect(summary.locator('.monthlyCommercial__progpa-kpi-card strong').first()).toHaveText('33');
-  const months = page.locator('.monthlyCommercial__report-month');
-  await expect(months).toHaveCount(3);
-  await expect(months.first()).toContainText('Du 20/08/2026 au 31/08/2026');
-  await expect(months.nth(1).locator('.agentPrimeGauge')).toBeVisible();
-  await expect(months.last()).toContainText('Du 01/10/2026 au 15/10/2026');
+  await expect(summary.locator('.monthlyCommercial__progpa-kpi-card strong').nth(1)).toHaveText('19');
+  await expect(summary.getByRole('group', { name: /Volume d’appels & ProgPA/ })).toContainText('Du 20/08/2026 au 15/10/2026');
+  const productionSummary = summary.getByRole('group', { name: /Production de la campagne/ });
+  await expect(productionSummary.locator('.monthlyCommercial__progpa-kpi-card strong').first()).toHaveText('12');
+  await expect(page.getByRole('group', { name: /Volume d’appels & ProgPA/ })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'septembre 2026' })).toHaveCount(0);
+  await expect(page.locator('.agentPrimeGauge')).toHaveCount(0);
   await page.getByLabel('Campagne affichée').click();
   await page.getByRole('option', { name: 'Campagne test', exact: true }).click();
   await expect.poll(() => Object.fromEntries(requests.at(-1) ?? [])).toEqual({
@@ -327,6 +336,7 @@ test('période personnalisée, synthèse et détail mensuel imprimable', async (
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('heading', { name: 'Suivi mensuel commercial', exact: true })).toBeVisible();
   await expect(page.getByLabel('Campagne affichée')).toBeHidden();
-  await expect(months).toHaveCount(3);
-  await page.pdf({ path: testInfo.outputPath('suivi-commercial.pdf'), preferCSSPageSize: true, printBackground: true });
+  await expect(page.getByRole('group', { name: /Volume d’appels & ProgPA/ })).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'Suivi de la prime', exact: true })).toHaveCount(0);
+  await page.pdf({ path: testInfo.outputPath('suivi-commercial-periode.pdf'), preferCSSPageSize: true, printBackground: true });
 });

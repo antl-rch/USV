@@ -26,16 +26,14 @@ export function MonthlyCommercialProductionCards({ production, campaignLabel }: 
   );
 }
 
-export function MonthlyCommercialPrime({ prime, applicable = true }: { prime: PrimeStats | null; applicable?: boolean }) {
+export function MonthlyCommercialPrime({ prime }: { prime: PrimeStats | null }) {
   return (
-    <fieldset className="monthlyCommercial__fieldset">
+    <fieldset className="monthlyCommercial__fieldset monthlyCommercial__screen-only">
       <legend>Suivi de la prime</legend>
       <p className="monthlyCommercial__fieldset-hint">Prime mensuelle du commercial, toutes campagnes confondues.</p>
       {prime
         ? <AgentPrimeGauge stats={{ prime }} />
-        : <div className="monthlyCommercial__prime-state">{applicable
-          ? 'Aucun niveau de prime configuré pour ce commercial.'
-          : 'La période sélectionnée ne couvre qu’une partie du mois.'}</div>}
+        : <div className="monthlyCommercial__prime-state">Aucun niveau de prime configuré pour ce commercial.</div>}
     </fieldset>
   );
 }

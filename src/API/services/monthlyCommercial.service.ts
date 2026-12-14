@@ -19,7 +19,7 @@ export async function getMonthlyCommercialRangeStatsService(id: number, dates: M
   const params = campagne === 'all' ? dates : { ...dates, campagne };
   const response: AxiosResponse<ApiResponse<MonthlyCommercialRangeStats>> = await getRequest(`/employes/suivi-mensuel/${id}/stats`, { params });
   const { success, data } = response.data;
-  if (success && data?.synthese && Array.isArray(data.mois)) return data;
+  if (success && data?.synthese) return data;
   throw new Error(response.data.message || 'Impossible de charger le suivi sur la période');
 }
 
