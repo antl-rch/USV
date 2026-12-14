@@ -5,7 +5,7 @@ export function MonthlyCommercialAdjustments({ viewModel: vm }: { viewModel: Mon
   const closure = vm.primeStats?.cloture;
   const form = vm.adjustments;
   if (!closure) return null;
-  return <fieldset className="monthlyCommercial__fieldset">
+  return <fieldset className="monthlyCommercial__fieldset monthlyCommercial__screen-only">
     <legend>Clôture et ajustements de prime</legend>
     <p>Prime figée le {new Date(closure.captured_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}.
       {closure.source === 'reconstitution' ? ' Reconstitution avec les données disponibles à cette date.' : ' Clôture automatique.'}</p>

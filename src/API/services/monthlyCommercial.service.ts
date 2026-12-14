@@ -1,6 +1,6 @@
 import { getRequest, postRequest } from '../APICalls.ts';
 import type { AxiosResponse } from 'axios';
-import type { ApiResponse, MonthlyCommercialStats, MonthlyPrimeClosure, MonthlyCommercial } from '../../utils/types/index.ts';
+import type { ApiResponse, MonthlyCommercialStats, MonthlyCommercialDateRange, MonthlyCommercialRangeStats, MonthlyPrimeClosure, MonthlyCommercial } from '../../utils/types/index.ts';
 
 export async function getMonthlyCommercialsService(): Promise<MonthlyCommercial[]> {
   const response: AxiosResponse<ApiResponse<MonthlyCommercial[]>> = await getRequest('/employes/suivi-mensuel/commerciaux');
@@ -13,6 +13,14 @@ export async function getMonthlyCommercialStatsService(id: number, mois: string,
   const response: AxiosResponse<ApiResponse<MonthlyCommercialStats>> = await getRequest(`/employes/suivi-mensuel/${id}/stats`, params);
   if (response.data.success && response.data.data) return response.data.data;
   throw new Error(response.data.message || 'Impossible de charger le suivi mensuel');
+}
+
+export async function getMonthlyCommercialRangeStatsService(id: number, dates: MonthlyCommercialDateRange, campagne: string): Promise<MonthlyCommercialRangeStats> {
+  const params = campagne === 'all' ? dates : { ...dates, campagne };
+  const response: AxiosResponse<ApiResponse<MonthlyCommercialRangeStats>> = await getRequest(`/employes/suivi-mensuel/${id}/stats`, { params });
+  const { success, data } = response.data;
+  if (success && data?.synthese && Array.isArray(data.mois)) return data;
+  throw new Error(response.data.message || 'Impossible de charger le suivi sur la période');
 }
 
 export async function addMonthlyPrimeAdjustmentService(id: number, data: { mois: string; request_id: string; montant: string; motif: string }): Promise<MonthlyPrimeClosure> {

@@ -693,7 +693,7 @@ export * from './prospectTargeting.ts';
 
 export * from './prospectTargetingGuided.ts';
 
-export { getMonthlyCommercialMonth, isMonthlyCommercialMonthValid, formatMonthlyCommercialMonth } from './monthlyCommercial.ts';
+export { getMonthlyCommercialMonth, isMonthlyCommercialMonthValid, formatMonthlyCommercialMonth, getMonthlyCommercialDateError, formatMonthlyCommercialDates } from './monthlyCommercial.ts';
 
 export { buildFlexibleQuoteLines, getQuoteFixedTotals, isQuoteFixedLine, validateQuoteComposition } from './quoteComposition.ts';
 export { getQuoteInvoiceCandidates } from './quoteInvoice.ts';
