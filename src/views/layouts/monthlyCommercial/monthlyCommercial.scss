@@ -250,12 +250,7 @@
   gap: 1rem;
 }
 
-#monthlyCommercial .monthlyCommercial__report-section h2,
-#monthlyCommercial .monthlyCommercial__report-section h3 {
-  margin: 0;
-}
-
-#monthlyCommercial .monthlyCommercial__report-heading h3 { text-transform: capitalize; }
+#monthlyCommercial .monthlyCommercial__report-section h2 { margin: 0; }
 #monthlyCommercial .monthlyCommercial__print-only { display: none; }
 
 @page monthlyCommercialReport {
@@ -287,10 +282,7 @@
   #monthlyCommercial .monthlyCommercial__panels,
   #monthlyCommercial .monthlyCommercial__report-section { display: block; }
 
-  #monthlyCommercial .monthlyCommercial__report-month { break-before: page; }
-
-  #monthlyCommercial .monthlyCommercial__report-title,
-  #monthlyCommercial .monthlyCommercial__report-heading { break-after: avoid; margin-bottom: 12pt; }
+  #monthlyCommercial .monthlyCommercial__report-title { break-after: avoid; margin-bottom: 12pt; }
 
   #monthlyCommercial h1 { font-size: 20pt; }
 
@@ -318,6 +310,5 @@
   #monthlyCommercial .monthlyCommercial__progpa-kpi-card { padding: 6pt; }
   #monthlyCommercial .monthlyCommercial__progpa-steps-card { padding: 8pt; }
 
-  #monthlyCommercial .monthlyCommercial__report-heading p,
   #monthlyCommercial .monthlyCommercial__report-title p { margin: 4pt 0; }
 }

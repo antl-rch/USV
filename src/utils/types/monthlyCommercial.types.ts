@@ -30,20 +30,13 @@ export interface MonthlyCommercialStats {
   cloture?: MonthlyPrimeClosure;
 }
 
-export interface MonthlyCommercialRangeSection {
-  periode: MonthlyCommercialDateRange;
-  progpa_stats: QualiteProgpaStatsResponse;
-  production: MonthlyCommercialProduction;
-}
-export interface MonthlyCommercialRangeMonth extends MonthlyCommercialRangeSection {
-  periode: MonthlyCommercialStats['periode'];
-  prime: PrimeStats | null;
-  prime_mensuelle_applicable: boolean;
-}
 export interface MonthlyCommercialRangeStats {
   campagnes: MonthlyCommercialCampaign[];
-  synthese: MonthlyCommercialRangeSection;
-  mois: MonthlyCommercialRangeMonth[];
+  synthese: {
+    periode: MonthlyCommercialDateRange;
+    progpa_stats: QualiteProgpaStatsResponse;
+    production: MonthlyCommercialProduction;
+  };
 }
 
 export interface MonthlyPrimeAdjustment {

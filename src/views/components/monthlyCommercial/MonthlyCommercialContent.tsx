@@ -43,7 +43,7 @@ export function MonthlyCommercialContent({ viewModel: vm }: { viewModel: Monthly
         <MonthlyCommercialPrime prime={vm.primeStats.prime} />
         <MonthlyCommercialAdjustments viewModel={vm} />
       </>}
-      {vm.rangeStats && <MonthlyCommercialRange report={vm.rangeStats} campaignLabel={vm.selectedCampaignLabel} commercialName={vm.commercialName} />}
+      {vm.rangeStats && <MonthlyCommercialRange report={vm.rangeStats} campaignLabel={vm.selectedCampaignLabel} />}
     </section>}
   </div></main><BackToTop /></div>;
 }
