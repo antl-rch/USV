@@ -252,30 +252,31 @@ for (const manage of [false, true]) {
   });
 }
 
-test('période personnalisée cumulée et exports PDF sans suivi de la prime', async ({ page }, testInfo) => {
+test('télécharge le PDF du mois ou de la période cumulée sans ouvrir l’impression', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-28T12:00:00Z'));
-  const requests: URLSearchParams[] = [];
-  const production = { ventes_mois_count: 4, ventes_mois_montant: 4000, leads_mois_count: 0, leads_mois_valeur: 0, valeur_realisee: 4000 };
-  const makeMonth = (mois: string, start: string, end: string, count: number, complete: boolean) => ({
-    periode: { mois, date_debut: start, date_fin: end },
-    progpa_stats: progpa(count), production, prime: complete ? stats().prime : null, prime_mensuelle_applicable: complete,
-  });
+  const exports: URLSearchParams[] = [];
+  let refuseFirstDownload = true;
+  const production = { ventes_mois_count: 12, ventes_mois_montant: 12000, leads_mois_count: 0, leads_mois_valeur: 0, valeur_realisee: 12000 };
 
   await installApiRoute(page, async (route, request) => {
     if (request.path === '/employes/suivi-mensuel/commerciaux') { await fulfillJson(route, apiSuccess(commercials)); return true; }
+    if (request.path === '/employes/suivi-mensuel/9/pdf') {
+      exports.push(new URLSearchParams(request.search));
+      if (refuseFirstDownload) {
+        refuseFirstDownload = false;
+        await fulfillJson(route, { success: false, message: 'PDF indisponible' }, 503);
+      } else {
+        await route.fulfill({ contentType: 'application/pdf', body: Buffer.from('%PDF-1.4\n%%EOF\n') });
+      }
+      return true;
+    }
     if (request.path !== '/employes/suivi-mensuel/9/stats') return false;
     const params = new URLSearchParams(request.search);
-    requests.push(params);
     const start = params.get('date_debut');
     const end = params.get('date_fin');
     const data = stats();
     if (!start || !end) {
-      await fulfillJson(route, apiSuccess({
-        ...data,
-        cloture: { frozen: true, captured_at: '2026-10-01T06:00:00Z', source: 'automatique', prime_initiale: 200,
-          total_ajustements: 75, prime_finale: 275, ajustements: [{ id: '1', montant: 75, motif: 'Motif interne confidentiel',
-            id_auteur: 1, auteur_nom: 'RH', created_at: '2026-10-02T06:00:00Z' }] },
-      }));
+      await fulfillJson(route, apiSuccess(data));
       return true;
     }
     await fulfillJson(route, apiSuccess({
@@ -283,30 +284,24 @@ test('période personnalisée cumulée et exports PDF sans suivi de la prime', a
       synthese: {
         periode: { date_debut: start, date_fin: end },
         progpa_stats: { ...progpa(33), synthese: { total_appels: 33, prospects_uniques: 19, moyenne_progpa: 3.4 } },
-        production: { ...production, ventes_mois_count: 12, ventes_mois_montant: 12000, valeur_realisee: 12000 },
+        production,
       },
-      mois: [
-        makeMonth('2026-08', '2026-08-20', '2026-08-31', 9, false),
-        makeMonth('2026-09', '2026-09-01', '2026-09-30', 14, true),
-        makeMonth('2026-10', '2026-10-01', '2026-10-15', 10, false),
-      ],
     }));
     return true;
   }, [], reader);
+  await page.addInitScript(() => { window.print = () => { document.body.dataset.printRequested = 'true'; }; });
   await page.goto(path);
   await page.getByLabel('Commercial', { exact: true }).click();
   await page.getByRole('option', { name: 'Alice TEST' }).click();
-  const pdfButton = page.getByRole('button', { name: 'Générer au format PDF' });
-  await expect(pdfButton).toBeEnabled();
-  await expect(page.getByText('Motif interne confidentiel')).toBeVisible();
+  const pdfButton = page.getByRole('button', { name: 'Télécharger le PDF' });
   await expect(page.locator('.agentPrimeGauge')).toBeVisible();
 
-  await page.emulateMedia({ media: 'print' });
-  await expect(page.getByText('Motif interne confidentiel')).toBeHidden();
-  await expect(page.getByText('Suivi de la prime', { exact: true })).toBeHidden();
-  await expect(page.locator('.agentPrimeGauge')).toBeHidden();
-  await page.pdf({ path: testInfo.outputPath('suivi-commercial-mois.pdf'), preferCSSPageSize: true, printBackground: true });
-  await page.emulateMedia({ media: 'screen' });
+  await pdfButton.click();
+  await expect(page.getByRole('alert')).toContainText('Impossible de télécharger le PDF');
+  const [monthlyDownload] = await Promise.all([page.waitForEvent('download'), pdfButton.click()]);
+  expect(monthlyDownload.suggestedFilename()).toBe('suivi-commercial-Alice-TEST-2026-10.pdf');
+  expect(await monthlyDownload.failure()).toBeNull();
+  expect(Object.fromEntries(exports.at(-1) ?? [])).toEqual({ mois: '2026-10' });
 
   await page.getByLabel('Période', { exact: true }).press('ArrowDown');
   await page.getByRole('option', { name: 'Période personnalisée' }).click();
@@ -319,24 +314,16 @@ test('période personnalisée cumulée et exports PDF sans suivi de la prime', a
   await expect(summary.locator('.monthlyCommercial__progpa-kpi-card strong').first()).toHaveText('33');
   await expect(summary.locator('.monthlyCommercial__progpa-kpi-card strong').nth(1)).toHaveText('19');
   await expect(summary.getByRole('group', { name: /Volume d’appels & ProgPA/ })).toContainText('Du 20/08/2026 au 15/10/2026');
-  const productionSummary = summary.getByRole('group', { name: /Production de la campagne/ });
-  await expect(productionSummary.locator('.monthlyCommercial__progpa-kpi-card strong').first()).toHaveText('12');
+  await expect(summary.getByRole('group', { name: /Production de la campagne/ }).locator('.monthlyCommercial__progpa-kpi-card strong').first()).toHaveText('12');
   await expect(page.getByRole('group', { name: /Volume d’appels & ProgPA/ })).toHaveCount(1);
-  await expect(page.getByRole('heading', { name: 'septembre 2026' })).toHaveCount(0);
-  await expect(page.locator('.agentPrimeGauge')).toHaveCount(0);
+
   await page.getByLabel('Campagne affichée').click();
   await page.getByRole('option', { name: 'Campagne test', exact: true }).click();
-  await expect.poll(() => Object.fromEntries(requests.at(-1) ?? [])).toEqual({
+  const [rangeDownload] = await Promise.all([page.waitForEvent('download'), pdfButton.click()]);
+  expect(rangeDownload.suggestedFilename()).toBe('suivi-commercial-Alice-TEST-2026-08-20-au-2026-10-15.pdf');
+  expect(await rangeDownload.failure()).toBeNull();
+  expect(Object.fromEntries(exports.at(-1) ?? [])).toEqual({
     date_debut: '2026-08-20', date_fin: '2026-10-15', campagne: '7',
   });
-
-  await page.evaluate(() => { window.print = () => { document.body.dataset.printRequested = document.title; }; });
-  await pdfButton.click();
-  await expect(page.locator('body')).toHaveAttribute('data-print-requested', /Alice TEST - 2026-08-20 - 2026-10-15/);
-  await page.emulateMedia({ media: 'print' });
-  await expect(page.getByRole('heading', { name: 'Suivi mensuel commercial', exact: true })).toBeVisible();
-  await expect(page.getByLabel('Campagne affichée')).toBeHidden();
-  await expect(page.getByRole('group', { name: /Volume d’appels & ProgPA/ })).toHaveCount(1);
-  await expect(page.getByRole('group', { name: 'Suivi de la prime', exact: true })).toHaveCount(0);
-  await page.pdf({ path: testInfo.outputPath('suivi-commercial-periode.pdf'), preferCSSPageSize: true, printBackground: true });
+  await expect(page.locator('[data-print-requested]')).toHaveCount(0);
 });

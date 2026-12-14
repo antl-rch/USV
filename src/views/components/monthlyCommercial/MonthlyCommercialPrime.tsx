@@ -28,7 +28,7 @@ export function MonthlyCommercialProductionCards({ production, campaignLabel }: 
 
 export function MonthlyCommercialPrime({ prime }: { prime: PrimeStats | null }) {
   return (
-    <fieldset className="monthlyCommercial__fieldset monthlyCommercial__screen-only">
+    <fieldset className="monthlyCommercial__fieldset">
       <legend>Suivi de la prime</legend>
       <p className="monthlyCommercial__fieldset-hint">Prime mensuelle du commercial, toutes campagnes confondues.</p>
       {prime

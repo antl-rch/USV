@@ -26,8 +26,11 @@ export function MonthlyCommercialContent({ viewModel: vm }: { viewModel: Monthly
       <div className="monthlyCommercial__report-actions monthlyCommercial__screen-only">
         <MonthlyCommercialCampaignFilter viewModel={vm} />
         <div>
-          <Button style="gradient" disabled={!vm.canExportPdf} onClick={vm.exportPdf}><MdPictureAsPdf aria-hidden="true" /> Générer au format PDF</Button>
-          <p>Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».</p>
+          <Button style="gradient" disabled={!vm.canExportPdf || vm.isExportingPdf} onClick={() => void vm.exportPdf()}>
+            <MdPictureAsPdf aria-hidden="true" />
+            {vm.isExportingPdf ? 'Génération du PDF…' : 'Télécharger le PDF'}
+          </Button>
+          {vm.pdfExportError && <p role="alert">{vm.pdfExportError}</p>}
         </div>
       </div>
       {vm.primeStatsError && <div className="monthlyCommercial__screen-only" role="alert">{vm.primeStatsError}<Button style="back" onClick={vm.retryStats}>Réessayer</Button></div>}

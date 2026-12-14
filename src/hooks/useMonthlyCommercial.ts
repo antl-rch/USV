@@ -1,7 +1,7 @@
 import { useMonthlyPrimeAdjustments } from './useMonthlyPrimeAdjustments.ts';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getMonthlyCommercialsService, getMonthlyCommercialStatsService, getMonthlyCommercialRangeStatsService } from '../API/services/index.ts';
+import { getMonthlyCommercialsService, getMonthlyCommercialStatsService, getMonthlyCommercialRangeStatsService, downloadMonthlyCommercialPdf } from '../API/services/index.ts';
 import { getErrorMessage, getParisCalendarDate, getMonthlyCommercialMonth, isMonthlyCommercialMonthValid, formatMonthlyCommercialMonth, getMonthlyCommercialDateError, formatMonthlyCommercialDates } from '../utils/scripts/index.ts';
 import type { CommercialActivityFilter, MonthlyCommercial, MonthlyCommercialStats, MonthlyCommercialRangeStats, MonthlyCommercialDateRange, MonthlyCommercialCampaign, MonthlyCommercialPeriodPreset } from '../utils/types/index.ts';
 
@@ -14,6 +14,9 @@ export function useMonthlyCommercial() {
   const [result, setResult] = useState<{ key: string; data: MonthlyCommercialStats | MonthlyCommercialRangeStats | null; error: string | null } | null>(null);
   const [statsRevision, setStatsRevision] = useState(0);
   const [selectedStatsCampaignId, setSelectedStatsCampaignId] = useState('all');
+  const exportingPdf = useRef(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState<{ key: string; message: string } | null>(null);
   const [campaigns, setCampaigns] = useState<MonthlyCommercialCampaign[]>([]);
   const [periodPreset, setPeriodPreset] = useState<MonthlyCommercialPeriodPreset>('current');
   const [month, setMonth] = useState(() => getMonthlyCommercialMonth('current'));
@@ -107,14 +110,31 @@ export function useMonthlyCommercial() {
   const adjustments = useMonthlyPrimeAdjustments(effectiveId, month, Boolean(primeStats?.cloture?.frozen), refreshStats);
   const periodLabel = isRange ? formatMonthlyCommercialDates(dates) : formatMonthlyCommercialMonth(month);
   const commercialName = selectedCommercial ? `${selectedCommercial.prenom} ${selectedCommercial.nom}`.trim() : '';
-  const exportPdf = () => {
-    if (!data || !commercialName) return;
-    const previousTitle = document.title;
-    document.title = `Suivi mensuel commercial - ${commercialName} - ${isRange ? `${dates.date_debut} - ${dates.date_fin}` : month}`;
+  const exportPdf = async () => {
+    if (!data || effectiveId === null || exportingPdf.current) return;
+    exportingPdf.current = true;
+    setIsExportingPdf(true);
+    setPdfError(null);
     try {
-      window.print();
+      const pdf = await downloadMonthlyCommercialPdf(effectiveId, isRange ? dates : { mois: month }, selectedStatsCampaignId);
+      const name = commercialName.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+      const suffix = isRange ? `${dates.date_debut}-au-${dates.date_fin}` : month;
+      const url = URL.createObjectURL(pdf);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `suivi-commercial-${name || effectiveId}-${suffix}.pdf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error: unknown) {
+      setPdfError({
+        key: requestKey,
+        message: `Impossible de télécharger le PDF. ${getErrorMessage(error, 'Réessayez dans quelques instants.')}`,
+      });
     } finally {
-      document.title = previousTitle;
+      exportingPdf.current = false;
+      setIsExportingPdf(false);
     }
   };
   return {
@@ -123,6 +143,7 @@ export function useMonthlyCommercial() {
     commercialOptions: visibleCommercials.map(({ id_employe, nom, prenom }) => ({ value: id_employe, label: `${prenom} ${nom}`.trim() })),
     primeStats, isPrimeStatsLoading, primeStatsError, selectedStatsCampaignId, setSelectedStatsCampaignId, statsCampaignOptions,
     rangeStats, dates, today, isRange, commercialName, canExportPdf: Boolean(data), exportPdf,
+    isExportingPdf, pdfExportError: pdfError?.key === requestKey ? pdfError.message : null,
     changeDate: (field: keyof MonthlyCommercialDateRange, value: string) => setDates(previous => ({ ...previous, [field]: value })),
     periodPreset, changePeriodPreset, periodError,
     monthOptions, yearOptions, selectedMonthNumber, selectedYear, selectMonthNumber, selectYear,

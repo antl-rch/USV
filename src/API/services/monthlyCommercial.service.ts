@@ -23,6 +23,15 @@ export async function getMonthlyCommercialRangeStatsService(id: number, dates: M
   throw new Error(response.data.message || 'Impossible de charger le suivi sur la période');
 }
 
+export async function downloadMonthlyCommercialPdf(id: number, period: { mois: string } | MonthlyCommercialDateRange, campagne: string): Promise<Blob> {
+  const params = campagne === 'all' ? period : { ...period, campagne };
+  const response: AxiosResponse<Blob> = await getRequest(`/employes/suivi-mensuel/${id}/pdf`, { params, responseType: 'blob' });
+  if (!(response.data instanceof Blob) || response.data.type !== 'application/pdf' || response.data.size === 0) {
+    throw new Error('Le téléchargement n’a pas renvoyé un document PDF valide.');
+  }
+  return response.data;
+}
+
 export async function addMonthlyPrimeAdjustmentService(id: number, data: { mois: string; request_id: string; montant: string; motif: string }): Promise<MonthlyPrimeClosure> {
   const response: AxiosResponse<ApiResponse<MonthlyPrimeClosure>> = await postRequest(`/employes/suivi-mensuel/${id}/ajustements`, data);
   if (response.data.success && response.data.data) return response.data.data;
