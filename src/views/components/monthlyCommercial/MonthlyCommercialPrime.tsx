@@ -1,5 +1,5 @@
-import type { MonthlyCommercialProduction, PrimeStats } from '../../../utils/types/index.ts';
-import { formatPrimeAmount } from '../../../utils/scripts/index.ts';
+import type { MonthlyCommercialProduction, MonthlyCommercialStats, PrimeStats } from '../../../utils/types/index.ts';
+import { formatMonthlyCommercialDates, formatMonthlyCommercialMonth, formatPrimeAmount } from '../../../utils/scripts/index.ts';
 import { AgentPrimeGauge } from '../index.ts';
 
 export function MonthlyCommercialProductionCards({ production, campaignLabel }: {
@@ -26,11 +26,16 @@ export function MonthlyCommercialProductionCards({ production, campaignLabel }: 
   );
 }
 
-export function MonthlyCommercialPrime({ prime }: { prime: PrimeStats | null }) {
+export function MonthlyCommercialPrime({ prime, period }: {
+  prime: PrimeStats | null;
+  period?: MonthlyCommercialStats['periode'];
+}) {
   return (
     <fieldset className="monthlyCommercial__fieldset">
-      <legend>Suivi de la prime</legend>
-      <p className="monthlyCommercial__fieldset-hint">Prime mensuelle du commercial, toutes campagnes confondues.</p>
+      <legend>{period ? formatMonthlyCommercialMonth(period.mois) : 'Suivi de la prime'}</legend>
+      <p className="monthlyCommercial__fieldset-hint">{period
+        ? formatMonthlyCommercialDates(period)
+        : 'Prime mensuelle du commercial, toutes campagnes confondues.'}</p>
       {prime
         ? <AgentPrimeGauge stats={{ prime }} />
         : <div className="monthlyCommercial__prime-state">Aucun niveau de prime configuré pour ce commercial.</div>}

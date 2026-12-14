@@ -37,6 +37,10 @@ export interface MonthlyCommercialRangeStats {
     progpa_stats: QualiteProgpaStatsResponse;
     production: MonthlyCommercialProduction;
   };
+  mois: Array<{
+    periode_prime: MonthlyCommercialStats['periode'];
+    prime: PrimeStats | null;
+  }>;
 }
 
 export interface MonthlyPrimeAdjustment {
