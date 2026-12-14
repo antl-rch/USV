@@ -9,7 +9,12 @@ export interface MonthlyCommercial {
 }
 export type CommercialActivityFilter = 'active' | 'inactive' | 'all';
 
-export type MonthlyCommercialPeriodPreset = 'current' | 'previous' | 'custom';
+export type MonthlyCommercialPeriodPreset = 'current' | 'previous' | 'custom' | 'range';
+export interface MonthlyCommercialDateRange {
+  date_debut: string;
+  date_fin: string;
+}
+export type MonthlyCommercialProduction = PrimeStats['production'] & { valeur_realisee: number };
 export interface MonthlyCommercialCampaign {
   id_campagne: number;
   nom_campagne: string;
@@ -20,9 +25,25 @@ export interface MonthlyCommercialStats {
   campagnes: MonthlyCommercialCampaign[];
   id_campagne: number | null;
   progpa_stats: QualiteProgpaStatsResponse;
-  production_campagne: (PrimeStats['production'] & { valeur_realisee: number }) | null;
+  production_campagne: MonthlyCommercialProduction | null;
   prime: PrimeStats | null;
   cloture?: MonthlyPrimeClosure;
+}
+
+export interface MonthlyCommercialRangeSection {
+  periode: MonthlyCommercialDateRange;
+  progpa_stats: QualiteProgpaStatsResponse;
+  production: MonthlyCommercialProduction;
+}
+export interface MonthlyCommercialRangeMonth extends MonthlyCommercialRangeSection {
+  periode: MonthlyCommercialStats['periode'];
+  prime: PrimeStats | null;
+  prime_mensuelle_applicable: boolean;
+}
+export interface MonthlyCommercialRangeStats {
+  campagnes: MonthlyCommercialCampaign[];
+  synthese: MonthlyCommercialRangeSection;
+  mois: MonthlyCommercialRangeMonth[];
 }
 
 export interface MonthlyPrimeAdjustment {

@@ -1,9 +1,9 @@
 import { useMonthlyPrimeAdjustments } from './useMonthlyPrimeAdjustments.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getMonthlyCommercialsService, getMonthlyCommercialStatsService } from '../API/services/index.ts';
-import { getMonthlyCommercialMonth, isMonthlyCommercialMonthValid, formatMonthlyCommercialMonth } from '../utils/scripts/index.ts';
-import type { CommercialActivityFilter, MonthlyCommercial, MonthlyCommercialStats, MonthlyCommercialCampaign, MonthlyCommercialPeriodPreset } from '../utils/types/index.ts';
+import { getMonthlyCommercialsService, getMonthlyCommercialStatsService, getMonthlyCommercialRangeStatsService } from '../API/services/index.ts';
+import { getErrorMessage, getParisCalendarDate, getMonthlyCommercialMonth, isMonthlyCommercialMonthValid, formatMonthlyCommercialMonth, getMonthlyCommercialDateError, formatMonthlyCommercialDates } from '../utils/scripts/index.ts';
+import type { CommercialActivityFilter, MonthlyCommercial, MonthlyCommercialStats, MonthlyCommercialRangeStats, MonthlyCommercialDateRange, MonthlyCommercialCampaign, MonthlyCommercialPeriodPreset } from '../utils/types/index.ts';
 
 export function useMonthlyCommercial() {
   const navigate = useNavigate();
@@ -11,14 +11,19 @@ export function useMonthlyCommercial() {
   const [activity, setActivity] = useState<CommercialActivityFilter>('active');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [directoryRevision, setDirectoryRevision] = useState(0);
-  const [result, setResult] = useState<{ key: string; data: MonthlyCommercialStats | null; error: string | null } | null>(null);
+  const [result, setResult] = useState<{ key: string; data: MonthlyCommercialStats | MonthlyCommercialRangeStats | null; error: string | null } | null>(null);
   const [statsRevision, setStatsRevision] = useState(0);
   const [selectedStatsCampaignId, setSelectedStatsCampaignId] = useState('all');
   const [campaigns, setCampaigns] = useState<MonthlyCommercialCampaign[]>([]);
   const [periodPreset, setPeriodPreset] = useState<MonthlyCommercialPeriodPreset>('current');
   const [month, setMonth] = useState(() => getMonthlyCommercialMonth('current'));
+  const today = getParisCalendarDate();
+  const [dates, setDates] = useState<MonthlyCommercialDateRange>(() => ({ date_debut: `${today.slice(0, 7)}-01`, date_fin: today }));
   const currentMonth = getMonthlyCommercialMonth('current');
-  const periodError = isMonthlyCommercialMonthValid(month, currentMonth) ? null : 'Choisissez un mois valide, antérieur ou égal au mois en cours.';
+  const isRange = periodPreset === 'range';
+  const periodError = isRange
+    ? getMonthlyCommercialDateError(dates, today)
+    : isMonthlyCommercialMonthValid(month, currentMonth) ? null : 'Choisissez un mois valide, antérieur ou égal au mois en cours.';
 
   useEffect(() => {
     let active = true;
@@ -36,27 +41,33 @@ export function useMonthlyCommercial() {
   const visibleCommercials = commercials.filter((commercial) => activity === 'all' || commercial.actif === (activity === 'active'));
   const selectedCommercial = visibleCommercials.find(({ id_employe }) => id_employe === selectedId) ?? null;
   const effectiveId = selectedCommercial?.id_employe ?? null;
-  const requestKey = `${effectiveId}:${month}:${selectedStatsCampaignId}:${statsRevision}`;
-  const primeStats = result?.key === requestKey ? result.data : null;
+  const periodKey = isRange ? `${dates.date_debut}:${dates.date_fin}` : month;
+  const requestKey = `${effectiveId}:${periodKey}:${selectedStatsCampaignId}:${statsRevision}`;
+  const data = periodError || result?.key !== requestKey ? null : result.data;
+  const primeStats = data && 'prime' in data ? data : null;
+  const rangeStats = data && 'synthese' in data ? data : null;
   const primeStatsError = result?.key === requestKey ? result.error : null;
   const isPrimeStatsLoading = effectiveId !== null && !periodError && result?.key !== requestKey;
   useEffect(() => {
     let active = true;
     if (effectiveId === null || periodError) return;
-    getMonthlyCommercialStatsService(effectiveId, month, selectedStatsCampaignId).then((stats) => {
+    const request = isRange
+      ? getMonthlyCommercialRangeStatsService(effectiveId, dates, selectedStatsCampaignId)
+      : getMonthlyCommercialStatsService(effectiveId, month, selectedStatsCampaignId);
+    request.then((stats) => {
       if (active) {
         setResult({ key: requestKey, data: stats, error: null });
         setCampaigns(stats.campagnes);
       }
     }).catch((error: unknown) => {
-      if (active) setResult({ key: requestKey, data: null, error: error instanceof Error ? error.message : 'Impossible de charger le suivi mensuel' });
+      if (active) setResult({ key: requestKey, data: null, error: getErrorMessage(error, 'Impossible de charger le suivi commercial') });
     });
     return () => { active = false; };
-  }, [effectiveId, month, selectedStatsCampaignId, requestKey, periodError, statsRevision]);
+  }, [effectiveId, month, dates, isRange, selectedStatsCampaignId, requestKey, periodError]);
 
   const changePeriodPreset = (value: MonthlyCommercialPeriodPreset) => {
     setPeriodPreset(value);
-    if (value !== 'custom') setMonth(getMonthlyCommercialMonth(value));
+    if (value === 'current' || value === 'previous') setMonth(getMonthlyCommercialMonth(value));
   };
   const selectedYear = month.slice(0, 4);
   const selectedMonthNumber = month.slice(5, 7);
@@ -94,16 +105,29 @@ export function useMonthlyCommercial() {
   ];
   const refreshStats = useCallback(() => setStatsRevision(value => value + 1), []);
   const adjustments = useMonthlyPrimeAdjustments(effectiveId, month, Boolean(primeStats?.cloture?.frozen), refreshStats);
+  const periodLabel = isRange ? formatMonthlyCommercialDates(dates) : formatMonthlyCommercialMonth(month);
+  const commercialName = selectedCommercial ? `${selectedCommercial.prenom} ${selectedCommercial.nom}`.trim() : '';
+  const exportPdf = () => {
+    if (!data || !commercialName) return;
+    const previousTitle = document.title;
+    document.title = `Suivi mensuel commercial - ${commercialName} - ${isRange ? `${dates.date_debut} - ${dates.date_fin}` : month}`;
+    try {
+      window.print();
+    } finally {
+      document.title = previousTitle;
+    }
+  };
   return {
     adjustments, activity, selectActivity, selectedCommercial, selectCommercial, directoryLoading, directoryError,
     activityOptions: [{ value: 'active' as const, label: 'Actifs' }, { value: 'inactive' as const, label: 'Inactifs' }, { value: 'all' as const, label: 'Tous' }],
     commercialOptions: visibleCommercials.map(({ id_employe, nom, prenom }) => ({ value: id_employe, label: `${prenom} ${nom}`.trim() })),
     primeStats, isPrimeStatsLoading, primeStatsError, selectedStatsCampaignId, setSelectedStatsCampaignId, statsCampaignOptions,
-    selectedProgpaStats: primeStats?.progpa_stats ?? null,
+    rangeStats, dates, today, isRange, commercialName, canExportPdf: Boolean(data), exportPdf,
+    changeDate: (field: keyof MonthlyCommercialDateRange, value: string) => setDates(previous => ({ ...previous, [field]: value })),
     periodPreset, changePeriodPreset, periodError,
     monthOptions, yearOptions, selectedMonthNumber, selectedYear, selectMonthNumber, selectYear,
-    periodLabel: formatMonthlyCommercialMonth(month),
-    periodOptions: [{ value: 'current' as const, label: 'Mois en cours' }, { value: 'previous' as const, label: 'Mois précédent' }, { value: 'custom' as const, label: 'Choisir un mois et une année' }],
+    periodLabel,
+    periodOptions: [{ value: 'current' as const, label: 'Mois en cours' }, { value: 'previous' as const, label: 'Mois précédent' }, { value: 'custom' as const, label: 'Choisir un mois et une année' }, { value: 'range' as const, label: 'Période personnalisée' }],
     selectedCampaignLabel: statsCampaignOptions.find(({ value }) => value === selectedStatsCampaignId)?.label ?? 'Toutes les campagnes',
     retryDirectory: () => setDirectoryRevision((value) => value + 1),
     retryStats: () => setStatsRevision((value) => value + 1),

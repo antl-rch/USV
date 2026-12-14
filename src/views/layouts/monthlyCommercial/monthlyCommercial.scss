@@ -210,3 +210,114 @@
 .monthlyCommercial__adjustments-table th, .monthlyCommercial__adjustments-table td { text-align: left; padding: .6rem; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
 .monthlyCommercial__adjustment-form { display: grid; gap: .75rem; }
 .monthlyCommercial__adjustment-form input, .monthlyCommercial__adjustment-form textarea { width: 100%; padding: .6rem; font: inherit; }
+
+#monthlyCommercial .monthlyCommercial__report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+#monthlyCommercial .monthlyCommercial__report-actions .monthlyCommercial__stats-campaign-filter {
+  flex: 1 1 18rem;
+  margin: 0;
+  min-width: 0;
+}
+
+#monthlyCommercial .monthlyCommercial__report-actions p {
+  margin: 0.4rem 0 0;
+  color: vars.$fontColorSecondary;
+  font-size: 0.82rem;
+}
+
+#monthlyCommercial .monthlyCommercial__month-year input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid vars.$borderColor;
+  border-radius: 6px;
+  background: #fff;
+  color: vars.$fontColorPrimary;
+  font: inherit;
+}
+
+#monthlyCommercial .monthlyCommercial__report-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+#monthlyCommercial .monthlyCommercial__report-section h2,
+#monthlyCommercial .monthlyCommercial__report-section h3 {
+  margin: 0;
+}
+
+#monthlyCommercial .monthlyCommercial__report-heading h3 { text-transform: capitalize; }
+#monthlyCommercial .monthlyCommercial__print-only { display: none; }
+
+@page monthlyCommercialReport {
+  size: A4;
+  margin: 13mm 14mm;
+}
+
+@media print {
+  #monthlyCommercial {
+    page: monthlyCommercialReport;
+    min-height: 0;
+    margin: 0;
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #monthlyCommercial #header,
+  #monthlyCommercial #subNav,
+  #monthlyCommercial .backToTopBtn,
+  #monthlyCommercial .monthlyCommercial__screen-only { display: none !important; }
+
+  #monthlyCommercial .monthlyCommercial__print-only { display: block; }
+
+  #monthlyCommercial main,
+  #monthlyCommercial .monthlyCommercial__wrapper { max-width: none; margin: 0; padding: 0; }
+
+  #monthlyCommercial .monthlyCommercial__wrapper,
+  #monthlyCommercial .monthlyCommercial__panels,
+  #monthlyCommercial .monthlyCommercial__report-section { display: block; }
+
+  #monthlyCommercial .monthlyCommercial__report-month { break-before: page; }
+
+  #monthlyCommercial .monthlyCommercial__report-title,
+  #monthlyCommercial .monthlyCommercial__report-heading { break-after: avoid; margin-bottom: 12pt; }
+
+  #monthlyCommercial h1 { font-size: 20pt; }
+
+  #monthlyCommercial .monthlyCommercial__fieldset {
+    margin: 0 0 12pt;
+    padding: 9pt;
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  #monthlyCommercial .monthlyCommercial__fieldset-hint { margin: 0 0 7pt; font-size: 9pt; }
+  #monthlyCommercial .monthlyCommercial__progpa-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 6pt 0; }
+  #monthlyCommercial .monthlyCommercial__progpa-steps-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5pt;
+    margin-top: 6pt;
+  }
+  #monthlyCommercial .monthlyCommercial__progpa-step { padding: 4pt 5pt; gap: 5pt; }
+  #monthlyCommercial .monthlyCommercial__progpa-step-index {
+    width: 18pt;
+    height: 18pt;
+    flex-basis: 18pt;
+    font-size: 9pt;
+  }
+  #monthlyCommercial .monthlyCommercial__progpa-kpi-card { padding: 6pt; }
+  #monthlyCommercial .monthlyCommercial__progpa-steps-card { padding: 8pt; }
+
+  #monthlyCommercial .monthlyCommercial__report-heading p,
+  #monthlyCommercial .monthlyCommercial__report-title p { margin: 4pt 0; }
+}
