@@ -286,6 +286,11 @@ test('télécharge le PDF du mois ou de la période cumulée sans ouvrir l’imp
         progpa_stats: { ...progpa(33), synthese: { total_appels: 33, prospects_uniques: 19, moyenne_progpa: 3.4 } },
         production,
       },
+      mois: [
+        { periode_prime: { mois: '2026-08', date_debut: '2026-08-01', date_fin: '2026-08-31' }, prime: data.prime },
+        { periode_prime: { mois: '2026-09', date_debut: '2026-09-01', date_fin: '2026-09-30' }, prime: null },
+        { periode_prime: { mois: '2026-10', date_debut: '2026-10-01', date_fin: '2026-10-28' }, prime: { ...data.prime, prime_debloquee: 400 } },
+      ],
     }));
     return true;
   }, [], reader);
@@ -316,6 +321,16 @@ test('télécharge le PDF du mois ou de la période cumulée sans ouvrir l’imp
   await expect(summary.getByRole('group', { name: /Volume d’appels & ProgPA/ })).toContainText('Du 20/08/2026 au 15/10/2026');
   await expect(summary.getByRole('group', { name: /Production de la campagne/ }).locator('.monthlyCommercial__progpa-kpi-card strong').first()).toHaveText('12');
   await expect(page.getByRole('group', { name: /Volume d’appels & ProgPA/ })).toHaveCount(1);
+  const primes = page.getByRole('region', { name: 'Suivi de la prime mois par mois' });
+  await expect(primes.getByRole('group')).toHaveCount(3);
+  const august = primes.getByRole('group', { name: 'août 2026' });
+  await expect(august).toContainText('Du 01/08/2026 au 31/08/2026');
+  await expect(august.locator('.agentPrimeGauge__bonus')).toContainText('200');
+  await expect(primes.getByRole('group', { name: 'septembre 2026' })).toContainText('Aucun niveau de prime configuré');
+  const october = primes.getByRole('group', { name: 'octobre 2026' });
+  await expect(october).toContainText('Du 01/10/2026 au 28/10/2026');
+  await expect(october.locator('.agentPrimeGauge__bonus')).toContainText('400');
+  await expect(page.getByText('Clôture et ajustements de prime')).toHaveCount(0);
 
   await page.getByLabel('Campagne affichée').click();
   await page.getByRole('option', { name: 'Campagne test', exact: true }).click();
@@ -325,5 +340,6 @@ test('télécharge le PDF du mois ou de la période cumulée sans ouvrir l’imp
   expect(Object.fromEntries(exports.at(-1) ?? [])).toEqual({
     date_debut: '2026-08-20', date_fin: '2026-10-15', campagne: '7',
   });
+  await expect(october.locator('.agentPrimeGauge__bonus')).toContainText('400');
   await expect(page.locator('[data-print-requested]')).toHaveCount(0);
 });

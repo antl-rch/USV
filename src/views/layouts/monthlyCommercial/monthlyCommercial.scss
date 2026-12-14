@@ -250,7 +250,10 @@
   gap: 1rem;
 }
 
-#monthlyCommercial .monthlyCommercial__report-section h2 { margin: 0; }
+#monthlyCommercial .monthlyCommercial__report-section h2,
+#monthlyCommercial .monthlyCommercial__report-note { margin: 0; }
+
+#monthlyCommercial .monthlyCommercial__report-note { color: vars.$fontColorSecondary; }
 #monthlyCommercial .monthlyCommercial__print-only { display: none; }
 
 @page monthlyCommercialReport {
