@@ -281,3 +281,4 @@ export { InvoiceHistoryTable } from './invoiceHistoryTable/index.ts';
 export { InvoiceCreditEmailModal } from './invoiceCreditEmailModal/index.ts';
 
 export { MonthlyProspectionContent } from './monthlyProspection/index.ts';
+export { EmployeeOnboarding } from './employeeOnboarding/index.ts';

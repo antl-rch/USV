@@ -46,6 +46,7 @@ export type {
   ApiResponse,
   CreateEmployeData,
   CreateEmployeResponse,
+  EmployeeAccessSheet,
   PartenaireExterne,
   PartenaireExternePayload,
   ScriptCallBlockMode,

@@ -1,5 +1,6 @@
 export { useEmployeeDetails } from './useEmployeeDetails.ts';
 export type { EmployeeDetailsState } from './useEmployeeDetails.ts';
+export { useEmployeeOnboarding } from './useEmployeeOnboarding.ts';
 export { useEmployeeDetailsView } from './useEmployeeDetailsView.ts';
 export type { EmployeeDetailsViewModel } from './useEmployeeDetailsView.ts';
 export { useAgentsListView } from './useAgentsListView.ts';

@@ -13,6 +13,7 @@ import {
   AgentPlanningModal,
   BackToTop,
   Button,
+  EmployeeOnboarding,
   Header,
   SubNav,
 } from '../../components/index.ts';
@@ -33,6 +34,7 @@ function AgentDetails(): ReactElement {
             </Button>
             <h1>{viewModel.pageTitle}</h1>
           </div>
+          <EmployeeOnboarding {...viewModel} />
           <div className="agentDetails__content">
             <AgentDocumentsTable {...viewModel} />
             <AgentDetailsSidebar {...viewModel} />

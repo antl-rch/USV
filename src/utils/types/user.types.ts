@@ -104,6 +104,7 @@ export interface EmployeCampagneAssignment {
     id_campagne: number;
     nom_campagne: string;
     type_campagne: 'vente' | 'lead_b2b' | string;
+    statut?: import('./campagne.types.ts').StatutCampagne;
   };
 }
 
@@ -190,7 +191,8 @@ export interface CreateEmployeData {
 
   nom: string;
   prenom: string;
-  password: string;
+  password?: string;
+  generer_acces_script?: boolean;
   email?: string;
   telephone?: string;
   date_embauche?: string;
@@ -220,8 +222,14 @@ export interface ApiResponse<T = unknown> {
   data?: T;
 }
 
+export interface EmployeeAccessSheet {
+  pdf_base64: string;
+  filename: string;
+}
+
 export interface CreateEmployeResponse {
   employe: import('../../API/models/user.model').UserModel;
+  fiche_acces?: EmployeeAccessSheet;
   sip_provisioned: boolean;
   sip_error: string | null;
   message: string;

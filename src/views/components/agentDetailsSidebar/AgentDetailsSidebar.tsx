@@ -19,6 +19,7 @@ type AgentDetailsSidebarProps = Pick<
   | 'isUpdatingScriptCallAccess'
   | 'handleToggleScriptCallAccess'
   | 'openPlanningModal'
+  | 'canManagePlanning'
   | 'photoError'
 >;
 
@@ -52,6 +53,7 @@ export function AgentDetailsSidebar({
   isUpdatingScriptCallAccess,
   handleToggleScriptCallAccess,
   openPlanningModal,
+  canManagePlanning,
   photoError,
 }: AgentDetailsSidebarProps): ReactElement {
   const formattedAutomaticUnlock = formatScriptCallBlockUntil(
@@ -154,12 +156,14 @@ export function AgentDetailsSidebar({
             description="Ajouter un nouveau document à l'employé"
             onClick={handleAddDocument}
           />
-          <AgentAction
-            label="Assigner un planning"
-            icon={<IoCalendar />}
-            description="Affecter un planning hebdomadaire à cet employé"
-            onClick={() => void openPlanningModal()}
-          />
+          {canManagePlanning && currentEmploye?.poste?.type_poste !== 'commercial' && (
+            <AgentAction
+              label="Assigner un planning"
+              icon={<IoCalendar />}
+              description="Affecter un planning hebdomadaire à cet employé"
+              onClick={() => void openPlanningModal()}
+            />
+          )}
           <AgentAction
             label="Export données"
             icon={<MdDownload />}
