@@ -26,6 +26,7 @@ export {
   updateEmployeScriptCallAccessService,
   deleteEmployeService,
   createEmployeService,
+  regenerateEmployeScriptAccessService,
   getPaliersPrimeService,
   getPostesService,
   getPosteByIdService,

@@ -305,6 +305,7 @@ export function hasAccessToPath(user: Employe | null, path: string): boolean {
       return hasAccessToSubsection(user, 'operations', 'qualite-statistiques');
     }
     if (cleanPath.startsWith('/operations/demandes-absence')) return hasAccessToSubsection(user, 'operations', 'demandes-absence');
+    if (/^\/operations\/employes\/details\/\d+$/.test(cleanPath) && hasAccessToSection(user, ACCESS_MANAGEMENT_PERMISSION)) return true;
     if (cleanPath.startsWith('/operations/employes')) return hasAccessToSubsection(user, 'operations', 'employes');
     if (cleanPath.startsWith('/operations/postes')) return hasAccessToSubsection(user, 'operations', 'postes');
     if (cleanPath.startsWith('/operations/materiel/telephonie')) {

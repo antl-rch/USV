@@ -735,3 +735,71 @@
   font-size: 1.1rem !important;
   font-weight: 600;
 }
+
+#agentDetails .agentDetails__onboarding {
+  background: #fff;
+  border: 1px solid #e8e1f4;
+  border-radius: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+#agentDetails .agentDetails__onboarding h2 {
+  color: #38245e;
+  margin: 0 0 1rem;
+}
+
+#agentDetails .agentDetails__onboarding h3 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+#agentDetails .agentDetails__onboarding-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+#agentDetails .agentDetails__onboarding-grid section {
+  background: #faf8fd;
+  border: 1px solid #ede7f5;
+  border-radius: 0.5rem;
+  min-width: 0;
+  padding: 1rem;
+}
+
+#agentDetails .agentDetails__onboarding-grid p {
+  margin: 0.5rem 0;
+}
+
+#agentDetails .agentDetails__onboarding-actions,
+#agentDetails .agentDetails__planning-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+#agentDetails .agentDetails__onboarding-actions select,
+#agentDetails .agentDetails__planning-start input {
+  border: 1px solid #b9a9d2;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #252032;
+  font: inherit;
+  max-width: 100%;
+  padding: 0.5rem;
+}
+
+#agentDetails .agentDetails__sheet-link {
+  background: #5b21b6;
+  border-radius: 0.4rem;
+  color: #fff;
+  display: inline-block;
+  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+}
+
+#agentDetails .agentDetails__onboarding [role='alert'] {
+  color: #9c2222;
+}

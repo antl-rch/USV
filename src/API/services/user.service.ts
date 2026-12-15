@@ -1,7 +1,7 @@
 import { getRequest, postRequest, patchRequest, deleteRequest, postFormDataRequest } from '../APICalls.ts';
 import type { AxiosResponse } from 'axios';
 import { UserModel } from '../models/index.ts';
-import type { Employe, EmployeStats, Poste, NiveauPrime, ApiResponse, CreateEmployeData, CreateEmployeResponse, UpdateEmployeScriptCallAccessPayload } from '../../utils/types/index.ts';
+import type { Employe, EmployeStats, Poste, NiveauPrime, ApiResponse, CreateEmployeData, CreateEmployeResponse, EmployeeAccessSheet, UpdateEmployeScriptCallAccessPayload } from '../../utils/types/index.ts';
 
 export const getAllEmployesService = async (): Promise<UserModel[]> => {
   const response: AxiosResponse<ApiResponse<{ employes: Employe[] }>> = await getRequest('/employes');
@@ -60,10 +60,11 @@ export const deleteEmployeService = async (id: number): Promise<void> => {
 };
 
 export const createEmployeService = async (data: CreateEmployeData): Promise<CreateEmployeResponse> => {
-  const response: AxiosResponse<ApiResponse<{ employe: Employe; sip_provisioned: boolean; sip_error: string | null }>> = await postRequest('/employes', data);
+  const response: AxiosResponse<ApiResponse<{ employe: Employe; sip_provisioned: boolean; sip_error: string | null; fiche_acces?: EmployeeAccessSheet }>> = await postRequest('/employes', data);
   if (response.data.success && response.data.data) {
     return {
       employe: UserModel.fromJSON(response.data.data.employe),
+      fiche_acces: response.data.data.fiche_acces,
       sip_provisioned: response.data.data.sip_provisioned ?? false,
       sip_error: response.data.data.sip_error ?? null,
       message: response.data.message || ''
@@ -72,6 +73,12 @@ export const createEmployeService = async (data: CreateEmployeData): Promise<Cre
   throw new Error(response.data.message || 'Impossible de créer l\'agent');
 };
 
+
+export const regenerateEmployeScriptAccessService = async (id: number): Promise<EmployeeAccessSheet> => {
+  const response: AxiosResponse<ApiResponse<EmployeeAccessSheet>> = await postRequest(`/employes/${id}/script-access`, {});
+  if (response.data.success && response.data.data) return response.data.data;
+  throw new Error(response.data.message || 'Impossible de générer la fiche d’accès Script');
+};
 
 export const getPaliersPrimeService = async (): Promise<NiveauPrime[]> => {
   const response: AxiosResponse<ApiResponse<NiveauPrime[]>> = await getRequest('/paliers-prime');

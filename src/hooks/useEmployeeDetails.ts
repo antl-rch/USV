@@ -24,7 +24,7 @@ import { DocumentModel } from '../API/models/index.ts';
 // Types
 import { PdfModalState } from '../utils/types/index.ts';
 import type { Planning, PlanningAssignation, ScriptCallBlockMode } from '../utils/types/index.ts';
-import { formatDateTimeLocalValue, formatScriptCallBlockUntil } from '../utils/scripts/index.ts';
+import { formatDateTimeLocalValue, formatScriptCallBlockUntil, hasAccessToSubsection } from '../utils/scripts/index.ts';
 import {
   uploadEmployePhotoService,
   deleteEmployePhotoService,
@@ -40,6 +40,7 @@ export const useEmployeeDetails = () => {
   const { showConfirm, showSuccess, showError } = useAlert();
   const { user } = useUserContext();
   const { employes, isLoading: employesLoading, load: reloadEmployes } = useEmployes();
+  const canManagePlanning = hasAccessToSubsection(user, 'operations', 'postes');
   const canManageScriptCallAccess = user?.poste?.permissions?.['access-management']?.enabled === true;
 
   // State pour la photo de l'employé
@@ -64,6 +65,8 @@ export const useEmployeeDetails = () => {
   const [planningsLoading, setPlanningsLoading] = useState<boolean>(false);
   const [planningError, setPlanningError] = useState<string | null>(null);
   const [currentPlanningAssignation, setCurrentPlanningAssignation] = useState<PlanningAssignation | null>(null);
+  const [planningStartDate, setPlanningStartDate] = useState('');
+  const [planningStatus, setPlanningStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [isAssigningPlanning, setIsAssigningPlanning] = useState<boolean>(false);
   const [isScriptCallBlockModalOpen, setIsScriptCallBlockModalOpen] = useState<boolean>(false);
   const [scriptCallBlockReason, setScriptCallBlockReason] = useState<string>('');
@@ -293,31 +296,41 @@ export const useEmployeeDetails = () => {
     setUploadSuccess(null);
   }, []);
 
-  const openPlanningModal = useCallback(async () => {
+  useEffect(() => {
     if (!id) return;
+    let cancelled = false;
+    setPlanningStatus('loading');
+    setCurrentPlanningAssignation(null);
+    getEmployePlanningAssignationService(Number(id))
+      .then((assignment) => {
+        if (cancelled) return;
+        setCurrentPlanningAssignation(assignment);
+        setPlanningStatus('ready');
+      })
+      .catch(() => { if (!cancelled) setPlanningStatus('error'); });
+    return () => { cancelled = true; };
+  }, [id]);
 
+  const openPlanningModal = useCallback(async () => {
+    if (!id || !canManagePlanning) return;
+
+    setPlanningStartDate(currentEmploye?.date_embauche?.slice(0, 10)
+      || new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date()));
     setIsPlanningModalOpen(true);
     setPlanningsLoading(true);
     setPlanningError(null);
 
     try {
-      const idNum = parseInt(id, 10);
-      const [planningList, assignation] = await Promise.all([
-        getPlanningsService(),
-        getEmployePlanningAssignationService(idNum),
-      ]);
-
-      setPlannings(planningList);
-      setCurrentPlanningAssignation(assignation);
+      const planningList = await getPlanningsService();
+      setPlannings(planningList.filter((planning) => planning.actif));
     } catch (error) {
       console.error('Erreur lors du chargement des plannings:', error);
       setPlanningError('Impossible de charger les plannings');
       setPlannings([]);
-      setCurrentPlanningAssignation(null);
     } finally {
       setPlanningsLoading(false);
     }
-  }, [id]);
+  }, [id, canManagePlanning, currentEmploye?.date_embauche]);
 
   const closePlanningModal = useCallback(() => {
     setIsPlanningModalOpen(false);
@@ -325,22 +338,24 @@ export const useEmployeeDetails = () => {
   }, []);
 
   const handleAssignPlanning = useCallback(async (planningId: number) => {
-    if (!id) return;
+    if (!id || !canManagePlanning || !planningStartDate || isAssigningPlanning) return;
 
     setIsAssigningPlanning(true);
     setPlanningError(null);
 
     try {
       const idNum = parseInt(id, 10);
-      const assignation = await assignPlanningToEmployeService(idNum, planningId);
+      const assignation = await assignPlanningToEmployeService(idNum, planningId, planningStartDate);
       setCurrentPlanningAssignation(assignation);
+      setPlanningStatus('ready');
+      setIsPlanningModalOpen(false);
     } catch (error) {
       console.error('Erreur lors de l\'assignation du planning:', error);
-      setPlanningError('Impossible d\'assigner ce planning');
+      setPlanningError(error instanceof Error ? error.message : 'Impossible d’assigner ce planning.');
     } finally {
       setIsAssigningPlanning(false);
     }
-  }, [id]);
+  }, [id, canManagePlanning, planningStartDate, isAssigningPlanning]);
 
   const handleCloseUploadModal = useCallback(() => {
     setIsUploadModalOpen(false);
@@ -542,6 +557,11 @@ export const useEmployeeDetails = () => {
     pageTitle,
     employesLoading,
     canManageScriptCallAccess,
+    reloadEmployes,
+    canManagePlanning,
+    planningStatus,
+    planningStartDate,
+    setPlanningStartDate,
 
     // Documents
     documents,

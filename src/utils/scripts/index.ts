@@ -703,3 +703,9 @@ export type { InvoiceHistoryFilters } from './invoiceHistory.ts';
 export { invoiceErrorMessage } from './invoiceErrors.ts';
 
 export { monthlyProspectionWeeks } from './monthlyProspectionPeriod.ts';
+
+export {
+  createEmployeeAccessSheetUrl,
+  prepareEmployeeAccessSheet,
+  takeEmployeeAccessSheet,
+} from './employeeAccessSheet.ts';

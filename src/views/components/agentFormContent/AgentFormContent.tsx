@@ -150,26 +150,28 @@ export function AgentFormContent({ viewModel }: AgentFormContentProps): ReactEle
               <div className="agentForm__field"><label htmlFor="pays">Pays</label><input id="pays" name="pays" maxLength={100} value={form.pays} onChange={handleChange} disabled={isLoading} /></div>
             </fieldset>
 
-            <fieldset className="agentForm__fieldset">
-              <legend>{isEdit ? 'Changer le mot de passe (laisser vide pour conserver)' : 'Mot de passe *'}</legend>
+            {isEdit ? <fieldset className="agentForm__fieldset">
+              <legend>Changer le mot de passe (laisser vide pour conserver)</legend>
               <p className="agentForm__fieldset-hint">
                 8 caractères minimum · 1 majuscule · 1 chiffre
               </p>
               <div className="agentForm__row">
                 <div className="agentForm__field">
-                  <label htmlFor="password">{isEdit ? 'Nouveau mot de passe' : 'Mot de passe'}</label>
-                  <input id="password" name="password" type="password" value={form.password} onChange={handleChange} required={!isEdit} disabled={isLoading} autoComplete="new-password" />
+                  <label htmlFor="password">Nouveau mot de passe</label>
+                  <input id="password" name="password" type="password" value={form.password} onChange={handleChange} disabled={isLoading} autoComplete="new-password" />
                   <PasswordStrengthIndicator password={form.password} />
                 </div>
                 <div className="agentForm__field">
                   <label htmlFor="password_confirm">Confirmer</label>
-                  <input id="password_confirm" name="password_confirm" type="password" value={form.password_confirm} onChange={handleChange} required={!isEdit} disabled={isLoading} autoComplete="new-password" />
+                  <input id="password_confirm" name="password_confirm" type="password" value={form.password_confirm} onChange={handleChange} disabled={isLoading} autoComplete="new-password" />
                   {form.password_confirm && form.password !== form.password_confirm && (
                     <p className="agentForm__field-error">Les mots de passe ne correspondent pas</p>
                   )}
                 </div>
               </div>
-            </fieldset>
+            </fieldset> : <p className="agentForm__fieldset-hint">
+              Le mot de passe sera généré automatiquement. La fiche d’accès sera disponible après la création.
+            </p>}
 
             <fieldset className="agentForm__fieldset">
               <legend>Agenda ANTL</legend>

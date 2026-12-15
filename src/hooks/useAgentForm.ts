@@ -8,7 +8,7 @@ import {
   getPaliersPrimeService,
 } from '../API/services/index.ts';
 import type { AddressSelectionResult, Employe, NiveauPrime, Poste } from '../utils/types/index.ts';
-import { normalizeEditableAddress, sanitizePhoneNumber } from '../utils/scripts/index.ts';
+import { normalizeEditableAddress, prepareEmployeeAccessSheet, sanitizePhoneNumber } from '../utils/scripts/index.ts';
 
 interface AgentFormState {
   adresse: string;
@@ -129,12 +129,7 @@ export function useAgentForm() {
 
     const passwordRegex = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
 
-    if (!isEdit && !form.password) {
-      setError('Le mot de passe est requis');
-      return;
-    }
-
-    if (form.password) {
+    if (isEdit && form.password) {
       if (!passwordRegex.test(form.password)) {
         setError('Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre');
         return;
@@ -169,7 +164,7 @@ export function useAgentForm() {
           ...address,
           nom:                form.nom,
           prenom:             form.prenom,
-          password:           form.password,
+          generer_acces_script: true,
           email:              form.email || undefined,
           telephone:          form.telephone ? sanitizePhoneNumber(form.telephone) : undefined,
           date_embauche:      form.date_embauche || undefined,
@@ -178,8 +173,9 @@ export function useAgentForm() {
           couleur:            form.couleur || undefined,
         });
 
-        setSuccess(`Agent créé avec succès. Identifiant : ${(result.employe.toJSON ? result.employe.toJSON() : result.employe as unknown as Employe).identifiant}`);
-        setTimeout(() => navigate('/operations/employes'), 2000);
+        const employeeId = result.employe.id_employe;
+        if (result.fiche_acces) prepareEmployeeAccessSheet(employeeId, result.fiche_acces);
+        void navigate(`/operations/employes/details/${employeeId}`, { replace: true });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Une erreur est survenue');

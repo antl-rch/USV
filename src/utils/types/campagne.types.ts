@@ -174,6 +174,7 @@ export interface AgentAffecte {
 
 export interface AddAgentCampagneData {
   id_employe: number;
+  campagne_active_requise?: boolean;
   role_campagne?: string;
 }
 
