@@ -6,6 +6,7 @@ test.setTimeout(60000);
 test.use({ locale: 'fr-FR' });
 
 const path = '/operations/statistiques/suivi-mensuel-commercial';
+const personalPath = '/commerciaux/statistiques';
 const commercials = [
   { id_employe: 9, prenom: 'Alice', nom: 'TEST', actif: true },
   { id_employe: 10, prenom: 'Bob', nom: 'TEST', actif: false },
@@ -29,6 +30,73 @@ const stats = (count = 30, withPrime = true) => ({
     production: { ventes_mois_count: 4, ventes_mois_montant: 4000, leads_mois_count: 0, leads_mois_valeur: 0 },
     paliers: [{ seuil_pourcentage: 50, objectif_palier: 4000, montant_prime: 200, montant_total: 1700, debloque: true }, { seuil_pourcentage: 100, objectif_palier: 8000, montant_prime: 400, montant_total: 1900, debloque: false }],
   } : null,
+});
+
+test('le commercial retrouve son suivi et son PDF depuis le hub', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-10-28T12:00:00Z'));
+  const user = {
+    ...ADMIN_USER,
+    ...commercials[0],
+    poste: { ...ADMIN_USER.poste, permissions: { commerciaux: { enabled: true, subsections: ['statistiques'] } } },
+  };
+  const requests: string[] = [];
+  await installApiRoute(page, async (route, request) => {
+    if (!request.path.startsWith('/employes/suivi-mensuel/')) return false;
+    requests.push(request.path);
+    if (request.path === '/employes/suivi-mensuel/me/stats') {
+      const campaign = new URLSearchParams(request.search).get('campagne');
+      await fulfillJson(route, apiSuccess({
+        ...stats(campaign === '7' ? 12 : 30),
+        cloture: { frozen: true, prime_initiale: 200, total_ajustements: 0, prime_finale: 200, ajustements: [] },
+      }));
+      return true;
+    }
+    if (request.path === '/employes/suivi-mensuel/me/pdf') {
+      await route.fulfill({ contentType: 'application/pdf', body: Buffer.from('%PDF-1.4\n%%EOF\n') });
+      return true;
+    }
+    return false;
+  }, [], user);
+
+  await page.goto('/commerciaux');
+  await page.getByRole('link', { name: 'Statistiques', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(personalPath + '$'));
+  await expect(page.getByRole('heading', { name: 'Statistiques', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Statut des commerciaux')).toHaveCount(0);
+  await expect(page.getByLabel('Commercial', { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Période', { exact: true })).toBeVisible();
+  await expect(page.locator('.agentPrimeGauge')).toBeVisible();
+  await expect(page.getByText('Clôture et ajustements de prime')).toHaveCount(0);
+
+  await page.getByLabel('Campagne affichée').click();
+  await page.getByRole('option', { name: 'Campagne test', exact: true }).click();
+  await expect(page.locator('.monthlyCommercial__progpa-kpi-card strong').first()).toHaveText('12');
+  const [pdf] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Télécharger le PDF' }).click(),
+  ]);
+  expect(pdf.suggestedFilename()).toBe('suivi-commercial-Alice-TEST-2026-10.pdf');
+  expect(new Set(requests)).toEqual(new Set(['/employes/suivi-mensuel/me/stats', '/employes/suivi-mensuel/me/pdf']));
+  await page.getByRole('button', { name: 'Retour aux commerciaux' }).click();
+  await expect(page).toHaveURL(/\/commerciaux$/);
+});
+
+test('les statistiques personnelles exigent le droit de poste dédié', async ({ page }) => {
+  const user = {
+    ...ADMIN_USER,
+    poste: { ...ADMIN_USER.poste, permissions: { commerciaux: { enabled: true, subsections: ['mon_planning'] } } },
+  };
+  const requests: string[] = [];
+  await installApiRoute(page, async (_route, request) => {
+    if (request.path.startsWith('/employes/suivi-mensuel/')) requests.push(request.path);
+    return false;
+  }, [], user);
+  await page.goto('/commerciaux');
+  await expect(page.getByRole('heading', { name: 'Gestion commerciaux' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Statistiques', exact: true })).toHaveCount(0);
+  await page.goto(personalPath);
+  await expect(page).toHaveURL(/\/commerciaux\/mon_planning$/);
+  expect(requests).toEqual([]);
 });
 
 test('hub, statuts, sélection, campagnes, prime et mobile sans droit RH', async ({ page }) => {

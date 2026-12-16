@@ -7,7 +7,7 @@ export async function getMonthlyCommercialsService(): Promise<MonthlyCommercial[
   if (response.data.success && response.data.data) return response.data.data;
   throw new Error(response.data.message || 'Impossible de charger les commerciaux');
 }
-export async function getMonthlyCommercialStatsService(id: number, mois: string, campagne: string): Promise<MonthlyCommercialStats> {
+export async function getMonthlyCommercialStatsService(id: number | 'me', mois: string, campagne: string): Promise<MonthlyCommercialStats> {
   const params: Record<string, string> = { mois };
   if (campagne !== 'all') params.campagne = campagne;
   const response: AxiosResponse<ApiResponse<MonthlyCommercialStats>> = await getRequest(`/employes/suivi-mensuel/${id}/stats`, params);
@@ -15,7 +15,7 @@ export async function getMonthlyCommercialStatsService(id: number, mois: string,
   throw new Error(response.data.message || 'Impossible de charger le suivi mensuel');
 }
 
-export async function getMonthlyCommercialRangeStatsService(id: number, dates: MonthlyCommercialDateRange, campagne: string): Promise<MonthlyCommercialRangeStats> {
+export async function getMonthlyCommercialRangeStatsService(id: number | 'me', dates: MonthlyCommercialDateRange, campagne: string): Promise<MonthlyCommercialRangeStats> {
   const params = campagne === 'all' ? dates : { ...dates, campagne };
   const response: AxiosResponse<ApiResponse<MonthlyCommercialRangeStats>> = await getRequest(`/employes/suivi-mensuel/${id}/stats`, { params });
   const { success, data } = response.data;
@@ -23,7 +23,7 @@ export async function getMonthlyCommercialRangeStatsService(id: number, dates: M
   throw new Error(response.data.message || 'Impossible de charger le suivi sur la période');
 }
 
-export async function downloadMonthlyCommercialPdf(id: number, period: { mois: string } | MonthlyCommercialDateRange, campagne: string): Promise<Blob> {
+export async function downloadMonthlyCommercialPdf(id: number | 'me', period: { mois: string } | MonthlyCommercialDateRange, campagne: string): Promise<Blob> {
   const params = campagne === 'all' ? period : { ...period, campagne };
   const response: AxiosResponse<Blob> = await getRequest(`/employes/suivi-mensuel/${id}/pdf`, { params, responseType: 'blob' });
   if (!(response.data instanceof Blob) || response.data.type !== 'application/pdf' || response.data.size === 0) {

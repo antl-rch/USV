@@ -17,6 +17,7 @@ const EXPECTED_ROUTES = [
   'commerciaux/notes-direction',
   'commerciaux/mon_planning',
   'commerciaux/agenda-travail',
+  'commerciaux/statistiques',
   'commercial',
   'commercial/sites-prospection',
   'commercial/facturation',
