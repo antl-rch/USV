@@ -140,6 +140,7 @@ export const SECTIONS_CONFIG: SectionConfig[] = [
       { id: 'notes-direction-delete', name: 'Notes de direction (suppression)', path: '/commerciaux/notes-direction' },
       { id: 'mon_planning', name: 'Mon planning', path: '/commerciaux/mon_planning' },
       { id: 'agenda-travail', name: 'Agenda travail commerciaux', path: '/commerciaux/agenda-travail' },
+      { id: 'statistiques', name: 'Statistiques personnelles', path: '/commerciaux/statistiques' },
     ],
   },
   {
@@ -235,6 +236,7 @@ export function hasAccessToPath(user: Employe | null, path: string): boolean {
     if (cleanPath === '/commerciaux/notes-direction') return hasAccessToSubsection(user, 'commerciaux', 'notes-direction');
     if (cleanPath === '/commerciaux/mon_planning') return hasAccessToSubsection(user, 'commerciaux', 'mon_planning');
     if (cleanPath === '/commerciaux/agenda-travail') return hasAccessToSubsection(user, 'commerciaux', 'agenda-travail');
+    if (cleanPath === '/commerciaux/statistiques') return hasAccessToSubsection(user, 'commerciaux', 'statistiques');
     return false;
   }
   

@@ -87,6 +87,7 @@ import {
   QualiteComparatif as QualiteComparatifWithAuth,
   MonthlyProspection,
   MonthlyCommercial as MonthlyCommercialWithAuth,
+  CommercialStatistics as CommercialStatisticsWithAuth,
   Statistiques as StatistiquesWithAuth,
   SupervisionView as SupervisionViewWithAuth,
   TelephonyManagement as TelephonyManagementWithAuth,
@@ -171,6 +172,7 @@ function App(): ReactElement {
         <Route path={"commerciaux/notes-direction"} element={<NotesDirectionWithAuth />}></Route>
         <Route path={"commerciaux/mon_planning"} element={<MonPlanningWithAuth />}></Route>
         <Route path={"commerciaux/agenda-travail"} element={<CommercialAgendaWithAuth />}></Route>
+        <Route path="commerciaux/statistiques" element={<CommercialStatisticsWithAuth />} />
         <Route path={"commercial"} element={<CommercialWithAuth />}></Route>
         <Route path={"commercial/sites-prospection"} element={<SitesProspectionWithAuth />}></Route>
         <Route path={"commercial/facturation"} element={<FacturationWithAuth />}></Route>

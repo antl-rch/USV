@@ -1,12 +1,15 @@
 import { useMonthlyPrimeAdjustments } from './useMonthlyPrimeAdjustments.ts';
+import { useUserContext } from './useUserContext.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getMonthlyCommercialsService, getMonthlyCommercialStatsService, getMonthlyCommercialRangeStatsService, downloadMonthlyCommercialPdf } from '../API/services/index.ts';
 import { getErrorMessage, getParisCalendarDate, getMonthlyCommercialMonth, isMonthlyCommercialMonthValid, formatMonthlyCommercialMonth, getMonthlyCommercialDateError, formatMonthlyCommercialDates } from '../utils/scripts/index.ts';
 import type { CommercialActivityFilter, MonthlyCommercial, MonthlyCommercialStats, MonthlyCommercialRangeStats, MonthlyCommercialDateRange, MonthlyCommercialCampaign, MonthlyCommercialPeriodPreset } from '../utils/types/index.ts';
 
-export function useMonthlyCommercial() {
+export function useMonthlyCommercial(scope: 'operations' | 'personal' = 'operations') {
   const navigate = useNavigate();
+  const { user } = useUserContext();
+  const isPersonal = scope === 'personal';
   const [directoryResult, setDirectoryResult] = useState<{ revision: number; data: MonthlyCommercial[]; error: string | null } | null>(null);
   const [activity, setActivity] = useState<CommercialActivityFilter>('active');
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -29,6 +32,7 @@ export function useMonthlyCommercial() {
     : isMonthlyCommercialMonthValid(month, currentMonth) ? null : 'Choisissez un mois valide, antérieur ou égal au mois en cours.';
 
   useEffect(() => {
+    if (isPersonal) return;
     let active = true;
     getMonthlyCommercialsService().then((data) => {
       if (active) setDirectoryResult({ revision: directoryRevision, data, error: null });
@@ -36,16 +40,18 @@ export function useMonthlyCommercial() {
       if (active) setDirectoryResult({ revision: directoryRevision, data: [], error: error instanceof Error ? error.message : 'Impossible de charger les commerciaux' });
     });
     return () => { active = false; };
-  }, [directoryRevision]);
+  }, [directoryRevision, isPersonal]);
 
   const commercials = directoryResult?.data ?? [];
   const directoryLoading = directoryResult?.revision !== directoryRevision;
   const directoryError = directoryResult?.revision === directoryRevision ? directoryResult.error : null;
   const visibleCommercials = commercials.filter((commercial) => activity === 'all' || commercial.actif === (activity === 'active'));
   const selectedCommercial = visibleCommercials.find(({ id_employe }) => id_employe === selectedId) ?? null;
-  const effectiveId = selectedCommercial?.id_employe ?? null;
+  const reportCommercial = isPersonal ? user : selectedCommercial;
+  const effectiveId = reportCommercial?.id_employe ?? null;
+  const requestTarget = isPersonal ? 'me' : effectiveId;
   const periodKey = isRange ? `${dates.date_debut}:${dates.date_fin}` : month;
-  const requestKey = `${effectiveId}:${periodKey}:${selectedStatsCampaignId}:${statsRevision}`;
+  const requestKey = `${scope}:${effectiveId}:${periodKey}:${selectedStatsCampaignId}:${statsRevision}`;
   const data = periodError || result?.key !== requestKey ? null : result.data;
   const primeStats = data && 'prime' in data ? data : null;
   const rangeStats = data && 'synthese' in data ? data : null;
@@ -53,10 +59,10 @@ export function useMonthlyCommercial() {
   const isPrimeStatsLoading = effectiveId !== null && !periodError && result?.key !== requestKey;
   useEffect(() => {
     let active = true;
-    if (effectiveId === null || periodError) return;
+    if (effectiveId === null || requestTarget === null || periodError) return;
     const request = isRange
-      ? getMonthlyCommercialRangeStatsService(effectiveId, dates, selectedStatsCampaignId)
-      : getMonthlyCommercialStatsService(effectiveId, month, selectedStatsCampaignId);
+      ? getMonthlyCommercialRangeStatsService(requestTarget, dates, selectedStatsCampaignId)
+      : getMonthlyCommercialStatsService(requestTarget, month, selectedStatsCampaignId);
     request.then((stats) => {
       if (active) {
         setResult({ key: requestKey, data: stats, error: null });
@@ -66,7 +72,7 @@ export function useMonthlyCommercial() {
       if (active) setResult({ key: requestKey, data: null, error: getErrorMessage(error, 'Impossible de charger le suivi commercial') });
     });
     return () => { active = false; };
-  }, [effectiveId, month, dates, isRange, selectedStatsCampaignId, requestKey, periodError]);
+  }, [effectiveId, requestTarget, month, dates, isRange, selectedStatsCampaignId, requestKey, periodError]);
 
   const changePeriodPreset = (value: MonthlyCommercialPeriodPreset) => {
     setPeriodPreset(value);
@@ -107,16 +113,16 @@ export function useMonthlyCommercial() {
     ...campaigns.map(({ id_campagne, nom_campagne }) => ({ value: String(id_campagne), label: nom_campagne })),
   ];
   const refreshStats = useCallback(() => setStatsRevision(value => value + 1), []);
-  const adjustments = useMonthlyPrimeAdjustments(effectiveId, month, Boolean(primeStats?.cloture?.frozen), refreshStats);
+  const adjustments = useMonthlyPrimeAdjustments(isPersonal ? null : effectiveId, month, Boolean(primeStats?.cloture?.frozen), refreshStats);
   const periodLabel = isRange ? formatMonthlyCommercialDates(dates) : formatMonthlyCommercialMonth(month);
-  const commercialName = selectedCommercial ? `${selectedCommercial.prenom} ${selectedCommercial.nom}`.trim() : '';
+  const commercialName = reportCommercial ? `${reportCommercial.prenom} ${reportCommercial.nom}`.trim() : '';
   const exportPdf = async () => {
-    if (!data || effectiveId === null || exportingPdf.current) return;
+    if (!data || requestTarget === null || exportingPdf.current) return;
     exportingPdf.current = true;
     setIsExportingPdf(true);
     setPdfError(null);
     try {
-      const pdf = await downloadMonthlyCommercialPdf(effectiveId, isRange ? dates : { mois: month }, selectedStatsCampaignId);
+      const pdf = await downloadMonthlyCommercialPdf(requestTarget, isRange ? dates : { mois: month }, selectedStatsCampaignId);
       const name = commercialName.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
       const suffix = isRange ? `${dates.date_debut}-au-${dates.date_fin}` : month;
       const url = URL.createObjectURL(pdf);
@@ -138,6 +144,7 @@ export function useMonthlyCommercial() {
     }
   };
   return {
+    isPersonal, hasReportCommercial: effectiveId !== null,
     adjustments, activity, selectActivity, selectedCommercial, selectCommercial, directoryLoading, directoryError,
     activityOptions: [{ value: 'active' as const, label: 'Actifs' }, { value: 'inactive' as const, label: 'Inactifs' }, { value: 'all' as const, label: 'Tous' }],
     commercialOptions: visibleCommercials.map(({ id_employe, nom, prenom }) => ({ value: id_employe, label: `${prenom} ${nom}`.trim() })),
@@ -152,7 +159,7 @@ export function useMonthlyCommercial() {
     selectedCampaignLabel: statsCampaignOptions.find(({ value }) => value === selectedStatsCampaignId)?.label ?? 'Toutes les campagnes',
     retryDirectory: () => setDirectoryRevision((value) => value + 1),
     retryStats: () => setStatsRevision((value) => value + 1),
-    navigateBack: () => void navigate('/operations/statistiques'),
+    navigateBack: () => void navigate(isPersonal ? '/commerciaux' : '/operations/statistiques'),
   };
 }
 export type MonthlyCommercialViewModel = ReturnType<typeof useMonthlyCommercial>;

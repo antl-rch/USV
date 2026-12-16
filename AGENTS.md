@@ -780,6 +780,9 @@ USV/
 /mail/update/:id    → UpdateCourrier
 /mail/convert       → ConvertisseurImage
 
+/commerciaux              → Commerciaux
+/commerciaux/statistiques → CommercialStatistics
+
 /operations         → CentreAppels
 /operations/employes → AgentsList
 /operations/employes/new → AgentForm
@@ -1212,6 +1215,12 @@ Toute création d'un menu ou sous-menu impose l'ajout du droit correspondant dan
 - Déplacer ou annuler un rendez-vous ne change jamais son `id_agent`. Les payloads frontend n'envoient pas ce champ et le backend vérifie que le rendez-vous appartient au commercial ciblé avant la transaction.
 - `useCommercialAgenda` orchestre le chargement et les mutations ; les composants et le layout restent passifs. Le scénario Playwright `commercial-agenda.spec.ts` couvre navigation, changement de commercial, déplacement, annulation, absence de croisement et contrôle du droit.
 
+### Statistiques personnelles des commerciaux
+
+- La carte Statistiques du hub `/commerciaux` et la route `/commerciaux/statistiques` exigent le droit de poste `commerciaux/statistiques`.
+- `CommercialStatistics` réutilise `MonthlyCommercialContent` et `useMonthlyCommercial('personal')` pour afficher l’activité, la production et les primes avec leurs filtres et le téléchargement PDF.
+- Les routes Olympe `GET /api/employes/suivi-mensuel/me/stats` et `GET /api/employes/suivi-mensuel/me/pdf` résolvent le commercial depuis la session. Elles acceptent un mois ou deux dates inclusives et une campagne facultative. Les réponses personnelles excluent le journal de clôture et d’ajustements.
+
 ### Comment mettre à jour
 
 1. Ajouter une entrée dans le tableau d'historique en bas du fichier
@@ -1238,6 +1247,7 @@ Toute création d'un menu ou sous-menu impose l'ajout du droit correspondant dan
 
 | Date | Modification | Auteur |
 |------|--------------|--------|
+| 2026-12-16 | Ajout des statistiques personnelles dans l’espace Commerciaux | AI Agent |
 | 2026-09-14 | Agenda de supervision des commerciaux avec sélection, déplacement et annulation sans réaffectation | AI Agent |
 | 2026-09-09 | Comparatif qualité : ProgPA, dates, campagne active, lisibilité ; adresses IGN/BAN sur prospects, ventes et leads | AI Agent |
 | 2026-09-07 | Remplacement du rang commercial par Palier 1/2/3, objectif individuel à 100 % et miroir de la jauge Dashboard Script sur le profil commercial | AI Agent |

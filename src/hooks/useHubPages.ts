@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { hasAccessToPath, hasAccessToSubsection } from '../utils/scripts/index.ts';
 import { useUserContext } from './useUserContext.ts';
@@ -25,11 +26,16 @@ export interface CommerciauxPageViewModel {
     agenda: boolean;
     notes: boolean;
     planning: boolean;
+    statistics: boolean;
   };
   navigateBack: () => void;
   navigateToAgenda: () => void;
   navigateToNotes: () => void;
   navigateToPlanning: () => void;
+  statisticsLink: {
+    href: string;
+    onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
+  };
 }
 
 export interface CentreAppelsPageViewModel {
@@ -112,16 +118,26 @@ export function useCommercialPage(): CommercialPageViewModel {
 export function useCommerciauxPage(): CommerciauxPageViewModel {
   const navigate = useNavigate();
   const { user } = useUserContext();
+  const statisticsPath = '/commerciaux/statistiques';
   return {
     access: {
       agenda: hasAccessToSubsection(user, 'commerciaux', 'agenda-travail'),
       notes: hasAccessToSubsection(user, 'commerciaux', 'notes-direction'),
       planning: hasAccessToSubsection(user, 'commerciaux', 'mon_planning'),
+      statistics: hasAccessToSubsection(user, 'commerciaux', 'statistiques'),
     },
     navigateBack: () => void navigate('/home'),
     navigateToAgenda: () => void navigate('/commerciaux/agenda-travail'),
     navigateToNotes: () => void navigate('/commerciaux/notes-direction'),
     navigateToPlanning: () => void navigate('/commerciaux/mon_planning'),
+    statisticsLink: {
+      href: statisticsPath,
+      onClick: (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        void navigate(statisticsPath);
+      },
+    },
   };
 }
 
