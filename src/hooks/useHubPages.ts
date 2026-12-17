@@ -51,6 +51,7 @@ export interface CentreAppelsPageViewModel {
     demandesAbsence: boolean;
     supervision: boolean;
     statistiques: boolean;
+    workingTime: boolean;
   };
   navigateBack: () => void;
   navigateToCampagnes: () => void;
@@ -64,6 +65,10 @@ export interface CentreAppelsPageViewModel {
   navigateToQualite: () => void;
   navigateToSupervision: () => void;
   navigateToStatistiques: () => void;
+  workingTimeLink: {
+    href: string;
+    onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
+  };
 }
 
 export interface IncidentsHubPageViewModel {
@@ -157,6 +162,7 @@ export function useCentreAppelsPage(): CentreAppelsPageViewModel {
       qualite: hasAccessToSubsection(user, 'operations', 'qualite'),
       supervision: hasAccessToSubsection(user, 'operations', 'supervision'),
       statistiques: hasAccessToPath(user, '/operations/statistiques'),
+      workingTime: hasAccessToSubsection(user, 'operations', 'temps-de-travail'),
     },
     navigateBack: () => void navigate('/home'),
     navigateToCampagnes: () => void navigate('/campagnes'),
@@ -170,6 +176,14 @@ export function useCentreAppelsPage(): CentreAppelsPageViewModel {
     navigateToQualite: () => void navigate('/operations/qualite'),
     navigateToSupervision: () => void navigate('/supervision'),
     navigateToStatistiques: () => void navigate('/operations/statistiques'),
+    workingTimeLink: {
+      href: '/operations/temps-de-travail',
+      onClick: (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        void navigate('/operations/temps-de-travail');
+      },
+    },
   };
 }
 

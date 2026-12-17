@@ -87,6 +87,7 @@ import {
   QualiteComparatif as QualiteComparatifWithAuth,
   MonthlyProspection,
   MonthlyCommercial as MonthlyCommercialWithAuth,
+  WorkingTime,
   CommercialStatistics as CommercialStatisticsWithAuth,
   Statistiques as StatistiquesWithAuth,
   SupervisionView as SupervisionViewWithAuth,
@@ -182,6 +183,7 @@ function App(): ReactElement {
         <Route path={"commercial/devis"} element={<DevisWithAuth />}></Route>
         <Route path={"commercial/configuration-antl"} element={<AntlConfigurationWithAuth />}></Route>
         <Route path={"operations"} element={<CentreAppelsWithAuth />}></Route>
+        <Route path="operations/temps-de-travail" element={<WorkingTime />} />
         <Route path="operations/statistiques/suivi-mensuel-commercial" element={<MonthlyCommercialWithAuth />} />
         <Route path="operations/statistiques/mois-precedent" element={<MonthlyProspection />} />
         <Route path="operations/statistiques" element={<StatistiquesWithAuth />} />

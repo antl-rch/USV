@@ -1311,3 +1311,12 @@ Toute création d'un menu ou sous-menu impose l'ajout du droit correspondant dan
 
 - La fiche `/campagnes/:id` affiche `CampagneScriptDocuments` pour les campagnes enregistrées. `useScriptDocuments` orchestre le chargement, la sauvegarde de l’expéditeur et la gestion de plusieurs boutons. Le mot de passe est uniquement saisi pour le définir ou le remplacer. Le PDF est facultatif lors d'une modification.
 - Chaque bouton peut définir une carte de signature optionnelle (`signature_text` supportant `{{agent}}` et `{{date}}`, `signature_layout` empilé ou côte à côte, et une image dédiée PNG/JPG/WebP embarquée en CID lors de l’envoi).
+
+### Temps de travail des commerciaux
+
+- La carte « Temps de travail » du hub Opérations ouvre `/operations/temps-de-travail`. Le droit de poste `operations/temps-de-travail` contrôle la carte, la route et les données API.
+- Le layout `src/views/layouts/workingTime` réutilise Header, SubNav, Button, Loader, BackToTop et les styles de sélecteurs existants. `useWorkingTime()` alimente les filtres mois et statut, annule les requêtes obsolètes et expose une action de réessai.
+- `getWorkingTime(mois, signal)` charge `GET /api/supervision/temps-de-travail?mois=AAAA-MM`. Le contrat `WorkingTimeReport` donne une ligne par commercial ayant une trace sur le mois, avec statut courant, secondes estimées, compteurs de jours et plages détaillées. Le composant `WorkingTimeDetail` ouvre `Modal` au clic sur le nom et affiche les traces et les bornes retenues, avec l’heure de Paris. Les filtres de statut sont locaux. Actifs et mois courant par défaut, historique depuis mai 2026.
+- Le parcours navigateur `tests/browser/working-time.spec.ts` couvre le mois courant à Paris, le mois le plus ancien, les filtres de mois et statut, le détail et sa fermeture, le retour et le droit dédié.
+- Le temps prévu et l’indication rouge « Sous le seuil » viennent du planning individuel transmis par Olympe. Le détail montre le temps observé les jours planifiés et la marge appliquée. Les grilles au-delà de 28 heures hebdomadaires sont ramenées à cette référence pour la comparaison.
+- La modale regroupe les plages par date avec le prévu et le seuil du jour. Le résumé mensuel distingue les heures sans affectation, affiche « Planning partiel » et conserve les alertes sur les seules journées comparables.
