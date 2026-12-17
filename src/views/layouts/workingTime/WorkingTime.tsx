@@ -50,13 +50,14 @@ function WorkingTime() {
                         <th scope="col">Commercial</th>
                         <th scope="col">Statut actuel</th>
                         <th scope="col">Temps estimé</th>
+                        <th scope="col">Temps prévu</th>
                         <th scope="col">Jours avec traces</th>
                         <th scope="col">Dont avec signal Script</th>
                       </tr>
                     </thead>
                     <tbody>
                       {vm.rows.map((row) => (
-                        <tr key={row.id_employe} className="workingTime__commercial-row"
+                        <tr key={row.id_employe} className={row.planning?.lowActivity ? 'workingTime__commercial-row workingTime__commercial-row--low' : 'workingTime__commercial-row'}
                           onClick={() => vm.openDetail(row.id_employe)}>
                           <th scope="row">
                             <button type="button" className="workingTime__commercial" aria-haspopup="dialog">
@@ -64,7 +65,11 @@ function WorkingTime() {
                             </button>
                           </th>
                           <td>{row.statusLabel}</td>
-                          <td>{row.estimatedTime}</td>
+                          <td>
+                            {row.estimatedTime}
+                            {row.planning?.lowActivity && <span className="workingTime__warning">Sous le seuil</span>}
+                          </td>
+                          <td>{row.planning?.expected ?? 'Sans planning'}</td>
                           <td>{row.jours_observes}</td>
                           <td>{row.jours_avec_script}</td>
                         </tr>
@@ -78,7 +83,8 @@ function WorkingTime() {
                 Elle combine les états du dialer avec signal de présence et les appels terminés.
                 La pause de 12 h 30 à 13 h 30 est exclue (heure de Paris).
                 Le temps entre les traces peut inclure des interruptions. Une partie du travail peut se dérouler hors de Script.
-                Un tiret indique une durée impossible à établir.
+                Un tiret indique une durée impossible à établir. Le seuil compare les traces des jours planifiés au temps prévu à date, après déduction des absences validées.
+                La marge est de 10 % du temps prévu, avec un minimum de 30 minutes. Le rouge s’applique à partir de 3 heures planifiées.
               </p>
             </section>
           )}

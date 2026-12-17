@@ -79,3 +79,24 @@
 
 #workingTime .workingTime__detail table { font-size: 0.9rem; }
 #workingTime .workingTime__detail td { line-height: 1.5; vertical-align: top; }
+
+
+#workingTime tbody .workingTime__commercial-row--low {
+  color: vars.$errorColor;
+  background: rgba(vars.$errorColor, 0.06);
+}
+
+#workingTime tbody .workingTime__commercial-row--low:hover,
+#workingTime tbody .workingTime__commercial-row--low:focus-within {
+  background: rgba(vars.$errorColor, 0.13);
+}
+
+#workingTime .workingTime__commercial-row--low .workingTime__commercial,
+#workingTime .workingTime__warning { color: vars.$errorColor; }
+
+#workingTime .workingTime__warning {
+  display: inline-block;
+  margin-inline-start: 0.6em;
+  font-size: 0.85em;
+  font-weight: 600;
+}

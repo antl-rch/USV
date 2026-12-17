@@ -23,6 +23,11 @@ export function WorkingTimeDetail({ detail, onClose }: { detail: WorkingTimeDeta
       <Modal isVisible onClose={onClose} title={`Détail du temps de travail · ${detail.name}`}>
         <div ref={content} tabIndex={-1} className="workingTime__detail">
           <p><strong>{detail.month}</strong> · Total estimé <strong>{detail.estimatedTime}</strong></p>
+          {detail.planning && <p>
+            Planning à date <strong>{detail.planning.expected}</strong> · Temps estimé les jours planifiés <strong>{detail.planning.observed}</strong>
+            {' · '}Marge <strong>{detail.planning.tolerance}</strong>
+            {detail.planning.lowActivity && <span className="workingTime__warning">Sous le seuil</span>}
+          </p>}
           <p id="working-time-detail-method">
             Horaires de Paris. Les bornes retenues couvrent les appels et les traces du dialer.
             La première trace Script correspond au début d’une session avec signal de présence.

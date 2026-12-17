@@ -43,11 +43,22 @@ function formatEstimatedTime(seconds: number | null) {
   return remaining > 0 ? `${duration} ${String(remaining).padStart(2, '0')} s` : duration;
 }
 
+function makePlanningDisplay(comparison: WorkingTimeCommercial['comparaison_planning']) {
+  if (!comparison) return null;
+  return {
+    expected: formatEstimatedTime(comparison.secondes_prevues),
+    observed: formatEstimatedTime(comparison.secondes_observees),
+    tolerance: formatEstimatedTime(comparison.tolerance_secondes),
+    lowActivity: comparison.sous_le_seuil,
+  };
+}
+
 function makeWorkingTimeDetail(commercial: WorkingTimeCommercial, month: string) {
   return {
     name: `${commercial.prenom} ${commercial.nom}`,
     month: formatMonthlyCommercialMonth(month),
     estimatedTime: formatEstimatedTime(commercial.secondes_estimees),
+    planning: makePlanningDisplay(commercial.comparaison_planning),
     periods: (commercial.plages ?? []).map((period) => ({
       key: `${period.date}/${period.periode}`,
       date: dateFormat.format(new Date(`${period.date}T00:00:00Z`)),
@@ -101,6 +112,7 @@ export function useWorkingTime() {
       ...commercial,
       estimatedTime: formatEstimatedTime(commercial.secondes_estimees),
       statusLabel: commercial.actif ? 'Actif' : 'Inactif',
+      planning: makePlanningDisplay(commercial.comparaison_planning),
     })) ?? [];
 
   const selected = rows.find(({ id_employe }) => id_employe === selectedCommercial);

@@ -27,14 +27,14 @@ test('affiche le mois courant, les actifs et les traces, puis filtre les anciens
       mois,
       commerciaux: [
         { id_employe: 1, nom: 'TEST', prenom: 'Alice', actif: true, secondes_estimees: mois === '2026-05' ? 3600 : 7809,
-          jours_observes: 1, jours_avec_script: 1, plages: mois === '2026-05' ? [] : [period, {
+          jours_observes: 1, jours_avec_script: 1, comparaison_planning: { secondes_prevues: 8400, secondes_observees: 7809, tolerance_secondes: 1800, sous_le_seuil: false }, plages: mois === '2026-05' ? [] : [period, {
             ...period, periode: 'pause', debut_retenu: null, fin_retenue: null, secondes_estimees: 0,
             premier_appel: null, dernier_appel: null, derniere_fin_appel: null,
             premier_debut_script: `${date}T11:25:00Z`, derniere_trace_script: `${date}T12:15:00Z`,
           }] },
         { id_employe: 2, nom: 'TEST', prenom: 'Clara', actif: true, secondes_estimees: null,
-          jours_observes: mois === '2026-05' ? 1 : 0, jours_avec_script: 0, plages: [] },
-        { id_employe: 3, nom: 'TEST', prenom: 'Bob', actif: false, secondes_estimees: 3600, jours_observes: 1, jours_avec_script: 0, plages: [] },
+          jours_observes: mois === '2026-05' ? 1 : 0, jours_avec_script: 0, comparaison_planning: null, plages: [] },
+        { id_employe: 3, nom: 'TEST', prenom: 'Bob', actif: false, secondes_estimees: 3600, jours_observes: 1, jours_avec_script: 0, comparaison_planning: { secondes_prevues: 18000, secondes_observees: 3600, tolerance_secondes: 1800, sous_le_seuil: true }, plages: [] },
       ],
     }));
     return true;
@@ -73,7 +73,11 @@ test('affiche le mois courant, les actifs et les traces, puis filtre les anciens
   await page.getByLabel('Statut des commerciaux').press('ArrowDown');
   await page.getByRole('option', { name: 'Inactifs' }).click();
   await expect(table.getByRole('row')).toHaveCount(2);
-  await expect(table.getByRole('row', { name: /Bob/ })).toBeVisible();
+  const bob = table.getByRole('row', { name: /Bob/ });
+  await expect(bob).toBeVisible();
+  await expect(bob).toHaveClass(/commercial-row--low/);
+  await expect(bob).toContainText('Sous le seuil');
+  await expect(bob).toContainText('5 h 00 min');
 
   await page.getByLabel('Mois', { exact: true }).click();
   await expect(page.getByRole('option')).toHaveCount(8);

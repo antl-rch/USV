@@ -13,11 +13,19 @@ export interface WorkingTimePeriod {
   derniere_trace_script: string | null;
 }
 
+export interface WorkingTimePlanningComparison {
+  secondes_prevues: number;
+  secondes_observees: number;
+  tolerance_secondes: number;
+  sous_le_seuil: boolean;
+}
+
 export interface WorkingTimeCommercial extends MonthlyCommercial {
   secondes_estimees: number | null;
   jours_observes: number;
   jours_avec_script: number;
   plages: WorkingTimePeriod[];
+  comparaison_planning: WorkingTimePlanningComparison | null;
 }
 
 export interface WorkingTimeReport {
