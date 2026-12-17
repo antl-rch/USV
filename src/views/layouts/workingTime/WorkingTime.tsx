@@ -84,7 +84,7 @@ function WorkingTime() {
                 La pause de 12 h 30 à 13 h 30 est exclue (heure de Paris).
                 Le temps entre les traces peut inclure des interruptions. Une partie du travail peut se dérouler hors de Script.
                 Un tiret indique une durée impossible à établir. Le seuil compare les traces des jours planifiés au temps prévu à date, après déduction des absences validées.
-                La marge est de 10 % du temps prévu, avec un minimum de 30 minutes. Le rouge s’applique à partir de 3 heures planifiées.
+                Les plannings qui dépassent 28 h par semaine sont ramenés à 28 h au prorata de leurs créneaux. La marge est de 10 % du temps prévu, avec un minimum de 30 minutes. Le rouge s’applique à partir de 3 heures planifiées.
               </p>
             </section>
           )}
