@@ -10,6 +10,14 @@ axios.defaults.timeout = 300000; // 5 minutes pour supporter les imports CSV vol
 axios.defaults.baseURL = getApiBaseUrl();
 axios.defaults.withCredentials = true; // Nécessaire pour les cookies httpOnly
 
+let refreshSessionPromise: Promise<AxiosResponse> | null = null;
+const refreshSession = () => {
+  refreshSessionPromise ??= axios.post('/auth/refresh', {}).finally(() => {
+    refreshSessionPromise = null;
+  });
+  return refreshSessionPromise;
+};
+
 // Initialiser le token CSRF dès le chargement de l'application
 if (typeof window !== 'undefined') {
   csrfService.getToken().catch((error) => {
@@ -56,8 +64,8 @@ axios.interceptors.response.use(
       _csrfRetry?: boolean;
     }) | undefined;
 
-    const authEndpoints = ['/auth/login', '/auth/refresh', '/auth/logout', '/api/auth/refresh', '/auth/me'];
-    const isAuthEndpoint = authEndpoints.some(endpoint =>
+    const refreshExcludedEndpoints = ['/auth/login', '/auth/refresh', '/csrf-token'];
+    const skipRefresh = refreshExcludedEndpoints.some(endpoint =>
       originalRequest?.url?.includes(endpoint)
     );
 
@@ -66,25 +74,23 @@ axios.interceptors.response.use(
       error.response?.status === 401 &&
       originalRequest &&
       !originalRequest._retry &&
-      !isAuthEndpoint
+      !skipRefresh
     ) {
       originalRequest._retry = true;
 
       try {
-        console.warn('Token JWT expiré - tentative de refresh...');
-        // Appeler l'endpoint de refresh - le cookie httpOnly est envoyé automatiquement (withCredentials: true global)
-        await axios.post('/auth/refresh', {});
+        await refreshSession();
         
         // Le nouveau token est posé par le serveur dans les cookies httpOnly
         // On rejoue la requête originale avec le nouveau token
-        console.warn('Token rafraîchi avec succès - rejouons la requête');
         return axios(originalRequest);
       } catch (refreshError) {
-        console.error('Échec du refresh du token:', refreshError);
         // Nettoyer le token CSRF et la session
         csrfService.clearToken();
-        // Rediriger vers la page de login
-        window.location.href = '/auth';
+        // Le contexte utilisateur gère les échecs du bootstrap et de la déconnexion.
+        if (!['/auth/me', '/auth/logout'].includes(originalRequest.url ?? '')) {
+          window.location.href = '/auth';
+        }
         return Promise.reject(refreshError);
       }
     } else if (isCsrfAxiosError(error)) {

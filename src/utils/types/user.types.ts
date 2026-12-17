@@ -206,6 +206,7 @@ export interface CreateEmployeData {
 export interface LoginCredentials {
   identifiant: string;
   password: string;
+  rememberMe?: boolean;
 }
 
 export interface LoginResponse {
