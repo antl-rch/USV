@@ -42,7 +42,7 @@ function WorkingTime() {
           {vm.error && <div role="alert"><p>{vm.error}</p><Button style="back" onClick={vm.retry}>Réessayer</Button></div>}
           {!vm.loading && !vm.error && (
             <section className="workingTime__results" aria-label="Temps de travail par commercial">
-              {vm.rows.length === 0 ? <p>Aucune trace d’activité pour les commerciaux de ce statut sur le mois sélectionné.</p> : (
+              {vm.rows.length === 0 ? <p>Aucun appel retenu pour les commerciaux de ce statut sur le mois sélectionné.</p> : (
                 <div className="workingTime__table-wrapper">
                   <table aria-describedby="working-time-method">
                     <thead>
@@ -81,7 +81,7 @@ function WorkingTime() {
               )}
               <p id="working-time-method">
                 L’estimation additionne les plages entre la première et la dernière trace disponible par demi-journée.
-                Elle combine les états du dialer avec signal de présence et les appels terminés.
+                Le tableau affiche les employés ayant au moins un appel terminé retenu sur le mois, quel que soit leur poste. Les signaux du dialer précisent leur durée estimée.
                 La pause de 12 h 30 à 13 h 30 est exclue (heure de Paris).
                 Le temps entre les traces peut inclure des interruptions. Une partie du travail peut se dérouler hors de Script.
                 Un tiret indique une durée impossible à établir. Le seuil compare les traces des jours planifiés au temps prévu à date, après déduction des absences validées.
