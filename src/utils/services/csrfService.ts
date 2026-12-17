@@ -13,6 +13,7 @@ interface CSRFTokenResponse {
 
 class CSRFService {
   private token: string | null = null;
+  private pendingToken: Promise<string> | null = null;
   private headerName: string = 'x-csrf-token';
   
   /**
@@ -43,10 +44,13 @@ class CSRFService {
    * Récupère le token actuel ou en génère un nouveau
    */
   async getToken(): Promise<string> {
-    if (!this.token) {
-      return await this.fetchToken();
+    if (this.token) {
+      return this.token;
     }
-    return this.token;
+    this.pendingToken ??= this.fetchToken().finally(() => {
+      this.pendingToken = null;
+    });
+    return this.pendingToken;
   }
   
   /**

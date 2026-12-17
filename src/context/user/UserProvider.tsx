@@ -18,20 +18,21 @@ export const UserProvider = ({ children }: UserProviderProps) => {
   const isAuthenticated = !!user;
 
   useEffect(() => {
+    let active = true;
     const initializeAuth = async () => {
       try {
         setIsLoading(true);
-        // Avec les cookies httpOnly, on tente directement /auth/me
-        // Le cookie est envoyé automatiquement si présent
+        // /auth/me valide l'accès et l'intercepteur tente le rafraîchissement si nécessaire.
         const userModel = await getCurrentUserService();
-        setUser(userModel.toJSON());
+        if (active) setUser(userModel.toJSON());
       } catch {
-        setUser(null);
+        if (active) setUser(null);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
     initializeAuth();
+    return () => { active = false; };
   }, []);
 
   const login = useCallback(async (credentials: LoginCredentials): Promise<void> => {

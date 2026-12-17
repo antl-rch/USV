@@ -66,6 +66,42 @@
   border-color: vars.$utilsPrimary;
   box-shadow: 0 0 0 3px rgba(38, 208, 206, 0.15);
 }
+#authForm .authForm__passwordField {
+  position: relative;
+}
+#authForm .authForm__passwordField input {
+  padding-inline-end: 3rem;
+}
+#authForm .authForm__passwordToggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: vars.$fontColorSecondary;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+#authForm .authForm__passwordToggle:focus-visible {
+  outline: 2px solid vars.$utilsPrimary;
+  outline-offset: -3px;
+}
+#authForm .authForm__rememberMe {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: vars.$fontColorSecondary;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+#authForm .authForm__rememberMe input {
+  margin: 0;
+  accent-color: vars.$utilsPrimary;
+}
 #authForm .errorMessage {
   font-size: 0.85em;
   color: vars.$errorColor;
