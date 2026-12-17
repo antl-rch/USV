@@ -3,7 +3,7 @@ import Select from 'react-select';
 import { MdArrowBack } from 'react-icons/md';
 import { useWorkingTime } from '../../../hooks/index.ts';
 import type { CommercialActivityFilter } from '../../../utils/types/index.ts';
-import WithAuth from '../../../utils/middleware/WithAuth.tsx';
+import { WithAuth } from '../../../utils/middleware/index.ts';
 import { createReactSelectStyles } from '../../../utils/styles/index.ts';
 import { BackToTop, Button, Header, Loader, SubNav, WorkingTimeDetail } from '../../components/index.ts';
 

@@ -65,6 +65,10 @@ export interface CentreAppelsPageViewModel {
   navigateToQualite: () => void;
   navigateToSupervision: () => void;
   navigateToStatistiques: () => void;
+  workingTimeLink: {
+    href: string;
+    onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
+  };
 }
 
 export interface IncidentsHubPageViewModel {
@@ -172,6 +176,14 @@ export function useCentreAppelsPage(): CentreAppelsPageViewModel {
     navigateToQualite: () => void navigate('/operations/qualite'),
     navigateToSupervision: () => void navigate('/supervision'),
     navigateToStatistiques: () => void navigate('/operations/statistiques'),
+    workingTimeLink: {
+      href: '/operations/temps-de-travail',
+      onClick: (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        void navigate('/operations/temps-de-travail');
+      },
+    },
   };
 }
 
