@@ -1,0 +1,26 @@
+import type { MonthlyCommercial } from './index.ts';
+
+export interface WorkingTimePeriod {
+  date: string;
+  periode: 'matin' | 'pause' | 'apres_midi';
+  debut_retenu: string | null;
+  fin_retenue: string | null;
+  secondes_estimees: number;
+  premier_appel: string | null;
+  dernier_appel: string | null;
+  derniere_fin_appel: string | null;
+  premier_debut_script: string | null;
+  derniere_trace_script: string | null;
+}
+
+export interface WorkingTimeCommercial extends MonthlyCommercial {
+  secondes_estimees: number | null;
+  jours_observes: number;
+  jours_avec_script: number;
+  plages: WorkingTimePeriod[];
+}
+
+export interface WorkingTimeReport {
+  mois: string;
+  commerciaux: WorkingTimeCommercial[];
+}

@@ -27,6 +27,7 @@ const EXPECTED_ROUTES = [
   'commercial/devis',
   'commercial/configuration-antl',
   'operations',
+  'operations/temps-de-travail',
   'operations/statistiques/suivi-mensuel-commercial',
   'operations/statistiques/mois-precedent',
   'operations/statistiques',

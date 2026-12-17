@@ -88,6 +88,7 @@ export const SECTIONS_CONFIG: SectionConfig[] = [
     aliases: ['/campagnes', '/prospects', '/produits', '/paniers'],
     subsections: [
       { id: 'supervision', name: 'Supervision', path: '/supervision' },
+      { id: 'temps-de-travail', name: 'Temps de travail', path: '/operations/temps-de-travail' },
       { id: 'stats-mois-precedent', name: 'Statistiques — Stats mois précédent', path: '/operations/statistiques/mois-precedent' },
       { id: 'suivi-mensuel-commercial', name: 'Statistiques — Suivis mensuel commercial', path: '/operations/statistiques/suivi-mensuel-commercial' },
       { id: 'vigie', name: 'Statistiques — Vigie', path: '/operations/statistiques/vigie' },
@@ -271,6 +272,7 @@ export function hasAccessToPath(user: Employe | null, path: string): boolean {
       return hasAccessToSection(user, ACCESS_MANAGEMENT_PERMISSION);
     }
     if (cleanPath === '/operations') return true;
+    if (cleanPath === '/operations/temps-de-travail') return hasAccessToSubsection(user, 'operations', 'temps-de-travail');
     if (cleanPath === '/operations/statistiques/suivi-mensuel-commercial') return hasAccessToSubsection(user, 'operations', 'suivi-mensuel-commercial');
     if (cleanPath === '/operations/statistiques/mois-precedent') return hasAccessToSubsection(user, 'operations', 'stats-mois-precedent');
     if (cleanPath === '/operations/statistiques') {

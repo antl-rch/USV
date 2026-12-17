@@ -73,3 +73,4 @@ export { ProspectTransfer } from './prospectTransfer/index.ts';
 export { default as FacturationHistory } from './facturationHistory/index.ts';
 
 export { MonthlyProspection } from './monthlyProspection/index.ts';
+export { WorkingTime } from './workingTime/index.ts';

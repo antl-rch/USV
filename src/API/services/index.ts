@@ -419,3 +419,4 @@ export { getQuoteAllocationsService } from './campagne.service.ts';
 export { recordInvoicePaymentService } from './campagne.service.ts';
 
 export * from './monthlyProspection.service.ts';
+export { getWorkingTime } from './workingTime.service.ts';

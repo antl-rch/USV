@@ -283,3 +283,4 @@ export type { InvoiceHistoryState } from './useInvoiceHistory.ts';
 
 export { useMonthlyProspection } from './useMonthlyProspection.ts';
 export type { MonthlyProspectionViewModel } from './useMonthlyProspection.ts';
+export { useWorkingTime, type WorkingTimeDetailView } from './useWorkingTime.ts';

@@ -1,0 +1,81 @@
+@use "../../../utils/styles/mixins" as mixins;
+@use "../../../utils/styles/variables" as vars;
+
+#workingTime { @include mixins.mainView; }
+#workingTime main { flex: 1; }
+
+#workingTime .workingTime__container {
+  @include mixins.centeredContainer;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem 1rem 2.5rem;
+}
+
+#workingTime .workingTime__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+#workingTime h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+#workingTime .workingTime__filters, #workingTime .workingTime__results {
+  @include mixins.card(16px, light);
+  min-width: 0;
+  padding: 1.25rem;
+}
+
+#workingTime .workingTime__filters {
+  display: grid;
+  gap: 1rem;
+}
+
+#workingTime .workingTime__filters label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+#workingTime .workingTime__table-wrapper { overflow-x: auto; }
+#workingTime table { width: 100%; border-collapse: collapse; }
+#workingTime th, #workingTime td {
+  border-bottom: 1px solid vars.$borderColor;
+  padding: 0.85rem 1rem;
+  text-align: left;
+  white-space: nowrap;
+}
+#workingTime thead th { color: vars.$fontColorSecondary; font-size: 0.85rem; }
+#workingTime tbody tr:hover { background: vars.$greyBackground; }
+#workingTime #working-time-method { color: vars.$fontColorSecondary; line-height: 1.5; margin: 1rem 0 0; }
+
+@media (min-width: vars.$mobileWidth) {
+  #workingTime .workingTime__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+#workingTime tbody .workingTime__commercial-row { cursor: pointer; }
+
+#workingTime tbody .workingTime__commercial-row:hover,
+#workingTime tbody .workingTime__commercial-row:focus-within {
+  background: rgba(vars.$utilsPrimary, 0.08);
+}
+
+#workingTime .workingTime__commercial {
+  @include mixins.resetButton;
+  color: vars.$utilsDark;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#workingTime .workingTime__commercial:focus-visible {
+  outline: 2px solid vars.$utilsPrimary;
+  outline-offset: 3px;
+}
+
+#workingTime .workingTime__detail table { font-size: 0.9rem; }
+#workingTime .workingTime__detail td { line-height: 1.5; vertical-align: top; }

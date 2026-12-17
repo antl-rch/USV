@@ -579,3 +579,4 @@ export type * from './scriptDocument.types.ts';
 export type { InvoiceHistoryItem } from './invoiceHistory.types.ts';
 
 export * from './monthlyProspection.types.ts';
+export type { WorkingTimeCommercial, WorkingTimePeriod, WorkingTimeReport } from './workingTime.types.ts';

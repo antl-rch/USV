@@ -51,6 +51,7 @@ export interface CentreAppelsPageViewModel {
     demandesAbsence: boolean;
     supervision: boolean;
     statistiques: boolean;
+    workingTime: boolean;
   };
   navigateBack: () => void;
   navigateToCampagnes: () => void;
@@ -157,6 +158,7 @@ export function useCentreAppelsPage(): CentreAppelsPageViewModel {
       qualite: hasAccessToSubsection(user, 'operations', 'qualite'),
       supervision: hasAccessToSubsection(user, 'operations', 'supervision'),
       statistiques: hasAccessToPath(user, '/operations/statistiques'),
+      workingTime: hasAccessToSubsection(user, 'operations', 'temps-de-travail'),
     },
     navigateBack: () => void navigate('/home'),
     navigateToCampagnes: () => void navigate('/campagnes'),
