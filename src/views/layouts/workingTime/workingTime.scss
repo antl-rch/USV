@@ -100,3 +100,16 @@
   font-size: 0.85em;
   font-weight: 600;
 }
+
+
+#workingTime .workingTime__warning--neutral { color: vars.$fontColorSecondary; }
+
+#workingTime .workingTime__day th {
+  white-space: normal;
+  background: vars.$greyBackground;
+}
+
+#workingTime .workingTime__day--low th {
+  color: vars.$errorColor;
+  background: rgba(vars.$errorColor, 0.06);
+}

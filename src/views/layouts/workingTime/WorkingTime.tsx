@@ -68,6 +68,7 @@ function WorkingTime() {
                           <td>
                             {row.estimatedTime}
                             {row.planning?.lowActivity && <span className="workingTime__warning">Sous le seuil</span>}
+                            {row.partialPlanning && <span className="workingTime__warning workingTime__warning--neutral">Planning partiel</span>}
                           </td>
                           <td>{row.planning?.expected ?? 'Sans planning'}</td>
                           <td>{row.jours_observes}</td>

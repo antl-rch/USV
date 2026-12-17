@@ -23,18 +23,28 @@ test('affiche le mois courant, les actifs et les traces, puis filtre les anciens
       premier_debut_script: `${date}T07:55:00Z`, derniere_trace_script: `${date}T10:02:00Z`,
       debut_retenu: `${date}T07:55:00Z`, fin_retenue: `${date}T10:05:09Z`, secondes_estimees: 7809,
     };
+    const planningBase = {
+      date_debut_couverte: date, date_fin_couverte: date, secondes_sans_planning: 0, secondes_jours_non_planifies: 0, jours: [],
+    };
     await fulfillJson(route, apiSuccess({
       mois,
       commerciaux: [
         { id_employe: 1, nom: 'TEST', prenom: 'Alice', actif: true, secondes_estimees: mois === '2026-05' ? 3600 : 7809,
-          jours_observes: 1, jours_avec_script: 1, comparaison_planning: { secondes_prevues: 8400, secondes_observees: 7809, tolerance_secondes: 1800, sous_le_seuil: false }, plages: mois === '2026-05' ? [] : [period, {
+          jours_observes: 1, jours_avec_script: 1, comparaison_planning: {
+            ...planningBase, secondes_prevues: 26400, secondes_observees: 7809, tolerance_secondes: 2640,
+            secondes_sans_planning: 600, sous_le_seuil: false,
+            jours: [
+              { date, secondes_observees: 7809, comparaison: { secondes_prevues: 12000, secondes_observees: 7809, tolerance_secondes: 1800, sous_le_seuil: true } },
+              { date: `${mois}-02`, secondes_observees: 0, comparaison: { secondes_prevues: 14400, secondes_observees: 0, tolerance_secondes: 1800, sous_le_seuil: true } },
+            ],
+          }, plages: mois === '2026-05' ? [] : [period, {
             ...period, periode: 'pause', debut_retenu: null, fin_retenue: null, secondes_estimees: 0,
             premier_appel: null, dernier_appel: null, derniere_fin_appel: null,
             premier_debut_script: `${date}T11:25:00Z`, derniere_trace_script: `${date}T12:15:00Z`,
           }] },
         { id_employe: 2, nom: 'TEST', prenom: 'Clara', actif: true, secondes_estimees: null,
           jours_observes: mois === '2026-05' ? 1 : 0, jours_avec_script: 0, comparaison_planning: null, plages: [] },
-        { id_employe: 3, nom: 'TEST', prenom: 'Bob', actif: false, secondes_estimees: 3600, jours_observes: 1, jours_avec_script: 0, comparaison_planning: { secondes_prevues: 18000, secondes_observees: 3600, tolerance_secondes: 1800, sous_le_seuil: true }, plages: [] },
+        { id_employe: 3, nom: 'TEST', prenom: 'Bob', actif: false, secondes_estimees: 3600, jours_observes: 1, jours_avec_script: 0, comparaison_planning: { ...planningBase, secondes_prevues: 18000, secondes_observees: 3600, tolerance_secondes: 1800, sous_le_seuil: true }, plages: [] },
       ],
     }));
     return true;
@@ -57,6 +67,10 @@ test('affiche le mois courant, les actifs et les traces, puis filtre les anciens
   await timeCell.click();
   const detail = page.getByRole('dialog', { name: /Alice TEST/ });
   await expect(detail).toContainText('2 h 10 min 09 s');
+  await expect(detail).toContainText('Planning partiel');
+  await expect(detail.getByRole('row', { name: /1 déc\. 2026.*Sous le seuil/ })).toHaveClass(/workingTime__day--low/);
+  await expect(detail.getByRole('row', { name: /2 déc\. 2026.*Estimé 0 s.*Sous le seuil/ })).toBeVisible();
+  await expect(detail).toContainText('Aucune trace d’activité');
   await expect(detail).toContainText('Premier appel 09:03:00');
   await expect(detail).toContainText('Dernier appel 11:00:00');
   await expect(detail).toContainText('Début de session 08:55:00');

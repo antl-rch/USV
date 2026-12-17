@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getWorkingTime } from '../API/services/index.ts';
 import { formatMonthlyCommercialMonth, getErrorMessage, getMonthlyCommercialMonth } from '../utils/scripts/index.ts';
-import type { CommercialActivityFilter, WorkingTimeCommercial, WorkingTimePeriod, WorkingTimeReport } from '../utils/types/index.ts';
+import type { CommercialActivityFilter, WorkingTimeCommercial, WorkingTimePeriod, WorkingTimePlanningComparison, WorkingTimeReport } from '../utils/types/index.ts';
 
 const firstMonth = '2026-05';
 const activityOptions: { value: CommercialActivityFilter; label: string }[] = [
@@ -43,36 +43,68 @@ function formatEstimatedTime(seconds: number | null) {
   return remaining > 0 ? `${duration} ${String(remaining).padStart(2, '0')} s` : duration;
 }
 
-function makePlanningDisplay(comparison: WorkingTimeCommercial['comparaison_planning']) {
+function formatDate(value: string) {
+  return dateFormat.format(new Date(`${value}T00:00:00Z`));
+}
+
+function makePlanningDisplay(comparison: WorkingTimePlanningComparison | null | undefined) {
   if (!comparison) return null;
   return {
     expected: formatEstimatedTime(comparison.secondes_prevues),
     observed: formatEstimatedTime(comparison.secondes_observees),
     tolerance: formatEstimatedTime(comparison.tolerance_secondes),
     lowActivity: comparison.sous_le_seuil,
+    hasPlannedTime: comparison.secondes_prevues > 0,
+  };
+}
+
+function makePeriodDisplay(period: WorkingTimePeriod) {
+  return {
+    label: periodLabels[period.periode],
+    firstCall: formatTrace(period.premier_appel),
+    lastCall: formatTrace(period.dernier_appel),
+    lastCallEnd: formatTrace(period.derniere_fin_appel),
+    firstScriptSession: formatTrace(period.premier_debut_script),
+    lastScriptTrace: formatTrace(period.derniere_trace_script),
+    retainedStart: formatTrace(period.debut_retenu),
+    retainedEnd: formatTrace(period.fin_retenue),
+    duration: period.periode === 'pause' ? 'Exclue du calcul' : formatEstimatedTime(period.secondes_estimees),
+    isLunch: period.periode === 'pause',
   };
 }
 
 function makeWorkingTimeDetail(commercial: WorkingTimeCommercial, month: string) {
+  const comparison = commercial.comparaison_planning;
+  const monthlyPlanning = makePlanningDisplay(comparison);
+  const dailyPlanning = new Map((comparison?.jours ?? []).map((day) => [day.date, day]));
+  const periods = new Map<string, WorkingTimePeriod[]>();
+  for (const period of commercial.plages ?? []) {
+    if (!periods.has(period.date)) periods.set(period.date, []);
+    periods.get(period.date)?.push(period);
+  }
+  const dates = [...new Set([...dailyPlanning.keys(), ...periods.keys()])].sort();
+
   return {
     name: `${commercial.prenom} ${commercial.nom}`,
     month: formatMonthlyCommercialMonth(month),
     estimatedTime: formatEstimatedTime(commercial.secondes_estimees),
-    planning: makePlanningDisplay(commercial.comparaison_planning),
-    periods: (commercial.plages ?? []).map((period) => ({
-      key: `${period.date}/${period.periode}`,
-      date: dateFormat.format(new Date(`${period.date}T00:00:00Z`)),
-      label: periodLabels[period.periode],
-      firstCall: formatTrace(period.premier_appel),
-      lastCall: formatTrace(period.dernier_appel),
-      lastCallEnd: formatTrace(period.derniere_fin_appel),
-      firstScriptSession: formatTrace(period.premier_debut_script),
-      lastScriptTrace: formatTrace(period.derniere_trace_script),
-      retainedStart: formatTrace(period.debut_retenu),
-      retainedEnd: formatTrace(period.fin_retenue),
-      duration: period.periode === 'pause' ? 'Exclue du calcul' : formatEstimatedTime(period.secondes_estimees),
-      isLunch: period.periode === 'pause',
-    })),
+    planning: comparison && monthlyPlanning ? {
+      ...monthlyPlanning,
+      coveredRange: `${formatDate(comparison.date_debut_couverte)} au ${formatDate(comparison.date_fin_couverte)}`,
+      withoutSchedule: comparison.secondes_sans_planning > 0 ? formatEstimatedTime(comparison.secondes_sans_planning) : null,
+      unplannedDays: comparison.secondes_jours_non_planifies > 0 ? formatEstimatedTime(comparison.secondes_jours_non_planifies) : null,
+    } : null,
+    days: dates.map((date) => {
+      const dayPeriods = periods.get(date) ?? [];
+      const plannedDay = dailyPlanning.get(date);
+      return {
+        key: date,
+        date: formatDate(date),
+        observed: formatEstimatedTime(plannedDay?.secondes_observees ?? dayPeriods.reduce((sum, period) => sum + period.secondes_estimees, 0)),
+        planning: makePlanningDisplay(plannedDay?.comparaison),
+        periods: dayPeriods.map(makePeriodDisplay),
+      };
+    }),
   };
 }
 
@@ -113,6 +145,7 @@ export function useWorkingTime() {
       estimatedTime: formatEstimatedTime(commercial.secondes_estimees),
       statusLabel: commercial.actif ? 'Actif' : 'Inactif',
       planning: makePlanningDisplay(commercial.comparaison_planning),
+      partialPlanning: (commercial.comparaison_planning?.secondes_sans_planning ?? 0) > 0,
     })) ?? [];
 
   const selected = rows.find(({ id_employe }) => id_employe === selectedCommercial);

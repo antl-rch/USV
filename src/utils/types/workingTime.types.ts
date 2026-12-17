@@ -20,12 +20,26 @@ export interface WorkingTimePlanningComparison {
   sous_le_seuil: boolean;
 }
 
+export interface WorkingTimePlanningDay {
+  date: string;
+  secondes_observees: number;
+  comparaison: WorkingTimePlanningComparison | null;
+}
+
+export interface WorkingTimeMonthlyPlanning extends WorkingTimePlanningComparison {
+  date_debut_couverte: string;
+  date_fin_couverte: string;
+  secondes_sans_planning: number;
+  secondes_jours_non_planifies: number;
+  jours: WorkingTimePlanningDay[];
+}
+
 export interface WorkingTimeCommercial extends MonthlyCommercial {
   secondes_estimees: number | null;
   jours_observes: number;
   jours_avec_script: number;
   plages: WorkingTimePeriod[];
-  comparaison_planning: WorkingTimePlanningComparison | null;
+  comparaison_planning: WorkingTimeMonthlyPlanning | null;
 }
 
 export interface WorkingTimeReport {
