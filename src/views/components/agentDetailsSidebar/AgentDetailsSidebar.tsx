@@ -21,6 +21,7 @@ type AgentDetailsSidebarProps = Pick<
   | 'openPlanningModal'
   | 'canManagePlanning'
   | 'photoError'
+  | 'reactivations'
 >;
 
 interface AgentActionProps {
@@ -55,6 +56,7 @@ export function AgentDetailsSidebar({
   openPlanningModal,
   canManagePlanning,
   photoError,
+  reactivations,
 }: AgentDetailsSidebarProps): ReactElement {
   const formattedAutomaticUnlock = formatScriptCallBlockUntil(
     currentEmploye?.appels_script_bloques_jusqu_au,
@@ -115,6 +117,17 @@ export function AgentDetailsSidebar({
           />
         </div>
       </section>
+
+      {reactivations.length > 0 && (
+        <section className="agentDetails__actions-section">
+          <h2>Historique des réactivations</h2>
+          <ul>
+            {reactivations.map(({ timestamp, label }) => (
+              <li key={timestamp}><time dateTime={timestamp}>{label}</time></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="agentDetails__actions-section">
         <h2>Actions</h2>

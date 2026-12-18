@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactElement } from 'react';
-import { IoCloseCircle, IoEye, IoPencil } from 'react-icons/io5';
+import { IoCheckmarkCircle, IoCloseCircle, IoEye, IoPencil } from 'react-icons/io5';
 import { MdMoreVert } from 'react-icons/md';
 import type { AgentsListViewModel } from '../../../hooks/index.ts';
 import { getPosteBadgeStyle } from '../../../utils/constants/index.ts';
@@ -19,7 +19,24 @@ export function AgentsListTable({ viewModel }: AgentsListTableProps): ReactEleme
           <td>{employee.actif ? <span className="agentsList__badge agentsList__badge--ok">Actif</span> : <span className="agentsList__badge agentsList__badge--inactive">Inactif</span>}</td>
           <td className="agentsList__actions" onClick={(event: MouseEvent<HTMLTableCellElement>) => event.stopPropagation()}>
             <div className="actionMenuWrapper"><button className="actionMenuTrigger" onClick={() => viewModel.toggleActionMenu(employee.id_employe)} title="Actions" type="button"><MdMoreVert /></button>
-              {viewModel.openActionMenu === employee.id_employe && <div className="actionMenu"><button type="button" className="actionBtn view" onClick={() => viewModel.navigateToDetails(employee.id_employe)} title="Voir"><IoEye /></button><button type="button" className="actionBtn edit" onClick={() => viewModel.navigateToEdit(employee.id_employe)} title="Modifier"><IoPencil /></button>{employee.actif && <button type="button" className="actionBtn delete" onClick={() => { void viewModel.deactivateEmployee(employee); }} title="Désactiver"><IoCloseCircle /></button>}</div>}
+              {viewModel.openActionMenu === employee.id_employe && (
+                <div className="actionMenu">
+                  <button type="button" className="actionBtn view" onClick={() => viewModel.navigateToDetails(employee.id_employe)} title="Voir"><IoEye /></button>
+                  {viewModel.canManageAccess && (
+                    <>
+                      <button type="button" className="actionBtn edit" onClick={() => viewModel.navigateToEdit(employee.id_employe)} title="Modifier"><IoPencil /></button>
+                      <button
+                        type="button"
+                        className={employee.actif ? 'actionBtn delete' : 'actionBtn reactivate'}
+                        onClick={() => { void viewModel.toggleEmployeeActive(employee); }}
+                        title={employee.actif ? 'Désactiver' : 'Réactiver'}
+                      >
+                        {employee.actif ? <IoCloseCircle /> : <IoCheckmarkCircle />}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </td>
         </tr>

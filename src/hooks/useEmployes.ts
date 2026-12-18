@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { getAllEmployesService, deactivateEmployeService } from '../API/services/index.ts';
+import { getAllEmployesService, deactivateEmployeService, updateEmployeService } from '../API/services/index.ts';
 import { confirm, showError } from '../utils/services/index.ts';
 import type { Employe, EmployeFilter } from '../utils/types/index.ts';
 
@@ -23,13 +23,18 @@ export function useEmployes() {
 
   useEffect(() => { load(); }, [load]);
 
-  const deactivate = useCallback(async (id: number, nom: string) => {
-    if (!await confirm(`Désactiver l'employé ${nom} ?`, 'Confirmation')) return;
+  const toggleActive = useCallback(async (employee: Employe) => {
+    const action = employee.actif ? 'Désactiver' : 'Réactiver';
+    if (!await confirm(`${action} l'employé ${employee.prenom} ${employee.nom} ?`, 'Confirmation')) return;
     try {
-      await deactivateEmployeService(id);
+      if (employee.actif) {
+        await deactivateEmployeService(employee.id_employe);
+      } else {
+        await updateEmployeService(employee.id_employe, { actif: true });
+      }
       await load();
     } catch (err) {
-      await showError(err instanceof Error ? err.message : 'Erreur lors de la désactivation', 'Erreur');
+      await showError(err instanceof Error ? err.message : `Impossible de ${action.toLowerCase()} l'employé`, 'Erreur');
     }
   }, [load]);
 
@@ -39,5 +44,5 @@ export function useEmployes() {
     return !employe.actif;
   }, []);
 
-  return { employes, isLoading, error, load, deactivate, filter };
+  return { employes, isLoading, error, load, toggleActive, filter };
 }

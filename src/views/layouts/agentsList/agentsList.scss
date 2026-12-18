@@ -288,6 +288,15 @@
   color: white;
   transform: translateY(-1px);
 }
+#agentsList .agentsList__actions .actionMenuWrapper .actionMenu .actionBtn.reactivate {
+  background: #dcfce7;
+  color: #166534;
+}
+#agentsList .agentsList__actions .actionMenuWrapper .actionMenu .actionBtn.reactivate:hover {
+  background: #166534;
+  color: white;
+  transform: translateY(-1px);
+}
 #agentsList .agentsList__photo-tooltip {
   position: fixed;
   z-index: 1000;

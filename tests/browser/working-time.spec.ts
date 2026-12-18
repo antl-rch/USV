@@ -109,6 +109,45 @@ test('affiche le mois courant, les actifs et les traces, puis filtre les anciens
   await expect(page).toHaveURL('/operations');
 });
 
+test('exporte le mois et le statut affichés dans Excel', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-17T12:00:00Z'));
+  const exports: string[][] = [];
+  await installApiRoute(page, async (route, request) => {
+    if (request.path !== '/supervision/temps-de-travail') return false;
+    const params = new URLSearchParams(request.search);
+    if (params.get('format') === 'xlsx') {
+      exports.push([params.get('mois') ?? '', params.get('statut') ?? '']);
+      await route.fulfill({
+        contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        body: Buffer.from('PK'),
+      });
+    } else {
+      await fulfillJson(route, apiSuccess({
+        mois: params.get('mois'),
+        commerciaux: [
+          { id_employe: 1, prenom: 'Alice', nom: 'TEST', actif: true, secondes_estimees: 900, jours_observes: 1, jours_avec_script: 0, comparaison_planning: null, plages: [] },
+          { id_employe: 2, prenom: 'Bob', nom: 'TEST', actif: false, secondes_estimees: 900, jours_observes: 1, jours_avec_script: 0, comparaison_planning: null, plages: [] },
+        ],
+      }));
+    }
+    return true;
+  }, [], reader);
+  await page.goto(path);
+  const button = page.getByRole('button', { name: 'Exporter Excel' });
+  const first = page.waitForEvent('download');
+  await button.click();
+  expect((await first).suggestedFilename()).toBe('temps-de-travail-2026-12-active.xlsx');
+
+  await page.getByLabel('Statut des commerciaux').press('ArrowDown');
+  await page.getByRole('option', { name: 'Tous' }).click();
+  await page.getByLabel('Mois', { exact: true }).click();
+  await page.getByRole('option', { name: 'mai 2026' }).click();
+  const second = page.waitForEvent('download');
+  await button.click();
+  expect((await second).suggestedFilename()).toBe('temps-de-travail-2026-05-all.xlsx');
+  expect(exports).toEqual([['2026-12', 'active'], ['2026-05', 'all']]);
+});
+
 test('masque la carte et refuse un accès direct sans le droit dédié', async ({ page }) => {
   const user = { ...reader, poste: { ...reader.poste, permissions: { operations: { enabled: true, subsections: ['supervision'] } } } };
   const requests: string[] = [];

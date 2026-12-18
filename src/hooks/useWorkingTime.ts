@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getWorkingTime } from '../API/services/index.ts';
+import { downloadWorkingTime, getWorkingTime } from '../API/services/index.ts';
 import { formatMonthlyCommercialMonth, getErrorMessage, getMonthlyCommercialMonth } from '../utils/scripts/index.ts';
 import type { CommercialActivityFilter, WorkingTimeCommercial, WorkingTimePeriod, WorkingTimePlanningComparison, WorkingTimeReport } from '../utils/types/index.ts';
 
@@ -118,6 +118,8 @@ export function useWorkingTime() {
   const month = selectedMonth ?? currentMonth;
   const [selectedCommercial, setSelectedCommercial] = useState<number | null>(null);
   const [activity, setActivity] = useState<CommercialActivityFilter>('active');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<{ key: string; message: string }>();
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{ key: string; report?: WorkingTimeReport; error?: string }>();
   const requestKey = `${month}/${revision}`;
@@ -148,6 +150,28 @@ export function useWorkingTime() {
       partialPlanning: (commercial.comparaison_planning?.secondes_sans_planning ?? 0) > 0,
     })) ?? [];
 
+  const exportKey = `${requestKey}/${activity}`;
+  async function exportReport() {
+    if (rows.length === 0 || exporting) return;
+    setExporting(true);
+    setExportError(undefined);
+    try {
+      const file = await downloadWorkingTime(month, activity);
+      const url = URL.createObjectURL(file);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `temps-de-travail-${month}-${activity}.xlsx`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error: unknown) {
+      setExportError({ key: exportKey, message: getErrorMessage(error, 'Impossible de télécharger le fichier Excel.') });
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const selected = rows.find(({ id_employe }) => id_employe === selectedCommercial);
 
   return {
@@ -158,6 +182,10 @@ export function useWorkingTime() {
     rows,
     loading: !currentResult,
     error: currentResult?.error,
+    exportReport,
+    exporting,
+    exportDisabled: rows.length === 0 || exporting,
+    exportError: exportError?.key === exportKey ? exportError.message : null,
     detail: selected ? makeWorkingTimeDetail(selected, month) : null,
     openDetail: (id: number) => setSelectedCommercial(id),
     closeDetail: () => setSelectedCommercial(null),
