@@ -122,6 +122,7 @@ export interface Employe {
   pays?: string | null;
 
   date_embauche?: string;
+  reactivations_at?: string[];
   id_poste?: number;
   id_departement?: number;
   id_niveau_prime?: number | null;

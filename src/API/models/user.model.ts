@@ -16,6 +16,7 @@ export class UserModel implements Employe {
   pays?: string | null;
 
   date_embauche?: string;
+  reactivations_at?: string[];
   id_poste?: number;
   id_departement?: number;
   id_niveau_prime?: number | null;
@@ -54,6 +55,7 @@ export class UserModel implements Employe {
     this.pays = data.pays ?? null;
 
     this.date_embauche = data.date_embauche;
+    this.reactivations_at = data.reactivations_at;
     this.id_poste = data.id_poste;
     this.id_departement = data.id_departement;
     this.id_niveau_prime = data.id_niveau_prime ?? null;
@@ -105,6 +107,7 @@ export class UserModel implements Employe {
       pays: this.pays,
 
       date_embauche: this.date_embauche,
+      reactivations_at: this.reactivations_at,
       id_poste: this.id_poste,
       id_departement: this.id_departement,
       id_niveau_prime: this.id_niveau_prime,

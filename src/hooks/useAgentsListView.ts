@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { EMPLOYEE_FILTER_OPTIONS, filterEmployees } from '../utils/scripts/index.ts';
+import { ACCESS_MANAGEMENT_PERMISSION, EMPLOYEE_FILTER_OPTIONS, filterEmployees, hasAccessToSection } from '../utils/scripts/index.ts';
 import type { Employe, EmployeFilter } from '../utils/types/index.ts';
 import { useEmployes } from './useEmployes.ts';
 import { useUserContext } from './useUserContext.ts';
 
 export function useAgentsListView() {
   const navigate = useNavigate();
-  const { deactivate, employes, error, isLoading } = useEmployes();
+  const { toggleActive, employes, error, isLoading } = useEmployes();
   const { user } = useUserContext();
   const [filterValue, setFilterValue] = useState<EmployeFilter>(EMPLOYEE_FILTER_OPTIONS[0].value);
   const [hoveredAgent, setHoveredAgent] = useState<Employe | null>(null);
@@ -39,15 +39,15 @@ export function useAgentsListView() {
   const navigateExternalPartners = useCallback((): void => { void navigate('/operations/partenaires-externes'); }, [navigate]);
   const navigateToDetails = useCallback((employeeId: number): void => { setOpenActionMenu(null); void navigate(`/operations/employes/details/${employeeId}`); }, [navigate]);
   const navigateToEdit = useCallback((employeeId: number): void => { setOpenActionMenu(null); void navigate(`/operations/employes/${employeeId}`); }, [navigate]);
-  const deactivateEmployee = useCallback(async (employee: Employe): Promise<void> => {
+  const toggleEmployeeActive = useCallback(async (employee: Employe): Promise<void> => {
     setOpenActionMenu(null);
-    await deactivate(employee.id_employe, `${employee.prenom} ${employee.nom}`);
-  }, [deactivate]);
+    await toggleActive(employee);
+  }, [toggleActive]);
+  const canManageAccess = hasAccessToSection(user, ACCESS_MANAGEMENT_PERMISSION);
 
   return {
     closeActionMenu,
-    canManageExternalPartners: user?.poste?.permissions?.['access-management']?.enabled === true,
-    deactivateEmployee,
+    canManageAccess,
     error,
     filteredEmployees,
     hoveredAgent,
@@ -64,6 +64,7 @@ export function useAgentsListView() {
     setFilterValue,
     setHoveredAgent,
     toggleActionMenu,
+    toggleEmployeeActive,
   };
 }
 

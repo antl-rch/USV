@@ -1,6 +1,6 @@
 import './workingTime.scss';
 import Select from 'react-select';
-import { MdArrowBack } from 'react-icons/md';
+import { MdArrowBack, MdDownload } from 'react-icons/md';
 import { useWorkingTime } from '../../../hooks/index.ts';
 import type { CommercialActivityFilter } from '../../../utils/types/index.ts';
 import { WithAuth } from '../../../utils/middleware/index.ts';
@@ -36,8 +36,15 @@ function WorkingTime() {
                 onChange={(option) => vm.selectActivity(option?.value ?? 'active')} styles={activityStyles}
                 classNamePrefix="reactSelect" isSearchable={false} />
             </div>
+            <div className="workingTime__export">
+              <Button style="gradient" disabled={vm.exportDisabled} onClick={() => void vm.exportReport()}>
+                <MdDownload aria-hidden="true" />
+                <span>{vm.exporting ? 'Export en cours…' : 'Exporter Excel'}</span>
+              </Button>
+            </div>
           </section>
 
+          {vm.exportError && <p role="alert">{vm.exportError}</p>}
           {vm.loading && <div role="status"><Loader message="Chargement du temps de travail…" /></div>}
           {vm.error && <div role="alert"><p>{vm.error}</p><Button style="back" onClick={vm.retry}>Réessayer</Button></div>}
           {!vm.loading && !vm.error && (

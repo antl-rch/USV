@@ -53,8 +53,10 @@
 #workingTime tbody tr:hover { background: vars.$greyBackground; }
 #workingTime #working-time-method { color: vars.$fontColorSecondary; line-height: 1.5; margin: 1rem 0 0; }
 
+#workingTime .workingTime__export { align-self: end; }
+
 @media (min-width: vars.$mobileWidth) {
-  #workingTime .workingTime__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #workingTime .workingTime__filters { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
 }
 
 #workingTime tbody .workingTime__commercial-row { cursor: pointer; }
