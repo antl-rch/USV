@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   getEmployeByIdService,
+  getEmployeSocialSecurityNumberService,
   createEmployeService,
   updateEmployeService,
   getPostesService,
@@ -63,6 +64,9 @@ export function useAgentForm() {
   const [isFetching, setIsFetching]           = useState(isEdit);
   const [error, setError]                     = useState<string | null>(null);
   const [success, setSuccess]                 = useState<string | null>(null);
+  const [socialSecurityNumber, setSocialSecurityNumber] = useState<string>('');
+  const [savedSocialSecurityNumber, setSavedSocialSecurityNumber] = useState<string | undefined>();
+  const [socialSecurityNumberError, setSocialSecurityNumberError] = useState(false);
 
   useEffect(() => {
     getPostesService().then(setPostes).catch(() => {});
@@ -71,9 +75,22 @@ export function useAgentForm() {
 
   useEffect(() => {
     if (!isEdit) return;
+    let active = true;
+    setIsFetching(true);
+    setSocialSecurityNumber('');
+    setSavedSocialSecurityNumber(undefined);
+    setSocialSecurityNumberError(false);
+    void getEmployeSocialSecurityNumberService(Number(id)).then((number) => {
+      if (!active) return;
+      setSocialSecurityNumber(number ?? '');
+      setSavedSocialSecurityNumber(number ?? '');
+    }).catch(() => {
+      if (active) setSocialSecurityNumberError(true);
+    });
     const load = async () => {
       try {
         const agent = await getEmployeByIdService(Number(id));
+        if (!active) return;
         const data = agent.toJSON ? agent.toJSON() : agent as unknown as Employe;
         setExisting(data);
         setForm({
@@ -96,13 +113,14 @@ export function useAgentForm() {
           couleur:            data.couleur || '',
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Erreur de chargement');
+        if (active) setError(err instanceof Error ? err.message : 'Erreur de chargement');
       } finally {
-        setIsFetching(false);
+        if (active) setIsFetching(false);
       }
 
     };
     load();
+    return () => { active = false; };
   }, [id, isEdit]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -145,6 +163,9 @@ export function useAgentForm() {
     try {
       if (isEdit) {
         const updateData: Record<string, string | number | null> = { ...address };
+        if (savedSocialSecurityNumber !== undefined && socialSecurityNumber !== savedSocialSecurityNumber) {
+          updateData.numero_securite_sociale = socialSecurityNumber.trim() || null;
+        }
         if (form.nom)       updateData.nom       = form.nom;
         if (form.prenom)    updateData.prenom    = form.prenom;
         if (form.email)     updateData.email     = form.email;
@@ -190,6 +211,8 @@ export function useAgentForm() {
     isCommercial,
     isEdit, isLoading, isFetching,
     error, success,
+    socialSecurityNumber, setSocialSecurityNumber, socialSecurityNumberError,
+    socialSecurityNumberLoaded: savedSocialSecurityNumber !== undefined,
     handleChange, handleSubmit, changeAddress, selectAddress,
     navigateBack: () => void navigate('/operations/employes'),
   };

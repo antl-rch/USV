@@ -17,6 +17,7 @@ export function AgentFormContent({ viewModel }: AgentFormContentProps): ReactEle
     postes, niveauxPrime, isCommercial,
     isEdit, isLoading, isFetching,
     error, success,
+    socialSecurityNumber, setSocialSecurityNumber, socialSecurityNumberError, socialSecurityNumberLoaded,
     handleChange, handleSubmit, navigateBack, changeAddress, selectAddress,
   } = viewModel;
 
@@ -76,6 +77,23 @@ export function AgentFormContent({ viewModel }: AgentFormContentProps): ReactEle
                   <input id="telephone" name="telephone" type="tel" value={form.telephone} onChange={handleChange} disabled={isLoading} />
                 </div>
               </div>
+              {isEdit && (
+                <div className="agentForm__field">
+                  <label htmlFor="numero-securite-sociale">Numéro de sécurité sociale</label>
+                  <input
+                    id="numero-securite-sociale"
+                    type="text"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={socialSecurityNumber}
+                    onChange={(event) => setSocialSecurityNumber(event.target.value)}
+                    disabled={isLoading || !socialSecurityNumberLoaded}
+                  />
+                  {socialSecurityNumberError && (
+                    <p className="agentForm__field-error">Impossible de charger le numéro de sécurité sociale.</p>
+                  )}
+                </div>
+              )}
               <div className="agentForm__row">
                 <div className="agentForm__field">
                   <label htmlFor="date_embauche">Date d'embauche</label>
