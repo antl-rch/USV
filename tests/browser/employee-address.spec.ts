@@ -7,6 +7,8 @@ test('adresse salarié : IGN, complément, annulation, échec et persistance apr
   let employee = { ...BOOKING_EMPLOYEE, adresse: '1 Rue Ancienne', complement_adresse: '', code_postal: '33000', ville: 'Bordeaux', pays: 'France' };
   let fail = true;
   await installApiRoute(page, async (route, request) => {
+    if (request.path === '/employes/9/documents') { await fulfillJson(route, apiSuccess([])); return true; }
+    if (request.path === '/employes/9/planning') { await fulfillJson(route, apiSuccess({ assignation: null })); return true; }
     if (request.path === '/employes/9' && request.method === 'GET') { await fulfillJson(route, apiSuccess(employee)); return true; }
     if (request.path === '/employes/9/stats') { await fulfillJson(route, apiSuccess({})); return true; }
     if (request.path === '/postes' || request.path === '/paliers-prime') { await fulfillJson(route, apiSuccess([])); return true; }
@@ -47,5 +49,14 @@ test('adresse salarié : IGN, complément, annulation, échec et persistance apr
   await expect(address.getByLabel('Complément d’adresse')).toHaveValue('Bâtiment B, appartement 42');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: 'test-results/employee-address-mobile.png', fullPage: true });
+
+  await page.route('**/api/employes', (route) => fulfillJson(route, apiSuccess({ employes: [employee] })));
+  await page.goto('/operations/employes/details/9');
+  const personal = page.getByRole('region', { name: 'Informations personnelles' });
+  await expect(personal.getByText(employee.prenom, { exact: true })).toBeVisible();
+  await expect(personal.getByText('12 Avenue Des Lilas Bâtiment B, appartement 42 75001 Paris France')).toBeVisible();
+  await expect(personal.locator('input, button, textarea, select')).toHaveCount(0);
+  const headings = page.getByRole('heading', { name: /^(Informations personnelles|Documents liés)$/ });
+  await expect(headings).toHaveText(['Informations personnelles', 'Documents liés']);
   expect(unhandled).toEqual([]);
 });

@@ -13,6 +13,22 @@ export function useEmployeeDetailsView() {
   const navigate = useNavigate();
   const employeeDetails = useEmployeeDetails();
   const onboarding = useEmployeeOnboarding(employeeDetails.currentEmploye, employeeDetails.reloadEmployes);
+  const employee = employeeDetails.currentEmploye;
+  const personalInformation = employee ? [
+    { label: 'Prénom', value: employee.prenom },
+    { label: 'Nom', value: employee.nom },
+    { label: 'Email', value: employee.email },
+    { label: 'Téléphone', value: employee.telephone },
+    {
+      label: 'Adresse postale',
+      value: [
+        employee.adresse,
+        employee.complement_adresse,
+        [employee.code_postal, employee.ville].filter(Boolean).join(' '),
+        employee.pays,
+      ].filter(Boolean).join('\n'),
+    },
+  ] : [];
   const reactivations = (employeeDetails.currentEmploye?.reactivations_at ?? [])
     .map((timestamp) => ({ timestamp, label: reactivationDateFormat.format(new Date(timestamp)) }))
     .reverse();
@@ -23,6 +39,7 @@ export function useEmployeeDetailsView() {
   return {
     ...employeeDetails,
     onboarding,
+    personalInformation,
     reactivations,
     navigateBack,
   };
