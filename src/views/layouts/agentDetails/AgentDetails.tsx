@@ -36,7 +36,22 @@ function AgentDetails(): ReactElement {
           </div>
           <EmployeeOnboarding {...viewModel} />
           <div className="agentDetails__content">
-            <AgentDocumentsTable {...viewModel} />
+            <div className="agentDetails__record">
+              {viewModel.currentEmploye && (
+                <section className="agentDetails__personal" aria-labelledby="employee-personal-heading">
+                  <h2 id="employee-personal-heading">Informations personnelles</h2>
+                  <dl>
+                    {viewModel.personalInformation.map(({ label, value }) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value || 'Non renseigné'}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+              <AgentDocumentsTable {...viewModel} />
+            </div>
             <AgentDetailsSidebar {...viewModel} />
           </div>
         </div>

@@ -27,6 +27,10 @@ test('création sans saisie du mot de passe, fiche d’accès, campagne et plann
       await fulfillJson(route, apiSuccess({ employe: employee, fiche_acces: pdf }), 201);
       return true;
     }
+    if (path === '/employes/9/numero-securite-sociale') {
+      await fulfillJson(route, apiSuccess({ numero_securite_sociale: null }));
+      return true;
+    }
     if (path === '/postes' || path === '/paliers-prime' || path === '/employes/9/documents') {
       await fulfillJson(route, apiSuccess(path === '/postes' ? [poste] : []));
       return true;

@@ -41,11 +41,37 @@
   gap: 2em;
   flex-wrap: wrap;
 }
-// TABLEAU DES DOCUMENTS
-#agentDetails .agentDetails__documents {
+#agentDetails .agentDetails__record {
   flex: 1;
-  min-width: 500px;
+  min-width: min(100%, 500px);
 }
+#agentDetails .agentDetails__personal {
+  @include mixins.card(16px, light);
+  border: 1px solid vars.$borderColor;
+  padding: 1.5em;
+  margin-bottom: 1.5em;
+}
+#agentDetails .agentDetails__personal h2 {
+  margin: 0 0 1em;
+  color: vars.$fontColorPrimary;
+  font-size: 1.2rem;
+}
+#agentDetails .agentDetails__personal dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1em;
+  margin: 0;
+}
+#agentDetails .agentDetails__personal dt {
+  color: vars.$fontColorSecondary;
+  font-weight: 600;
+}
+#agentDetails .agentDetails__personal dd {
+  margin: 0.25em 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+// TABLEAU DES DOCUMENTS
 #agentDetails .agentDetails__documents h2 {
   margin: 0 0 1em;
   color: vars.$fontColorPrimary;

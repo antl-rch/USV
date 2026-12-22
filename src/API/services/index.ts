@@ -21,6 +21,7 @@ export {
 export {
   getAllEmployesService,
   getEmployeByIdService,
+  getEmployeSocialSecurityNumberService,
   getEmployeStatsService,
   updateEmployeService,
   updateEmployeScriptCallAccessService,

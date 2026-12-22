@@ -1,5 +1,5 @@
 import { getRequest, postRequest, patchRequest, deleteRequest, postFormDataRequest } from '../APICalls.ts';
-import type { AxiosResponse } from 'axios';
+import axios, { type AxiosResponse } from 'axios';
 import { UserModel } from '../models/index.ts';
 import type { Employe, EmployeStats, Poste, NiveauPrime, ApiResponse, CreateEmployeData, CreateEmployeResponse, EmployeeAccessSheet, UpdateEmployeScriptCallAccessPayload } from '../../utils/types/index.ts';
 
@@ -19,6 +19,13 @@ export const getEmployeByIdService = async (id: number): Promise<UserModel> => {
   throw new Error(response.data.message || 'Impossible de récupérer l\'employé');
 };
 
+export const getEmployeSocialSecurityNumberService = async (id: number): Promise<string | null> => {
+  const response: AxiosResponse<ApiResponse<{ numero_securite_sociale: string | null }>> =
+    await getRequest(`/employes/${id}/numero-securite-sociale`);
+  if (response.data.success && response.data.data) return response.data.data.numero_securite_sociale;
+  throw new Error('Impossible de charger le numéro de sécurité sociale.');
+};
+
 export const getEmployeStatsService = async (id: number): Promise<EmployeStats> => {
   const response: AxiosResponse<ApiResponse<EmployeStats>> = await getRequest(`/employes/${id}/stats`);
   if (response.data.success && response.data.data) {
@@ -29,9 +36,13 @@ export const getEmployeStatsService = async (id: number): Promise<EmployeStats> 
 
 export const updateEmployeService = async (
   id: number,
-  data: Partial<Employe> & { objectif_prime?: number; password?: string }
+  data: Partial<Employe> & { objectif_prime?: number; password?: string; numero_securite_sociale?: string | null }
 ): Promise<UserModel> => {
-  const response: AxiosResponse<ApiResponse<Employe>> = await patchRequest(`/employes/${id}`, data);
+  // An Axios error can contain the form payload. Keep it out of the logs.
+  const response = await axios.patch<ApiResponse<Employe>>(`/employes/${id}`, data).catch((error: unknown) => {
+    const message = axios.isAxiosError<ApiResponse<Employe>>(error) && error.response?.data.message;
+    throw new Error(message || 'Impossible de mettre à jour l’employé');
+  });
   if (response.data.success && response.data.data) {
     return UserModel.fromJSON(response.data.data);
   }

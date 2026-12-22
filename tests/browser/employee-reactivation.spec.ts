@@ -20,6 +20,10 @@ test('réactive la fiche existante et affiche les retours successifs', async ({ 
       await fulfillJson(route, apiSuccess([]));
       return true;
     }
+    if (method === 'GET' && path === '/employes/9/numero-securite-sociale') {
+      await fulfillJson(route, apiSuccess({ numero_securite_sociale: null }));
+      return true;
+    }
     if (method === 'GET' && path === '/employes/9/planning') {
       await fulfillJson(route, apiSuccess({ assignation: null }));
       return true;
