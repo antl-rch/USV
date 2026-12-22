@@ -1,6 +1,7 @@
+@use "../../../utils/styles/mixins" as mixins;
 #partnerStatistics {
   min-height: 100vh;
-  margin-top: 6dvh;
+  margin-top: #{mixins.$header-height};
   background: #f3f6f9;
   color: #172033;
 }

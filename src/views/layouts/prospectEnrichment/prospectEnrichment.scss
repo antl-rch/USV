@@ -70,7 +70,7 @@
 }
 #prospectEnrichment .prospectEnrichment__batchRuns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 0.6rem;
 }
 #prospectEnrichment .prospectEnrichment__batchRuns > div {
@@ -571,6 +571,7 @@
   color: #dc2626;
 }
 @media (max-width: 980px) {
+  #prospectEnrichment .prospectEnrichment__batchFields,
   #prospectEnrichment .prospectEnrichment__searchRow,
   #prospectEnrichment .prospectEnrichment__overview,
   #prospectEnrichment .prospectEnrichment__previewDiff,

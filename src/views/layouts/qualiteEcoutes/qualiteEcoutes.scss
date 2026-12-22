@@ -27,7 +27,7 @@
 #qualiteEcoutes .qualiteEcoutes__configuration p,
 #qualiteEcoutes .qualiteEcoutes__storage small,
 #qualiteEcoutes .qualiteEcoutes__switch small { color: vars.$fontColorSecondary; font-size: 0.8rem; }
-#qualiteEcoutes .qualiteEcoutes__switches { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem; }
+#qualiteEcoutes .qualiteEcoutes__switches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0.75rem; }
 #qualiteEcoutes .qualiteEcoutes__switch { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem; border: 1px solid vars.$borderColor; border-radius: 8px; }
 #qualiteEcoutes .qualiteEcoutes__switch span,
 #qualiteEcoutes .qualiteEcoutes__storage div { display: flex; flex-direction: column; gap: 0.2rem; }
@@ -102,7 +102,7 @@
 }
 #qualiteEcoutes .qualiteEcoutes__filters-card .qualiteEcoutes__filters-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1.2rem;
   align-items: end;
 }

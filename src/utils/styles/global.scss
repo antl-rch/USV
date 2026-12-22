@@ -186,3 +186,57 @@ select,
 a {
   cursor: pointer;
 }
+
+// Les éléments flex et grid doivent pouvoir se réduire à la largeur disponible.
+:where(main, section, article, aside, form, fieldset, label, input, select, textarea) {
+  min-width: 0;
+}
+
+:where(input, select, textarea, iframe, video, legend) {
+  max-width: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(#{mixins.$header-height} + 1rem);
+}
+
+@media (max-width: vars.$tabletWidth), (any-pointer: coarse) {
+  :where(h1, h2, h3, h4, p, a, label, dd, legend, button, pre) {
+    overflow-wrap: anywhere;
+  }
+
+  // Safari agrandit automatiquement les champs dont la police fait moins de 16 px.
+  // La priorité couvre aussi les styles locaux et les sélecteurs rendus en portail.
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+  select,
+  textarea,
+  [contenteditable="true"] {
+    font-size: max(16px, 1em) !important;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+@media (max-width: vars.$mobileWidth) {
+  .rbc-calendar .rbc-toolbar {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .rbc-calendar .rbc-toolbar .rbc-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .rbc-calendar .rbc-toolbar .rbc-toolbar-label {
+    flex: none;
+    width: 100%;
+    padding: .5rem 0;
+  }
+}

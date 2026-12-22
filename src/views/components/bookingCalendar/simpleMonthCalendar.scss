@@ -50,8 +50,8 @@
 
 .simpleMonthCalendar .smcWeekdays {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  padding: 0.5em 1em;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 0.5em 0;
   background: #f9fafb;
   border-bottom: 1px solid #e5e7eb;
 }
@@ -67,7 +67,7 @@
 
 .simpleMonthCalendar .smcGrid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   flex: 1;
   overflow-y: auto;
 }
@@ -157,7 +157,21 @@
   text-decoration: underline;
 }
 
-// Responsive
+@media (max-width: vars.$mobileWidth) {
+  .simpleMonthCalendar .smcWeekdays .smcWeekday,
+  .simpleMonthCalendar .smcGrid .smcDay {
+    padding: .25rem 0;
+    min-width: 0;
+  }
+
+  .simpleMonthCalendar .smcGrid .smcDay .smcDayNumber {
+    text-align: center;
+  }
+
+  .simpleMonthCalendar .smcGrid .smcDay .smcMoreEvents {
+    overflow-wrap: anywhere;
+  }
+}
 
 @media (min-width: vars.$tabletWidth) {
   .simpleMonthCalendar .smcGrid .smcDay {

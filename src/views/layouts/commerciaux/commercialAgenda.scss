@@ -302,11 +302,11 @@
 @media (max-width: vars.$tabletWidth) {
   #commercialAgenda .commercialAgenda__calendarCard {
     min-height: 34em;
-    overflow-x: auto;
+    min-width: 0;
   }
 
   #commercialAgenda .commercialAgenda__calendarCard .rbc-calendar {
-    min-width: 48em;
+    min-width: 0;
     min-height: 32em;
   }
 }

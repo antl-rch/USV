@@ -1,7 +1,8 @@
+@use "../../../utils/styles/mixins" as mixins;
 @use "../qualiteEcoutes/qualiteEcoutes";
 
 #partnerEcoutes {
   @extend #qualiteEcoutes;
-  min-height: calc(100dvh - 6dvh);
-  margin-top: 6dvh;
+  min-height: calc(100dvh - #{mixins.$header-height});
+  margin-top: #{mixins.$header-height};
 }

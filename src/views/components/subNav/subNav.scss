@@ -2,7 +2,7 @@
 @use "../../../utils/styles/mixins" as mixins;
 #subNav {
   position: fixed;
-  top: 6dvh;
+  top: #{mixins.$header-height};
   left: 0;
   right: 0;
   z-index: 99;

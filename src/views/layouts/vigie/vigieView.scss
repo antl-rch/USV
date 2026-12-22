@@ -236,7 +236,7 @@
 }
 #vigieView .vigieView__kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
   gap: 0.8em;
 }
 #vigieView .vigieView__kpis article {
@@ -448,7 +448,7 @@
 }
 #vigieView .vigieView__business-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
   gap: 0.65em;
   margin: 0.9em 0;
 }

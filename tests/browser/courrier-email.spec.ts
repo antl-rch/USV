@@ -175,6 +175,14 @@ test('le viewer PDF sécurisé rend un document réel avec ses contrôles', asyn
   await expect(page.getByRole('button', { name: 'Zoom arrière' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Zoom avant' })).toBeEnabled();
   await expect(page.getByLabel('Niveau de zoom')).toHaveText('110 %');
+  for (const width of [320, 568]) {
+    await page.setViewportSize({ width, height: width === 320 ? 568 : 320 });
+    await expect(page.getByLabel('Niveau de zoom')).toHaveText('100 %');
+    const viewport = page.locator('.pdf-document-container');
+    await expect.poll(() => viewport.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.getByLabel('Niveau de zoom')).toHaveText('110 %');
   await page.getByRole('button', { name: 'Zoom avant' }).click();
   await expect(page.getByLabel('Niveau de zoom')).toHaveText('135 %');
   await expect(page.getByRole('link', { name: 'Télécharger' })).toBeVisible();

@@ -19,12 +19,9 @@
 }
 @media (max-width: 1024px) {
   %buttonBase {
-    font-size: 0.8rem;
-  }
-}
-@media (max-width: 25em) {
-  %buttonBase {
-    font-size: 0.8rem;
+    font-size: 0.875rem;
+    max-width: 100%;
+    min-height: 44px;
   }
 }
 %buttonFocus {
@@ -150,7 +147,7 @@
   color: white;
   font-size: 0.95rem;
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
   box-shadow:
     0 0.5px 1.5px rgba(124, 58, 237, 0.25),
     inset 0 0.8px 0px -0.25px rgba(255, 255, 255, 0.2);
