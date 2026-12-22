@@ -2,8 +2,8 @@
 @use "../../../utils/styles/variables" as vars;
 
 #partnerProspects {
-  min-height: calc(100dvh - 6dvh);
-  margin-top: 6dvh;
+  min-height: calc(100dvh - #{mixins.$header-height});
+  margin-top: #{mixins.$header-height};
   padding-bottom: 2rem;
   background: linear-gradient(135deg, #f8f9fb 0%, #e8ecf0 50%, #f0f3f7 100%);
 }

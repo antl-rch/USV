@@ -229,8 +229,8 @@
 }
 // ASIDE
 #agentDetails .agentDetails__aside {
-  flex: 0 0 350px;
-  min-width: 300px;
+  flex: 0 1 350px;
+  min-width: 0;
 }
 #agentDetails .agentDetails__aside h2 {
   margin: 0 0 1.5em;

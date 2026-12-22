@@ -90,13 +90,13 @@
 // Layout 2 colonnes
 #commandeDetails .commandeDetails__content {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5em;
   align-items: start;
 }
 @media (min-width: 1024px) {
   #commandeDetails .commandeDetails__content {
-    grid-template-columns: 2.2fr 1fr;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
   }
 }
 // Cards
@@ -131,7 +131,7 @@
 // Grilles d'information
 #commandeDetails .details-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1em;
 }
 @media (min-width: vars.$tabletWidth) {
@@ -270,7 +270,7 @@
 // Adresses
 #commandeDetails .addresses-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5em;
   margin-top: 1.5em;
   padding-top: 1.5em;

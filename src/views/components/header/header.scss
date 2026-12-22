@@ -5,7 +5,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 100;
-  height: 6dvh;
+  height: #{mixins.$header-height};
   background: rgba(vars.$utilsPrimary, 0.05);
   backdrop-filter: vars.$blurMedium;
   -webkit-backdrop-filter: vars.$blurMedium;
@@ -255,7 +255,7 @@
   align-items: center;
   justify-content: center;
   width: 2.5em;
-  height: 1.5em;
+  height: 44px;
   border: none;
   background: transparent;
   color: vars.$navTextColor;
@@ -265,7 +265,7 @@
   transition: all vars.$transitionFast;
 }
 
-@media (max-width: vars.$mobileWidth) {
+@media (max-width: vars.$tabletWidth) {
   .headerToggle {
     display: flex;
   }
@@ -279,6 +279,10 @@
   transform: scale(0.95);
 }
 
+html:has(.mobileMenuOverlay) {
+  overflow-y: hidden;
+}
+
 .mobileMenuOverlay {
   position: fixed;
   top: 0;
@@ -290,7 +294,9 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 4em;
+  height: 100dvh;
+  padding-top: max(env(safe-area-inset-top), min(4rem, 6dvh));
+  padding-bottom: max(env(safe-area-inset-bottom), 1rem);
 }
 
 .mobileMenu {
@@ -299,7 +305,9 @@
   background: vars.$whiteBackground;
   border-radius: 20px;
   box-shadow: vars.$shadowHeavy;
-  overflow: hidden;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
   animation: slideInDown 0.3s ease;
 }
 
@@ -312,6 +320,7 @@
 }
 
 .mobileMenuHeader {
+  flex: none;
   align-items: center !important;
   justify-content: space-between !important;
   padding: 1rem 1.5rem !important;
@@ -335,10 +344,10 @@
 
 .mobileMenuClose {
   display: flex;
+  flex: 0 0 44px;
   align-items: center;
   justify-content: center;
-  width: 2em;
-  height: 2em;
+  height: 44px;
   border: none;
   background: rgba(0, 0, 0, 0.1);
   color: vars.$fontColorPrimary;
@@ -353,6 +362,10 @@
 }
 
 .mobileMenuContent {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-wrap: anywhere;
   padding: 1rem;
 }
 
@@ -362,6 +375,10 @@
   padding: 1rem !important;
   margin-bottom: 1rem !important;
   @include mixins.flexContainer(column, 0.75rem);
+}
+
+.mobileUserInfo .mobileUserGreeting .userGreetingText {
+  white-space: normal;
 }
 
 .mobileUserInfo .mobileUserGreeting {

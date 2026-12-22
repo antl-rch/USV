@@ -199,3 +199,39 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+@media (max-width: vars.$mobileWidth) {
+  .simpleWeekCalendar .swcToolbar {
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .5rem;
+  }
+
+  .simpleWeekCalendar .swcToolbar .swcTitle {
+    order: -1;
+    flex-basis: 100%;
+    font-size: 1rem;
+  }
+
+  .simpleWeekCalendar .swcToolbar .swcNavButton {
+    flex: 1;
+    min-height: 44px;
+    padding: .25rem;
+    white-space: normal;
+  }
+
+  .simpleWeekCalendar .swcHeader .swcCorner,
+  .simpleWeekCalendar .swcGrid .swcHours {
+    flex-basis: 2.5rem;
+    min-width: 0;
+  }
+
+  .simpleWeekCalendar .swcHeader .swcDayHeader {
+    min-width: 0;
+    padding: .5rem 0;
+  }
+
+  .simpleWeekCalendar .swcHeader .swcDayHeader .swcDayName {
+    font-size: .68rem;
+  }
+}

@@ -66,9 +66,8 @@
 
 #mesTaches .mesTaches__board {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1em;
-  overflow-x: auto;
 }
 
 @media (min-width: vars.$tabletWidth) {

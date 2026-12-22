@@ -9,13 +9,13 @@
 }
 #listeCourriers .mobileSearchContainer {
   position: sticky;
-  top: 6dvh;
+  top: #{mixins.$header-height};
   z-index: 1000;
   background: rgba(vars.$courrierPrimary, 0.05);
   backdrop-filter: vars.$blurMedium;
   -webkit-backdrop-filter: vars.$blurMedium;
   padding: 0.75em 0;
-  margin: -1em -0.5em 0.75em -0.5em;
+  margin: -1em 0 0.75em;
   box-shadow: vars.$shadowMedium;
 }
 #listeCourriers .mobileSearchContainer .searchWrapper {
@@ -35,7 +35,6 @@
 #listeCourriers .mobileSearchContainer .searchWrapper .searchInput {
   padding-left: 2.5em !important;
   border-radius: 25px !important;
-  font-size: 0.9em !important;
   width: 100%;
   @include mixins.formInput(
     "#listeCourriers .mobileSearchContainer .searchWrapper .searchInput"
@@ -398,7 +397,7 @@
 }
 #listeCourriers .courriersSection .courriersTable {
   border: 1px solid vars.$borderColor !important;
-  max-height: calc(100dvh - 6dvh - 4dvh - 12em) !important;
+  max-height: calc(100dvh - #{mixins.$header-height} - 4dvh - 12em) !important;
   overflow: scroll !important;
   display: flex;
   flex-direction: column !important;

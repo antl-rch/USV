@@ -10,7 +10,7 @@
 .prospectTransfer__card label { display: block; margin-bottom: .4rem; }
 .prospectTransfer__direction { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1rem; }
 .prospectTransfer__direction > svg { color: vars.$utilsPrimary; font-size: 2rem; margin-top: 1rem; }
-.prospectTransfer__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.prospectTransfer__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; margin: 1.5rem 0; }
 .prospectTransfer__filters select, .prospectTransfer__selection input[type='number'] { padding: .6rem .75rem; border: 1px solid vars.$borderColor; border-radius: 6px; background: white; font: inherit; width: 100%; min-height: 38px; }
 .prospectTransfer__counts { display: flex; flex-wrap: wrap; gap: 1.5rem; padding: 1rem; margin: 1rem 0; background: vars.$greyBackground; border-radius: 8px; }
 .prospectTransfer__selection { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }

@@ -1,6 +1,6 @@
 @use "sass:selector";
 
-$header-height: 6dvh;
+$header-height: max(3rem, 6dvh);
 $subnav-height: 4dvh;
 
 @mixin fullViewportWithHeader {

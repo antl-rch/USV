@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
 
@@ -26,14 +26,24 @@ const MIN_SCALE = 0.75;
 const MAX_SCALE = 2;
 const SCALE_STEP = 0.25;
 
-const getInitialScale = (): number => (
-  window.matchMedia('(max-width: 768px)').matches ? MIN_SCALE : 1.1
-);
-
 const SecurePDFRenderer = ({ pdfUrl, fileName }: SecurePDFRendererProps): ReactElement => {
   const [numPages, setNumPages] = useState(0);
-  const [scale, setScale] = useState(getInitialScale);
+  const [zoom, setZoom] = useState<number>();
   const [error, setError] = useState('');
+  const viewport = useRef<HTMLDivElement>(null);
+  const [pageWidth, setPageWidth] = useState<number>();
+  const scale = zoom ?? (pageWidth ? 1 : 1.1);
+
+  useEffect(() => {
+    if (!viewport.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      // Le cadre ajoute une bordure de 1 px de chaque côté.
+      const width = Math.floor(entry.contentRect.width) - 2;
+      setPageWidth(width > 0 && window.matchMedia('(max-width: 1024px)').matches ? width : undefined);
+    });
+    observer.observe(viewport.current);
+    return () => observer.disconnect();
+  }, []);
 
   const handleDocumentLoad = ({ numPages: loadedPages }: LoadedPdf): void => {
     setNumPages(loadedPages);
@@ -62,8 +72,8 @@ const SecurePDFRenderer = ({ pdfUrl, fileName }: SecurePDFRendererProps): ReactE
         canZoomOut={scale > MIN_SCALE}
         downloadUrl={pdfUrl}
         fileName={fileName}
-        onZoomIn={() => setScale((current) => Math.min(MAX_SCALE, current + SCALE_STEP))}
-        onZoomOut={() => setScale((current) => Math.max(MIN_SCALE, current - SCALE_STEP))}
+        onZoomIn={() => setZoom(Math.min(MAX_SCALE, scale + SCALE_STEP))}
+        onZoomOut={() => setZoom(Math.max(MIN_SCALE, scale - SCALE_STEP))}
         scale={scale}
         statusLabel={
           numPages > 0
@@ -72,7 +82,7 @@ const SecurePDFRenderer = ({ pdfUrl, fileName }: SecurePDFRendererProps): ReactE
         }
       />
 
-      <div className="pdf-document-container">
+      <div ref={viewport} className="pdf-document-container">
         <Document
           file={pdfUrl}
           loading={<div className="pdf-viewer-loading"><p>Chargement du PDF...</p></div>}
@@ -97,6 +107,7 @@ const SecurePDFRenderer = ({ pdfUrl, fileName }: SecurePDFRendererProps): ReactE
                   <Page
                     className="pdf-page"
                     pageNumber={pageNumber}
+                    width={pageWidth}
                     scale={scale}
                   />
                 </section>
