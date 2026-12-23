@@ -2,6 +2,19 @@ import type { ReactElement } from 'react';
 
 import type { SupervisionViewModel } from '../../../hooks/index.ts';
 
+const columns = {
+  agent: 'Agent',
+  prospect: 'Prospect',
+  telephone: 'Téléphone',
+  origin: 'Origine',
+  provider: 'Transport',
+  classification: 'Qualification',
+  end: 'Fin système',
+  bridge: 'Bridge agent',
+  duration: 'Durée',
+  action: 'Action',
+} as const;
+
 interface SupervisionCallsProps {
   viewModel: SupervisionViewModel;
 }
@@ -20,16 +33,7 @@ export function SupervisionCalls({ viewModel }: SupervisionCallsProps): ReactEle
           <table>
             <thead>
               <tr>
-                <th>Agent</th>
-                <th>Prospect</th>
-                <th>Téléphone</th>
-                <th>Origine</th>
-                <th>Transport</th>
-                <th>Qualification</th>
-                <th>Fin système</th>
-                <th>Bridge agent</th>
-                <th>Durée</th>
-                <th>Action</th>
+                {Object.values(columns).map(label => <th key={label} scope="col">{label}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -37,28 +41,28 @@ export function SupervisionCalls({ viewModel }: SupervisionCallsProps): ReactEle
                 const isCurrentWhisper = whisper.activeAppelId === call.id;
                 return (
                   <tr key={call.id}>
-                    <td>{call.agentName}</td>
-                    <td>{call.prospectName}</td>
-                    <td>{call.telephone}</td>
-                    <td>
+                    <td data-label={columns.agent}>{call.agentName}</td>
+                    <td data-label={columns.prospect}>{call.prospectName}</td>
+                    <td data-label={columns.telephone}>{call.telephone}</td>
+                    <td data-label={columns.origin}>
                       <span className="origin-badge" style={{ backgroundColor: call.originColor }}>
                         {call.originLabel}
                       </span>
                     </td>
-                    <td>{call.providerLabel}</td>
-                    <td>
+                    <td data-label={columns.provider}>{call.providerLabel}</td>
+                    <td data-label={columns.classification}>
                       <span className="origin-badge" style={{ backgroundColor: call.classificationColor }}>
                         {call.classificationLabel}
                       </span>
                     </td>
-                    <td>
+                    <td data-label={columns.end}>
                       {call.systemEndLabel === 'Non'
                         ? 'Non'
                         : <span className="system-end-badge">{call.systemEndLabel}</span>}
                     </td>
-                    <td className="calls-duration">{call.bridgeLabel}</td>
-                    <td className="calls-duration">{call.durationLabel}</td>
-                    <td>
+                    <td data-label={columns.bridge}>{call.bridgeLabel}</td>
+                    <td data-label={columns.duration}>{call.durationLabel}</td>
+                    <td data-label={columns.action}>
                       {call.whisperAvailability === 'unavailable' && (
                         <span className="no-whisper-badge" title={call.whisperUnavailableLabel}>
                           Non connectable

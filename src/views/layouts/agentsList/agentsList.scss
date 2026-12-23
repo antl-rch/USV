@@ -316,6 +316,8 @@
   width: 140px;
   height: 140px;
   overflow: hidden;
+  max-width: calc(100dvw - 1rem);
+  max-height: calc(100dvh - 1rem);
   animation: tooltipFadeIn 0.15s ease-out;
 }
 

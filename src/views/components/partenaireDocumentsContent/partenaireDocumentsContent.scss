@@ -182,7 +182,7 @@
 }
 
 .partnerDocuments__pagination-info { font-size: 0.8rem; color: #64748b; }
-.partnerDocuments__pagination-buttons { display: flex; align-items: center; gap: 0.5rem; }
+.partnerDocuments__pagination-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .partnerDocuments__pagination-pages { display: flex; gap: 0.35rem; }
 
 .partnerDocuments__pagination button {

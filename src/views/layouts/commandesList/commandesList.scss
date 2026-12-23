@@ -96,6 +96,7 @@
 }
 #commandesList .commandesList__filter-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
   align-items: flex-end;
 }
@@ -219,11 +220,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 #commandesList .commandesList__email-legend-swatch {
   display: inline-block;
-  width: 2.75em;
+  flex: 0 0 2.75em;
   height: 0.7em;
   border: 1px solid vars.$borderColor;
   border-radius: 2px;
@@ -312,6 +314,7 @@
 // Pagination
 #commandesList .commandesList__pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 1em;
@@ -352,6 +355,15 @@
 #commandesList .commandesList__date--validation-later {
   background: #fdf0f1;
   color: #ad5b62;
+}
+#commandesList .commandesList__campaign-option {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#commandesList .commandesList__campaign-option > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #commandesList .commandesList__campaign-option,
 #commandesList .commandesList__reference {
@@ -469,7 +481,7 @@
 // Les onglets prolongent le panneau comme des feuilles de dossier.
 #commandesList .commandesList__header { margin-bottom: 1em; }
 #commandesList .commandesList__tabs { display: flex; align-items: flex-end; gap: 0.4em; padding-left: 0.6em; isolation: isolate; }
-#commandesList .commandesList__tabs > button { position: relative; padding: 1em 1.7em 0.9em; border: 1px solid #d6d0e5; border-bottom: 0; border-radius: 14px 14px 0 0; background: #e6e1ee; color: #64748b; font: inherit; font-weight: 600; cursor: pointer; transform: translateY(1px); }
+#commandesList .commandesList__tabs > button { position: relative; padding: 1em 1.7em 0.9em; border: 1px solid #d6d0e5; border-bottom: 0; border-radius: 14px 14px 0 0; background: #e6e1ee; color: #475569; font: inherit; font-weight: 600; cursor: pointer; transform: translateY(1px); }
 #commandesList .commandesList__tabs > button[aria-selected="true"] { z-index: 2; padding-top: 1.2em; background: #fff; color: vars.$utilsDark; border-top: 3px solid vars.$utilsPrimary; box-shadow: 0 -5px 16px rgba(53, 30, 92, 0.04); }
 #commandesList .commandesList__tabs > button[aria-selected="true"]::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px; background: #fff; }
 #commandesList .commandesList__tabs > button:focus-visible { outline: 3px solid #a78bfa; outline-offset: -5px; }

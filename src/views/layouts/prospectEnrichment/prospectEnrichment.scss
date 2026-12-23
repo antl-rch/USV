@@ -83,6 +83,7 @@
 }
 #prospectEnrichment .prospectEnrichment__batchRunActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.4rem;
 }
@@ -326,6 +327,13 @@
   align-items: flex-start;
   gap: 0.75rem;
   flex-wrap: wrap;
+}
+#prospectEnrichment .prospectEnrichment__signalLine a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 #prospectEnrichment .prospectEnrichment__peopleList {
   display: grid;

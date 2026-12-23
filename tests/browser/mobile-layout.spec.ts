@@ -1,6 +1,7 @@
+import { mobileLayoutIssues } from './mobileChecks.ts';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { apiSuccess, BOOKING_EMPLOYEE, fulfillJson, installApiRoute } from './support.ts';
+import { ADMIN_USER, apiSuccess, BOOKING_EMPLOYEE, fulfillJson, installApiRoute, SALES_CAMPAIGN } from './support.ts';
 
 test.use({ isMobile: true, hasTouch: true, viewport: { width: 320, height: 568 } });
 
@@ -16,7 +17,12 @@ test.beforeEach(async ({ page }) => {
       '/postes': [],
       '/paliers-prime': [],
       '/bookings': [],
-      '/campagnes': [],
+      '/campagnes': new URL(page.url()).pathname === '/operations/commandes'
+        ? [{ ...SALES_CAMPAIGN, nom_campagne: 'Assurances régionales du Grand Ouest - Camille MARTIN-DUPONT' }]
+        : [],
+      '/ventes': [],
+      '/prospects': [],
+      '/prospects/count': { total: 0 },
     };
     if (!(request.path in data)) return false;
     await fulfillJson(route, apiSuccess(data[request.path]));
@@ -25,26 +31,16 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function checkLayout(page: Page) {
-  const issues = await page.evaluate(() => {
-    const problems: string[] = [];
-    if (document.documentElement.scrollWidth > innerWidth) problems.push('page');
-    for (const element of document.querySelectorAll<HTMLElement>('body *')) {
-      if (!element.clientWidth) continue;
-      const style = getComputedStyle(element);
-      if (element.matches('input:not([type=checkbox],[type=radio]),select,textarea') &&
-          parseFloat(style.fontSize) < 16) problems.push('police ' + element.className);
-      if (['auto', 'scroll'].includes(style.overflowX) && element.scrollWidth > element.clientWidth + 1 &&
-          !element.querySelector('table')) problems.push('défilement ' + element.className);
-    }
-    return problems;
-  });
-  expect(issues).toEqual([]);
+  await expect.poll(() => page.evaluate(mobileLayoutIssues)).toEqual([]);
 }
 
 for (const [path, selector] of [
   ['/operations/employes', '.agentsList__controls'],
   ['/operations/employes/9', 'fieldset input'],
   ['/operations/employes/details/9', '.agentDetails__personal'],
+  ['/operations/commandes', '.commandesList__email-legend'],
+  ['/operations/qualite/ecoutes', '.qualiteEcoutes__header'],
+  ['/operations/postes/new', '.posteForm__swatch'],
   ['/produits', '.produitsList__actions'],
   ['/booking', '.swcDayHeader'],
 ]) {
@@ -98,4 +94,40 @@ test('le menu mobile défile indépendamment et garde sa fermeture accessible', 
   await close.tap();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(await page.evaluate(() => scrollY)).toBe(position);
+});
+
+test('les actions du panier restent visibles avec un libellé long', async ({ page }) => {
+  await page.route('**/api/paniers**', route => fulfillJson(route, apiSuccess([{
+    id_panier: 13, label: 'Prestations de développement commercial auprès des entreprises',
+    origine: 'Catalogue régional', actif: true, prix_ht: 12345,
+  }])));
+  await page.goto('/paniers');
+  const card = page.locator('.paniersList__dropdown');
+  await expect(card).toBeVisible();
+  for (const width of [320, 420, 768, 820]) {
+    await page.setViewportSize({ width, height: 740 });
+    await checkLayout(page);
+    await card.scrollIntoViewIfNeeded();
+    for (const title of ['Gérer les produits', 'Modifier', 'Supprimer']) {
+      await expect(card.getByTitle(title)).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
+test('la navigation complète tient dès la sortie du menu mobile', async ({ page }) => {
+  const permissions = { ...ADMIN_USER.poste.permissions, documentation: { enabled: true, subsections: ['documentation-consultation'] } };
+  await page.route('**/api/auth/me', route => fulfillJson(route, apiSuccess({
+    ...ADMIN_USER, poste: { ...ADMIN_USER.poste, permissions },
+  })));
+  await page.goto('/operations/employes/9');
+  await expect(page.locator('fieldset input').first()).toBeVisible();
+  for (const width of [1025, 1100, 1280, 1331, 1440]) {
+    await page.setViewportSize({ width, height: 740 });
+    const nav = page.locator('#subNav');
+    await expect(nav.getByRole('button', { name: 'Documentation' })).toBeVisible();
+    await expect.poll(() => nav.evaluate(element => [...element.querySelectorAll('button')]
+      .filter(button => button.getBoundingClientRect().right > document.documentElement.clientWidth ||
+        button.scrollWidth > button.clientWidth + 1 || button.scrollHeight > button.clientHeight + 1)
+      .map(button => button.innerText))).toEqual([]);
+  }
 });

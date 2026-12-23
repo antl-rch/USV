@@ -61,6 +61,7 @@
 }
 #facturationView .facturationView__panel-header {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.8em;
   align-items: flex-start;
   margin-bottom: 1em;

@@ -190,6 +190,7 @@ Le projet USV utilise la palette **Utils/Admin** (violette) comme couleur primai
 
 | Couleur | Variable SCSS | Valeur Hex | Usage |
 |---------|----------------|------------|-------|
+| Bouton orange sur écran tactile ou étroit | `$webdevContrast` | `#b83919` | Fond contrasté avec texte blanc |
 | Primary | `$utilsPrimary` | `#7c3aed` | Boutons principaux, liens actifs |
 | Secondary | `$utilsSecondary` | `#a78bfa` | Survol, états secondaires |
 | Dark | `$utilsDark` | `#5b21b6` | Textes sur fond primaire |
@@ -206,6 +207,12 @@ $errorColor:          #e74c3c    // Erreurs
 $successColor:        #27ae60    // Succès
 $warningColor:        #f39c12    // Avertissements
 ```
+
+### Lisibilité sur mobile
+
+- Placer les actions sous le titre si la largeur manque. Les groupes de boutons passent sur plusieurs lignes en gardant les mots entiers et les icônes à leur taille.
+- Prévoir 44 px de hauteur pour les commandes principales et au moins 16 px de texte dans les champs tactiles. Confiner le défilement horizontal aux conteneurs des tableaux.
+- Vérifier les écrans avec des libellés longs dès 320 px. Les tests Playwright peuvent réutiliser `mobileLayoutIssues` dans `tests/browser/mobileChecks.ts` après chargement des données.
 
 ### Breakpoints Responsive
 
@@ -1247,6 +1254,7 @@ Toute création d'un menu ou sous-menu impose l'ajout du droit correspondant dan
 
 | Date | Modification | Auteur |
 |------|--------------|--------|
+| 2026-12-22 | Lisibilité des actions, formulaires tactiles et vérifications des débordements sur mobile | ANTL |
 | 2026-12-16 | Ajout des statistiques personnelles dans l’espace Commerciaux | AI Agent |
 | 2026-09-14 | Agenda de supervision des commerciaux avec sélection, déplacement et annulation sans réaffectation | AI Agent |
 | 2026-09-09 | Comparatif qualité : ProgPA, dates, campagne active, lisibilité ; adresses IGN/BAN sur prospects, ventes et leads | AI Agent |

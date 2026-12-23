@@ -36,7 +36,9 @@ export function useCommercialAgenda() {
   const [isLoadingAgenda, setIsLoadingAgenda] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [currentView, setCurrentView] = useState<View>('week');
+  const [currentView, setCurrentView] = useState<View>(() =>
+    window.matchMedia('(max-width: 767px)').matches ? 'day' : 'week',
+  );
   const [selectedRendezVous, setSelectedRendezVous] = useState<RendezVousItem | null>(null);
   const [editForm, setEditForm] = useState<CommercialAgendaEditForm | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);

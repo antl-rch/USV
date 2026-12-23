@@ -110,6 +110,9 @@
     width: 95dvw;
     height: 85dvh;
   }
+  #modal .modalBackdrop .modalContainer--confirm {
+    height: auto;
+  }
   #modal .modalBackdrop .modalContainer--document {
     width: calc(100dvw - 1em);
     height: calc(100dvh - 1em);

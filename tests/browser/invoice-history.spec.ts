@@ -109,9 +109,9 @@ test('annule une facture, consulte son avoir et ouvre son remplacement', async (
   await page.getByRole('button', { name: 'Fermer la fenêtre' }).click();
   await page.getByRole('button', { name: 'Envoyer l’avoir', exact: true }).click();
   await page.getByLabel('Destinataire').click();
-  await expect(page.getByText('Email de facturation — facturation@client.fr')).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Email de facturation — facturation@client.fr', exact: true })).toBeVisible();
   await page.getByLabel('Destinataire').fill('client@example.test');
-  await page.getByText('Utiliser "client@example.test"').click();
+  await page.getByRole('option', { name: 'Utiliser "client@example.test"', exact: true }).click();
   await page.getByRole('dialog', { name: 'Envoyer l’avoir' }).getByRole('button', { name: 'Envoyer l’avoir' }).click();
   await page.getByRole('button', { name: 'Envoyer', exact: true }).click();
   await expect.poll(() => creditRecipient).toBe('client@example.test');
@@ -135,6 +135,6 @@ test('la saisie manuelle reste disponible si la campagne ne répond pas', async 
   await page.getByRole('button', { name: 'Envoyer l’avoir', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('saisir une adresse manuellement');
   await page.getByLabel('Destinataire').fill('client@example.test');
-  await page.getByText('Utiliser "client@example.test"').click();
+  await page.getByRole('option', { name: 'Utiliser "client@example.test"', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Envoyer l’avoir' }).getByRole('button', { name: 'Envoyer l’avoir' })).toBeEnabled();
 });

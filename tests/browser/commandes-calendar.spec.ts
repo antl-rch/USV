@@ -85,3 +85,27 @@ test('onglets, disponibilité, filtres, recherche hors période et retour de fic
   await expect(page.locator('.rbc-background-event.commandesCalendar__event--free')).toHaveCount(0);
   expect(writes).toEqual([]); expect(unhandled).toEqual([]);
 });
+
+test('le calendrier des commandes ouvre la journée sur téléphone et permet de consulter le mois', async ({ page }) => {
+  const unhandled: string[] = [];
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.clock.install({ time: new Date('2026-10-19T12:00:00+02:00') });
+  await installApiRoute(page, async (route, request) => {
+    if (request.path === '/campagnes') await fulfillJson(route, apiSuccess([SALES_CAMPAIGN, campaign, secondCampaign]));
+    else if (request.path === '/ventes') await fulfillJson(route, { ...apiSuccess([]), pagination: { page: 1, totalPages: 1, total: 0 }, stats: {} });
+    else if (request.path === '/leads/operations/calendar') {
+      await fulfillJson(route, apiSuccess({ leads: [lead], occupied_slots: [], lead_booking: config, agents: [BOOKING_EMPLOYEE] }));
+    } else return false;
+    return true;
+  }, unhandled);
+  await page.goto('/operations/commandes');
+  await page.getByRole('tab', { name: 'Calendrier des RDV' }).click();
+  await page.getByLabel('Campagne', { exact: true }).click();
+  await page.getByRole('option', { name: 'Swiss Life', exact: true }).click();
+  await expect(page.locator('.rbc-time-view .rbc-day-slot')).toHaveCount(1);
+  await expect(page.locator('.commandesCalendar__rdv-label').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Mois', exact: true }).click();
+  await expect(page.locator('.rbc-month-view')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(unhandled).toEqual([]);
+});

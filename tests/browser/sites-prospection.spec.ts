@@ -1,8 +1,10 @@
+import { mobileLayoutIssues } from './mobileChecks.ts';
 import { expect, test } from '@playwright/test';
 import { ADMIN_USER, apiSuccess, fulfillJson, installApiRoute } from './support.ts';
 const user = { ...ADMIN_USER, poste: { ...ADMIN_USER.poste, permissions: { ...ADMIN_USER.poste.permissions, commercial: { enabled: true, subsections: ['sites-prospection'] } } } };
 const site = { id_site: 1, domain: 'immp.fr', site_url: 'https://www.immp.fr/', entreprise: 'IMMP', siren: '939947321', adresse: '11 rue des Passereaux', code_postal: '17290', ville: 'LE THOU', etat_entreprise: 'Active', identification: 'Registre confirmé', agence: 'Gogency', agence_statut: 'credit_direct', agence_source_url: 'https://www.immp.fr/', agence_note: 'Ancien crédit Incomm indexé', suivi: 'a_contacter', notes: '', telephone_fixe: null, telephone_type: null, telephone_statut: 'mobile_uniquement', telephone_source_url: null, telephone_verifie_at: '2026-10-07', telephone_preuves: [], preuves: [{ kind: 'credit_footer_direct', page_url: 'https://www.immp.fr/', excerpt: 'Design by Gogency', fetched_at: '2026-10-06' }], entreprise_sources: { annuaire_url: 'https://annuaire-entreprises.data.gouv.fr/entreprise/939947321' }, collecte_at: '2026-10-06', updated_at: '2026-10-06', revision: 0 };
 test('navigation, tri postal, filtre et correction d’agence avec conservation des preuves', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
  const queries: URLSearchParams[] = []; const patches: Record<string, unknown>[] = [];
  await installApiRoute(page, async (route, request) => {
   if (request.path === '/sites-prospection' && request.method === 'GET') { queries.push(new URLSearchParams(request.search)); await fulfillJson(route, apiSuccess({ rows: [site], total: 1, page: 1, limit: 50 })); return true; }
@@ -18,6 +20,7 @@ test('navigation, tri postal, filtre et correction d’agence avec conservation 
  await expect.poll(async () => await page.locator('#header button').first().evaluate(element => { const style = getComputedStyle(element); return [style.borderRadius, style.backgroundColor, style.padding, style.fontSize]; })).toEqual(headerStyle);
  await expect.poll(async () => await page.locator('#subNav button').first().evaluate(element => { const style = getComputedStyle(element); return [style.borderRadius, style.backgroundColor, style.padding, style.fontSize]; })).toEqual(navStyle);
  await expect(page.getByRole('cell', { name: '17290 LE THOU', exact: true })).toBeVisible();
+ await expect.poll(() => page.evaluate(mobileLayoutIssues)).toEqual([]);
  expect(queries[0].get('sort')).toBe('code_postal'); expect(queries[0].get('direction')).toBe('ASC');
  await page.getByRole('button', { name: /Code postal/ }).click();
  await expect.poll(() => queries.at(-1)?.get('direction')).toBe('DESC');

@@ -5,18 +5,18 @@
   align-items: center;
   justify-content: center;
   gap: 0.5em;
-  padding: 0.5em 1em;
-  background-color: vars.$webdevPrimary;
+  padding: 0.5em 0.75em;
+  background-color: vars.$webdevContrast;
   color: #fff;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: 0.9em;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 .exportButton:hover:not(:disabled) {
-  background-color: #6829c9;
+  background-color: #932c12;
 }
 .exportButton:active:not(:disabled) {
   transform: scale(0.98);
@@ -26,10 +26,11 @@
   cursor: not-allowed;
 }
 .exportButton__icon {
+  flex-shrink: 0;
   font-size: 1.2em;
 }
 .exportButton__label {
-  font-size: 0.95em;
+  font-size: 1em;
 }
 // Responsive tablette
 @media (min-width: vars.$tabletWidth) {

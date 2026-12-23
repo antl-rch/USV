@@ -18,7 +18,8 @@
   color: vars.$fontColorSecondary;
   font-size: 0.82em;
   font-weight: 600;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 #documentViewerToolbar .documentViewerToolbar__actions,
@@ -111,7 +112,12 @@
   }
 
   #documentViewerToolbar .documentViewerToolbar__status {
-    font-size: 0.74em;
+    font-size: 0.8125rem;
+  }
+
+  #documentViewerToolbar .documentViewerToolbar__iconButton {
+    width: 44px;
+    height: 44px;
   }
 
   #documentViewerToolbar .documentViewerToolbar__actions {
@@ -119,8 +125,8 @@
   }
 
   #documentViewerToolbar .documentViewerToolbar__download {
-    width: 2.4em;
-    min-height: 2.4em;
+    width: 44px;
+    min-height: 44px;
     padding: 0;
   }
 

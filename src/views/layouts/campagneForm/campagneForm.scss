@@ -39,8 +39,9 @@
 @media (min-width: vars.$desktopWidth) and (min-height: 36rem) {
   #campagneForm .campagneForm__sidebar {
     position: sticky;
-    top: 11dvh;
-    max-height: calc(89dvh - 1em);
+    --sidebar-top: max(11dvh, calc(#{mixins.$header-height} + #{mixins.$subnav-height} + 2px));
+    top: var(--sidebar-top);
+    max-height: calc(100dvh - var(--sidebar-top) - 1em);
     overflow-y: auto;
     scrollbar-gutter: stable;
   }
@@ -408,6 +409,7 @@
 
 .campagneForm__logo-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
 }
 
@@ -606,6 +608,7 @@
 
 .campagneForm__upload-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 1em;
   justify-content: flex-end;
   margin-top: 1.5em;
@@ -689,4 +692,14 @@
 .campagneForm__supports {
   display: grid;
   gap: 0.6rem;
+}
+
+@media (max-width: vars.$tabletWidth), (any-pointer: coarse) {
+  #campagneForm .campagneForm__select .reactSelect__control {
+    font-size: max(16px, 1em);
+  }
+  #campagneForm .campagneForm__select .reactSelect__single-value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }

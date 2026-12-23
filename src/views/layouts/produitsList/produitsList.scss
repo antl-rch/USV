@@ -435,6 +435,7 @@
 
 #produitsList .produitsList__modal-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
   margin-top: 1.5em;
 }
@@ -586,6 +587,7 @@
 
 #produitsList .produitsList__pagination .produitsList__pagination-buttons {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5em;
 }

@@ -1,3 +1,4 @@
+import './pdfViewer.scss';
 import React, { useState } from 'react';
 import SimplePDFViewer from './SimplePDFViewer';
 import ModernPDFViewer from './ModernPDFViewer';
@@ -10,52 +11,17 @@ interface PDFViewerProps {
 const PDFViewer: React.FC<PDFViewerProps> = ({ pdfUrl, fileName }) => {
   const [useModernViewer, setUseModernViewer] = useState<boolean>(true);
 
-  // Essayer d'abord le viewer moderne, fallback vers iframe si problème
-  if (useModernViewer) {
-    return (
-      <div>
-        <ModernPDFViewer pdfUrl={pdfUrl} fileName={fileName} />
-        <button 
-          onClick={() => setUseModernViewer(false)}
-          style={{
-            position: 'absolute',
-            top: '10px',
-            right: '10px',
-            padding: '5px 10px',
-            fontSize: '12px',
-            backgroundColor: '#6c757d',
-            color: 'white',
-            border: 'none',
-            borderRadius: '3px',
-            cursor: 'pointer'
-          }}
-        >
-          Passer à iframe
-        </button>
-      </div>
-    );
-  }
-
+  const Viewer = useModernViewer ? ModernPDFViewer : SimplePDFViewer;
   return (
-    <div>
-      <SimplePDFViewer pdfUrl={pdfUrl} fileName={fileName} />
-      <button 
-        onClick={() => setUseModernViewer(true)}
-        style={{
-          position: 'absolute',
-          top: '10px',
-          right: '10px',
-          padding: '5px 10px',
-          fontSize: '12px',
-          backgroundColor: '#007bff',
-          color: 'white',
-          border: 'none',
-          borderRadius: '3px',
-          cursor: 'pointer'
-        }}
+    <div className="pdf-viewer-switch">
+      <button
+        type="button"
+        className="pdf-viewer-switch__button"
+        onClick={() => setUseModernViewer(current => !current)}
       >
-        Passer au viewer PDF
+        {useModernViewer ? 'Passer à iframe' : 'Passer au viewer PDF'}
       </button>
+      <Viewer pdfUrl={pdfUrl} fileName={fileName} />
     </div>
   );
 };

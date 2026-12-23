@@ -82,7 +82,8 @@
 #statutsParHeureChart .statutsParHeureChart__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 1em;
+  gap: 0.5em 1em;
+  margin-bottom: 1em;
   justify-content: center;
   padding: 0 0.5em;
 }

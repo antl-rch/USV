@@ -1,3 +1,4 @@
+import { mobileLayoutIssues } from './mobileChecks.ts';
 import { expect, test } from '@playwright/test';
 import { ADMIN_USER, apiSuccess, fulfillJson, installApiRoute } from './support.ts';
 
@@ -26,6 +27,7 @@ const RENDEZ_VOUS = {
 };
 
 test('le manager consulte, déplace et annule sans réaffecter le rendez-vous', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.clock.setFixedTime(new Date('2026-09-16T10:00:00Z'));
   const mutationPayloads: Array<Record<string, unknown>> = [];
   const paths: string[] = [];
@@ -57,6 +59,7 @@ test('le manager consulte, déplace et annule sans réaffecter le rendez-vous', 
   await expect(page.getByText('Vue en tant que Alice MARTIN.')).toBeVisible();
   await expect(page.getByText(/Claire Durand/).first()).toBeVisible();
 
+  await expect.poll(() => page.evaluate(mobileLayoutIssues)).toEqual([]);
   await page.getByText(/Claire Durand/).first().click();
   await expect(page.getByText('Les Cigales', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Déplacer / modifier' }).click();
@@ -68,6 +71,7 @@ test('le manager consulte, déplace et annule sans réaffecter le rendez-vous', 
   expect(mutationPayloads[0]).toEqual({ date_rdv: '2026-09-17', heure_rdv: '09:45:00', statut: 'reporte' });
   expect(mutationPayloads[0]).not.toHaveProperty('id_agent');
 
+  await expect.poll(() => page.evaluate(mobileLayoutIssues)).toEqual([]);
   await page.getByText(/Claire Durand/).first().click();
   await page.getByRole('button', { name: 'Annuler le rendez-vous' }).click();
   await page.getByRole('button', { name: 'Annuler le rendez-vous' }).last().click();

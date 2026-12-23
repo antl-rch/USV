@@ -1,5 +1,5 @@
 import { ReactElement } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { StatutAppelParHeure } from '../../../utils/types/index.ts';
 import { STATUT_LABELS, STATUT_COLORS } from '../../../utils/types/index.ts';
 import './statutsParHeureChart.scss';
@@ -106,6 +106,7 @@ function StatutsParHeureChart({ data }: StatutsParHeureChartProps): ReactElement
         <div className="statutsParHeureChart__header">
           <h3>Statuts d'appels par heure (24h)</h3>
         </div>
+        <StatutsParHeureLegend displayStatuts={displayStatuts} />
         <div className="statutsParHeureChart__chart">
           {data.length === 0 ? (
             <p className="statutsParHeureChart__empty">Aucune donnée disponible</p>
@@ -124,13 +125,9 @@ function StatutsParHeureChart({ data }: StatutsParHeureChartProps): ReactElement
                   tickFormatter={(value) => value.toLocaleString('fr-FR')}
                 />
                 <Tooltip content={<StatutsParHeureTooltip data={data} displayStatuts={displayStatuts} />} />
-                <Legend
-                  verticalAlign="top"
-                  height={40}
-                  content={<StatutsParHeureLegend displayStatuts={displayStatuts} />}
-                />
                 {displayStatuts.map(statut => (
                   <Bar
+                    isAnimationActive={false}
                     key={statut}
                     dataKey={statut}
                     stackId="a"

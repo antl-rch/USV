@@ -6,10 +6,10 @@
   left: 0;
   right: 0;
   z-index: 99;
-  height: 4dvh;
+  height: #{mixins.$subnav-height};
   background: linear-gradient(135deg, #f8f9fb 0%, #e8ecf0 50%, #f0f3f7 100%);
   border-bottom: 1px solid vars.$borderColor;
-  transition: all vars.$transitionSmooth;
+  transition: background-color vars.$transitionSmooth;
 }
 @media (max-width: vars.$tabletWidth) {
   #subNav {
@@ -18,7 +18,7 @@
 }
 .subNavContainer {
   @include mixins.centeredContainer(1440px);
-  @include mixins.flexContainer(row, 1em);
+  @include mixins.flexContainer(row, clamp(.25rem, .5dvw, .625rem));
 }
 .subNavContainer {
   align-items: center;
@@ -34,15 +34,18 @@
   border: none;
   background: transparent;
   color: vars.$navTextColor;
+  height: 100%;
+  justify-content: center;
+  padding: 0 .5rem;
+  line-height: 1.15;
   font-size: 0.95rem;
   font-weight: 500;
   border-radius: 25px;
   cursor: pointer;
-  transition: all vars.$transitionSmooth;
+  transition: box-shadow vars.$transitionSmooth, background-color vars.$transitionSmooth;
   position: relative;
   overflow: hidden;
-  white-space: nowrap;
-  flex-shrink: 0;
+  min-width: min-content;
 }
 .subNavItem::before {
   content: "";
@@ -73,5 +76,12 @@
   align-items: center;
 }
 .subNavItem .subNavText {
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+
+@media (max-width: 1330px) {
+  .subNavItem { font-size: .875rem; }
+  .subNavItem .subNavIcon { display: none; }
 }

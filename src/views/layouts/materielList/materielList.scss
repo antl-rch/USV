@@ -411,6 +411,7 @@
 }
 #materielList .materielList__modal-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.75em;
   margin-top: 0.75em;

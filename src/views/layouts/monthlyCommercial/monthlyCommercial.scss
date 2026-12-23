@@ -128,7 +128,8 @@
 }
 
 #monthlyCommercial .monthlyCommercial__progpa-section-heading > span {
-  flex-shrink: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 0.35rem 0.6rem;
   border-radius: 999px;
   background: #ede9fe;

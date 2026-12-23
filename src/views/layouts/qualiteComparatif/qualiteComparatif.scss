@@ -4,7 +4,7 @@
 #qualiteComparatif { @include mixins.mainView; background: vars.$greyBackground; color: vars.$fontColorPrimary; }
 #qualiteComparatif main { flex: 1; }
 #qualiteComparatif .comparison__wrapper { @include mixins.centeredContainer; padding: 1.5em; display: flex; flex-direction: column; gap: 1.5em; }
-#qualiteComparatif button { font: inherit; cursor: pointer; }
+#qualiteComparatif :where(main) button { font: inherit; cursor: pointer; }
 #qualiteComparatif button:disabled { cursor: not-allowed; opacity: .55; }
 #qualiteComparatif button:focus-visible, #qualiteComparatif input:focus-visible, #qualiteComparatif select:focus-visible, #qualiteComparatif summary:focus-visible { outline: 3px solid #b49ae8; outline-offset: 3px; }
 #qualiteComparatif .comparison__back { display: flex; align-items: center; gap: .5em; align-self: flex-start; background: none; border: none; color: #6b5b88; padding: 0; }
@@ -34,7 +34,7 @@
 #qualiteComparatif select, #qualiteComparatif input { font: inherit; font-weight: 450; background: #fff; color: #30283f; border: 1px solid #dcd5e7; border-radius: 8px; padding: .85em .8em; width: 100%; box-sizing: border-box; min-width: 0; }
 #qualiteComparatif .comparison__primary { display: inline-flex; align-items: center; justify-content: center; gap: .6em; background: #7c3aed; border: 1px solid #7c3aed; border-radius: 8px; padding: .8em 1em; color: white; font-size: .85em; font-weight: 600; }
 #qualiteComparatif .comparison__primary:hover { background: #6527cc; }
-#qualiteComparatif .comparison__secondary, #qualiteComparatif .comparison__swap { display: inline-flex; align-items: center; justify-content: center; gap: .5em; background: #faf8fe; border: 1px solid #e0d7ee; border-radius: 8px; padding: .7em .85em; color: #624b81; font-size: .78em; }
+#qualiteComparatif .comparison__secondary, #qualiteComparatif .comparison__swap { display: inline-flex; align-items: center; justify-content: center; gap: .5em; background: #faf8fe; border: 1px solid #e0d7ee; border-radius: 8px; padding: .7em .85em; color: #624b81; font-size: .875rem; min-height: 44px; }
 #qualiteComparatif .comparison__swap { padding: .75em; font-size: 1em; }
 #qualiteComparatif .comparison__filter-help { flex-basis: 100%; margin: 0; font-size: .75em; color: #7a6e89; line-height: 1.6; }
 #qualiteComparatif .comparison__report-heading, #qualiteComparatif .comparison__panel-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1em; }

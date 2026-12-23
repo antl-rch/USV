@@ -53,6 +53,7 @@ export interface AmdStats {
 
 // Labels pour les statuts d'appels
 export const STATUT_LABELS: Record<string, string> = {
+  en_cours: 'En cours',
   non_abouti: 'Non abouti',
   occupe: 'Occupé',
   pas_de_reponse: 'Pas de réponse',
@@ -78,6 +79,7 @@ export const STATUT_LABELS: Record<string, string> = {
 
 // Couleurs pour les statuts d'appels
 export const STATUT_COLORS: Record<string, string> = {
+  en_cours: '#0284c7',
   non_abouti: '#95a5a6',
   occupe: '#f39c12',
   pas_de_reponse: '#e67e22',

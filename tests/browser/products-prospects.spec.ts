@@ -158,3 +158,40 @@ test('l’import produits et le détail prospect fonctionnent dans le navigateur
   await expect(prospectModal.getByText('SAS Durand', { exact: true })).toBeVisible();
   expect(unhandledRequests).toEqual([]);
 });
+
+test('la file de campagne et la fiche prospect restent lisibles sur écran tactile', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const company = 'Cabinet de conseil en développement commercial du Grand Ouest';
+  const record = { ...prospect, raison_sociale: company, email: 'service.commercial@entreprise-exemple.fr' };
+  const path = '/campagnes/' + SALES_CAMPAIGN.id_campagne + '/prospects';
+  const unexpected: string[] = [];
+  await installApiRoute(page, async (route, request) => {
+    if (request.path === '/campagnes') await fulfillJson(route, apiSuccess([SALES_CAMPAIGN]));
+    else if (request.path === '/prospects/count') await fulfillJson(route, apiSuccess({ total: 1 }));
+    else if (request.path === path + '/count') await fulfillJson(route, apiSuccess({ college_lycee: 0, en_attente_neuves: 1 }));
+    else if (request.path === path || request.path === '/prospects') {
+      const row = { id_prospection: 13, nb_tentatives: 1, statut: 'en_attente', prospect: record };
+      await fulfillJson(route, {
+        ...apiSuccess(request.path === path ? [row] : [record]),
+        pagination: { page: 1, limit: 6, total: 1, totalPages: 1 },
+      });
+    } else return false;
+    return true;
+  }, unexpected);
+  await page.goto('/operations/prospects');
+  await page.locator('.prospectsView__filter .reactSelect__control').click();
+  await page.getByRole('option', { name: SALES_CAMPAIGN.nom_campagne }).click();
+  const inspect = page.getByTitle('Inspecter le prospect');
+  await expect(inspect).toHaveCSS('opacity', '1');
+  await expect(inspect).toHaveCSS('height', '44px');
+  await expect(page.locator('.queue-preview-card__name')).toHaveText(company);
+  await inspect.click();
+  const modal = page.locator('#prospectDetailModal');
+  await expect(modal.getByText(record.email, { exact: true })).toBeVisible();
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 700 });
+    await expect.poll(() => modal.locator('.modalBody').evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  expect(unexpected).toEqual([]);
+});

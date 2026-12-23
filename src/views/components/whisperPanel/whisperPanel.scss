@@ -3,7 +3,9 @@
   bottom: 24px;
   right: 24px;
   z-index: 1000;
-  width: 280px;
+  width: min(280px, calc(100% - 48px));
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
   background: rgba(15, 19, 28, 0.96);
   backdrop-filter: blur(12px) saturate(160%);
   -webkit-backdrop-filter: blur(12px) saturate(160%);
@@ -36,6 +38,7 @@
 
 .whisperPanel__badge {
   align-self: flex-start;
+  max-width: calc(100% - 5rem);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -73,10 +76,7 @@
   font-size: 16px;
   font-weight: 600;
   color: #f1f2f6;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding-right: 60px;
+  overflow-wrap: anywhere;
 }
 
 .whisperPanel__timer {

@@ -52,8 +52,9 @@ export function SupervisionPerformance({ viewModel }: SupervisionPerformanceProp
     <section className="supervisionView__graphiques">
       <div className="supervisionView__filters">
         <div className="supervisionView__selector supervisionView__selector--inline">
-          <label>Filtrer par agent (optionnel)</label>
+          <label htmlFor="supervision-agent">Filtrer par agent (optionnel)</label>
           <Select<SupervisionSelectOption>
+            inputId="supervision-agent"
             options={employeOptions}
             value={selectedEmployeeOption}
             onChange={handleEmployeeChange}

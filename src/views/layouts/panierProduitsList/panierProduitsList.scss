@@ -35,6 +35,7 @@
 }
 #panierProduitsList .panierProduitsList__header .panierProduitsList__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
 }
 #panierProduitsList .panierProduitsList__error {
@@ -127,6 +128,7 @@
 }
 #panierProduitsList .panierProduitsList__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
 }
 #panierProduitsList .panierProduitsList__btn-remove {
@@ -208,6 +210,7 @@
 }
 #panierProduitsList .panierProduitsList__modal-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 1em;
   justify-content: flex-end;
   margin-top: auto;

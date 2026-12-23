@@ -622,3 +622,19 @@ test('un devis partagé créé par un collègue affiche son auteur et peut être
   await expect.poll(() => api.drafts.get(shared.id)?.snapshot.formState.needSummary).toBe('Modification partagée par la direction');
   expect(api.drafts.get(shared.id)?.author_name).toBe('Nicolas DECRESSAC');
 });
+
+test('les deux menus de brouillons restent entièrement accessibles à 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await installDraftApi(page);
+  await page.goto('/commercial/devis');
+  for (const label of ['Gérer les brouillons', 'Autres actions']) {
+    if (label === 'Autres actions') await page.getByRole('button', { name: 'Nouveau devis', exact: true }).click();
+    await page.getByText(label, { exact: true }).click();
+    const menu = page.locator('.devisView__drafts-more[open] .devisView__drafts-menu');
+    await expect(menu).toBeVisible();
+    for (const button of await menu.getByRole('button').all()) {
+      await button.scrollIntoViewIfNeeded();
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+  }
+});

@@ -9,7 +9,7 @@
 .commandesCalendar__swatch--lead { background: #7c3aed; }
 .commandesCalendar__swatch--locked { background: #e2e8f0; }
 .commandesCalendar__swatch--occupied { background: #fed7aa; }
-.commandesCalendar__legend button { margin-left: auto; padding: 0.5em 0.8em; border: 1px solid #cbd5e1; background: white; border-radius: 6px; cursor: pointer; font: inherit; }
+.commandesCalendar__legend button { min-height: 44px; margin-left: auto; padding: 0.5em 0.8em; border: 1px solid #cbd5e1; background: white; border-radius: 6px; cursor: pointer; font: inherit; }
 .commandesCalendar__grid .rbc-calendar { height: 780px; color: vars.$fontColorPrimary; font-family: inherit; }
 .commandesCalendar__grid .rbc-time-view { background: #e2e8f0; }
 .commandesCalendar__grid .rbc-time-header, .commandesCalendar__grid .rbc-time-gutter { background: white; }
@@ -39,6 +39,9 @@
 .commandesCalendar__result span { font-size: 0.85em; }
 @media (max-width: 767px) {
   .commandesCalendar__filters { grid-template-columns: 1fr; }
+  .commandesCalendar__grid .rbc-time-content .rbc-timeslot-group { min-height: 11rem; }
+  .commandesCalendar__grid .rbc-header .rbc-button-link { width: 100%; min-height: 32px; }
+  .commandesCalendar__grid .rbc-time-view .rbc-background-event { overflow-wrap: anywhere; }
   .commandesCalendar__grid .rbc-calendar { height: 650px; font-size: 0.8rem; }
   .commandesCalendar__result { flex-direction: column; gap: 0.25em; }
   .commandesCalendar__grid .rbc-toolbar { flex-direction: column; }
@@ -49,6 +52,6 @@
 .commandesCalendar__grid .rbc-event-content { color: inherit; }
 .commandesCalendar__grid .rbc-event-label { color: inherit; }
 .commandesCalendar__rdv-label { display: flex; width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; color: inherit; }
-.commandesCalendar__rdv-prefix { flex-shrink: 0; white-space: pre; color: inherit; }
+.commandesCalendar__rdv-prefix { max-width: 100%; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; white-space: pre; color: inherit; }
 .commandesCalendar__rdv-company { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
 .commandesCalendar__grid .commandesCalendar__event--lead .rbc-event-label { display: none; }
