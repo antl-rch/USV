@@ -95,6 +95,21 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
   expect(requests.at(-1)).toContain('caMin=2500000');
   await page.getByRole('button', { name: 'Suivant' }).click();
   await expect.poll(() => requests.at(-1)).toContain('page=2');
+  const departments = page.getByRole('combobox', {
+    name: 'Départements des sièges',
+  });
+  await departments.fill('17');
+  await page.getByRole('option', { name: '17 – Charente-Maritime' }).click();
+  const currentFilter = () =>
+    new URL(requests.at(-1)!).searchParams.get('departements');
+  await expect.poll(currentFilter).toBe('17');
+  expect(requests.at(-1)).not.toContain('page=2');
+  await departments.fill('val-de-marne');
+  await page.getByRole('option', { name: '94 – Val-de-Marne' }).click();
+  await expect.poll(currentFilter).toBe('17,94');
+  await departments.press('Escape');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  await expect.poll(() => requests.at(-1)).toContain('page=2');
   const row = page.getByRole('button', { name: 'Camille Martin 20' });
   await row.evaluate((el) =>
     el.scrollIntoView({ block: 'center', behavior: 'instant' }),
@@ -114,6 +129,13 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
     .toBeCloseTo(y, 0);
   await expect(input).toHaveValue('Mar');
   await expect(
+    page.getByText('17 – Charente-Maritime', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('94 – Val-de-Marne', { exact: true }),
+  ).toBeVisible();
+  expect(currentFilter()).toBe('17,94');
+  await expect(
     page.getByText('Fourchette personnalisée', { exact: true }),
   ).toBeVisible();
   await expect(
@@ -130,4 +152,6 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
+  await page.getByRole('button', { name: 'Réinitialiser' }).click();
+  await expect.poll(currentFilter).toBeNull();
 });

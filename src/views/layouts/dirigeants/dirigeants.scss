@@ -76,6 +76,9 @@
 .dirigeants__filter {
   grid-template-columns: minmax(0, 1fr);
 }
+.dirigeants__filters .dirigeants__departments {
+  flex: 1 1 24rem;
+}
 .dirigeants__filter .reactSelect__control {
   min-height: 44px;
   height: auto;
