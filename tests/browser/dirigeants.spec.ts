@@ -9,6 +9,8 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
     nom_complet: 'Camille Martin ' + (i + 1),
     nb_entreprises_total: 12,
     ville_residence: 'Rochefort',
+    telephone_direct: i === 0 ? '+33 6 12 34 56 78' : '0512345678',
+    telephone_entreprise_principal: i === 1 ? '0712345678' : null,
     actionnaire_majoritaire_statut: 'probable_fort',
     ca_cumule_entreprises: 5010000,
   }));
@@ -47,13 +49,24 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
   expect(requests.some((r) => r.includes('q=Ma'))).toBe(false);
   await input.fill('Mar');
   await expect.poll(() => requests.at(-1)).toContain('q=Mar');
-  await page
-    .getByRole('combobox', { name: 'Entreprises' })
-    .selectOption('holding');
-  const revenue = page.getByRole('combobox', { name: 'CA cumulé' });
-  await revenue.selectOption('2-5');
+  await expect(
+    page.getByRole('columnheader', { name: 'Résidence' }),
+  ).toHaveCount(0);
+  const mobiles = page.locator('tbody td:nth-child(2)');
+  await expect(mobiles.nth(0)).toHaveText('06 12 34 56 78');
+  await expect(mobiles.nth(1)).toHaveText('07 12 34 56 78Entreprise');
+  await expect(mobiles.nth(2)).toHaveText('—');
+  const choose = async (name: string, label: string) => {
+    await page
+      .locator('.reactSelect__control')
+      .filter({ has: page.getByRole('combobox', { name, exact: true }) })
+      .click();
+    await page.getByRole('option', { name: label, exact: true }).click();
+  };
+  await choose('Entreprises', 'Avec holding');
+  await choose('CA cumulé', 'De 2 à 5 M€');
   await expect.poll(() => requests.at(-1)).toContain('ca=2-5');
-  await revenue.selectOption('custom');
+  await choose('CA cumulé', 'Fourchette personnalisée');
   await page.getByLabel('CA minimum (€)').fill('2500000');
   await page.getByLabel('CA maximum (€)').fill('100');
   const apply = page.getByRole('button', { name: 'Appliquer' });
@@ -63,6 +76,23 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
   await expect
     .poll(() => requests.at(-1))
     .toContain('caMin=2500000&caMax=6000000');
+  const sort = async (label: string, tri: string) => {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    await expect.poll(() => requests.at(-1)).toContain('tri=' + tri);
+    await expect(
+      page.getByRole('columnheader', { name: label, exact: true }),
+    ).toHaveAttribute(
+      'aria-sort',
+      tri.endsWith('asc') ? 'ascending' : 'descending',
+    );
+  };
+  await sort('Dirigeant', 'nom-desc');
+  await sort('Dirigeant', 'nom-asc');
+  await sort('CA cumulé', 'ca-desc');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  await sort('CA cumulé', 'ca-asc');
+  expect(requests.at(-1)).not.toContain('page=2');
+  expect(requests.at(-1)).toContain('caMin=2500000');
   await page.getByRole('button', { name: 'Suivant' }).click();
   await expect.poll(() => requests.at(-1)).toContain('page=2');
   const row = page.getByRole('button', { name: 'Camille Martin 20' });
@@ -83,12 +113,15 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
     .poll(() => page.evaluate(() => window.scrollY))
     .toBeCloseTo(y, 0);
   await expect(input).toHaveValue('Mar');
-  await expect(revenue).toHaveValue('custom');
+  await expect(
+    page.getByText('Fourchette personnalisée', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('columnheader', { name: 'CA cumulé' }),
+  ).toHaveAttribute('aria-sort', 'ascending');
   await expect(page.getByLabel('CA minimum (€)')).toHaveValue('2500000');
   await expect(page.getByLabel('CA maximum (€)')).toHaveValue('6000000');
-  await expect(page.getByRole('combobox', { name: 'Entreprises' })).toHaveValue(
-    'holding',
-  );
+  await expect(page.getByText('Avec holding', { exact: true })).toBeVisible();
   await expect(page.getByText('Page 2 sur 2')).toBeVisible();
   await row.click();
   await page.getByRole('button', { name: 'Retour aux dirigeants' }).click();

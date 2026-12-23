@@ -1,7 +1,42 @@
 import './dirigeants.scss';
-import { MdArrowBack, MdChevronRight } from 'react-icons/md';
+import Select from 'react-select';
+import { createReactSelectStyles } from '../../../utils/styles/index.ts';
+import {
+  MdArrowBack,
+  MdChevronRight,
+  MdArrowUpward,
+  MdArrowDownward,
+  MdUnfoldMore,
+} from 'react-icons/md';
 import { useDirigeants, useDirigeantDetail } from '../../../hooks/index.ts';
 import { Button, Header, SubNav, BackToTop } from '../../components/index.ts';
+
+const selectStyles = createReactSelectStyles<
+  { value: string; label: string },
+  false
+>();
+function SortHeader({
+  label,
+  header,
+}: {
+  label: string;
+  header: ReturnType<typeof useDirigeants>['nameHeader'];
+}) {
+  const Icon =
+    header.direction === 'ascending'
+      ? MdArrowUpward
+      : header.direction === 'descending'
+        ? MdArrowDownward
+        : MdUnfoldMore;
+  return (
+    <th scope="col" aria-sort={header.direction}>
+      <button type="button" onClick={header.toggle}>
+        {label}
+        <Icon aria-hidden="true" />
+      </button>
+    </th>
+  );
+}
 
 export function Directory() {
   const vm = useDirigeants();
@@ -31,59 +66,21 @@ export function Directory() {
             />
             <small>À partir de 3 caractères</small>
           </label>
-          <label>
-            Actionnaire majoritaire
-            <select
-              value={vm.params.get('majorite') || ''}
-              onChange={(e) => vm.update('majorite', e.target.value)}
-            >
-              <option value="">Tous les profils</option>
-              {Object.entries(vm.majorites).map(([v, label]) => (
-                <option key={v} value={v}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Entreprises
-            <select
-              value={vm.params.get('groupe') || ''}
-              onChange={(e) => vm.update('groupe', e.target.value)}
-            >
-              <option value="">Toutes</option>
-              <option value="multiple">Plusieurs entreprises</option>
-              <option value="holding">Avec holding</option>
-            </select>
-          </label>
-          <label>
-            Coordonnées
-            <select
-              value={vm.params.get('contact') || ''}
-              onChange={(e) => vm.update('contact', e.target.value)}
-            >
-              <option value="">Toutes</option>
-              <option value="telephone">Avec téléphone</option>
-              <option value="email">Avec e-mail</option>
-            </select>
-          </label>
-          <label>
-            CA cumulé
-            <select
-              value={vm.revenue}
-              onChange={(event) => vm.changeRevenue(event.target.value)}
-            >
-              <option value="">Tous les montants</option>
-              <option value="lt2">Moins de 2 M€</option>
-              <option value="2-5">De 2 à 5 M€</option>
-              <option value="5-10">De 5 à 10 M€</option>
-              <option value="10-20">De 10 à 20 M€</option>
-              <option value="20-50">De 20 à 50 M€</option>
-              <option value="ge50">50 M€ et plus</option>
-              <option value="unknown">Non renseigné</option>
-              <option value="custom">Fourchette personnalisée</option>
-            </select>
-          </label>
+          {vm.filters.map((filter) => (
+            <div key={filter.key} className="dirigeants__filter">
+              <label htmlFor={'dirigeants-' + filter.key}>{filter.label}</label>
+              <Select
+                inputId={'dirigeants-' + filter.key}
+                options={filter.options}
+                value={filter.selected}
+                onChange={(option) => filter.change(option?.value ?? '')}
+                styles={selectStyles}
+                isSearchable={false}
+                classNamePrefix="reactSelect"
+                menuPlacement="auto"
+              />
+            </div>
+          ))}
           <Button style="grey" onClick={vm.reset}>
             Réinitialiser
           </Button>
@@ -145,11 +142,11 @@ export function Directory() {
             <table aria-label="Dirigeants">
               <thead>
                 <tr>
-                  <th>Dirigeant</th>
-                  <th>Résidence</th>
+                  <SortHeader label="Dirigeant" header={vm.nameHeader} />
+                  <th>Portable</th>
                   <th>Actionnaire majoritaire</th>
                   <th>Entreprises</th>
-                  <th>CA cumulé</th>
+                  <SortHeader label="CA cumulé" header={vm.revenueHeader} />
                   <th>Contact</th>
                   <th aria-label="Détail" />
                 </tr>
@@ -160,7 +157,12 @@ export function Directory() {
                     <td>
                       <button type="button">{row.name}</button>
                     </td>
-                    <td>{row.city || '—'}</td>
+                    <td>
+                      {row.portable}
+                      {row.companyMobile && (
+                        <small className="dirigeants__source">Entreprise</small>
+                      )}
+                    </td>
                     <td>{row.majority}</td>
                     <td>{row.count}</td>
                     <td>{row.revenue}</td>
