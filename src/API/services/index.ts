@@ -421,3 +421,4 @@ export { recordInvoicePaymentService } from './campagne.service.ts';
 
 export * from './monthlyProspection.service.ts';
 export { downloadWorkingTime, getWorkingTime } from './workingTime.service.ts';
+export { getDirigeants, getDirigeant } from './Dirigeants.service.ts';

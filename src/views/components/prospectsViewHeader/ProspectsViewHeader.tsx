@@ -37,6 +37,7 @@ export function ProspectsViewHeader({ viewModel }: ProspectsViewHeaderProps): Re
           )}
           <Button style="grey" onClick={viewModel.navigateToEnrichment}><span>Enrichissement de donnée Prospect</span></Button>
           <Button style="grey" onClick={viewModel.navigateToTransfer}><MdArrowForward /><span>Transférer des prospects</span></Button>
+          <Button style="grey" onClick={viewModel.navigateToDirigeants}><MdArrowForward /><span>Dirigeants</span></Button>
           {viewModel.selectedCampagne && (
             <>
               <Button style="gradient" onClick={viewModel.navigateToInjection}><IoAddCircleOutline /><span>Injecter des prospects</span></Button>

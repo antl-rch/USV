@@ -74,3 +74,4 @@ export { default as FacturationHistory } from './facturationHistory/index.ts';
 
 export { MonthlyProspection } from './monthlyProspection/index.ts';
 export { WorkingTime } from './workingTime/index.ts';
+export { Dirigeants, DirigeantDetail } from './dirigeants/index.ts';

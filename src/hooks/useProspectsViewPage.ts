@@ -59,6 +59,7 @@ export function useProspectsViewPage() {
     jumpToPage,
     navigateBack,
     navigateToEnrichment,
+    navigateToDirigeants: () => { void navigate('/operations/prospects/dirigeants'); },
     navigateToTransfer: () => { void navigate('/operations/prospects/transfert'); },
     navigateToInjection,
     navigateToWithdrawal: () => { if (prospectsState.selectedCampagne) void navigate(`/operations/prospect/${prospectsState.selectedCampagne.id_campagne}/inject?action=withdraw`); },

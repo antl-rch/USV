@@ -580,3 +580,4 @@ export type { InvoiceHistoryItem } from './invoiceHistory.types.ts';
 
 export * from './monthlyProspection.types.ts';
 export type { WorkingTimeCommercial, WorkingTimePeriod, WorkingTimePlanningComparison, WorkingTimePlanningDay, WorkingTimeMonthlyPlanning, WorkingTimeReport } from './workingTime.types.ts';
+export type { Dirigeant, EntrepriseDirigeant, FicheDirigeant, PageDirigeants } from './dirigeants.types.ts';
