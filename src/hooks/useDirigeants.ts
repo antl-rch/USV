@@ -43,7 +43,12 @@ const filterDefinitions = [
   {
     key: 'contact',
     label: 'Coordonnées',
-    values: { '': 'Toutes', telephone: 'Avec téléphone', email: 'Avec e-mail' },
+    values: {
+      '': 'Toutes',
+      telephone: 'Avec téléphone',
+      portable: 'Numéro de portable',
+      email: 'Avec e-mail',
+    },
   },
   {
     key: 'ca',

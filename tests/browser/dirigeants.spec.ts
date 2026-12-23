@@ -155,3 +155,65 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
   await page.getByRole('button', { name: 'Réinitialiser' }).click();
   await expect.poll(currentFilter).toBeNull();
 });
+
+test('Numéro de portable conserve les autres filtres et revient à la première page', async ({
+  page,
+}) => {
+  const items = [
+    {
+      id_dirigeant: 1,
+      nom_complet: 'Camille Durand',
+      telephone_direct: '+33 (0)6 12 34 56 78',
+    },
+    {
+      id_dirigeant: 2,
+      nom_complet: 'Julien Martin',
+      telephone_entreprise_principal: '00337 12 34 56 78',
+    },
+    {
+      id_dirigeant: 3,
+      nom_complet: 'Alex Bernard',
+      telephone_direct: '05 12 34 56 78',
+    },
+  ];
+  await installApiRoute(
+    page,
+    async (route, req) => {
+      if (req.path !== '/dirigeants') return false;
+      const params = new URL(route.request().url()).searchParams;
+      const filtered = params.get('contact') === 'portable';
+      await fulfillJson(
+        route,
+        apiSuccess({
+          total: filtered ? 2 : 33,
+          items: filtered ? items.slice(0, 2) : items,
+        }),
+      );
+      return true;
+    },
+    [],
+  );
+  await page.goto(
+    '/operations/prospects/dirigeants?page=2&departements=17,94&tri=ca-desc&ca=5-10',
+  );
+  const mobiles = page.locator('tbody td:nth-child(2)');
+  await expect(mobiles).toHaveCount(3);
+  await page
+    .locator('.reactSelect__control')
+    .filter({ has: page.getByRole('combobox', { name: 'Coordonnées' }) })
+    .click();
+  await page.getByRole('option', { name: 'Numéro de portable' }).click();
+  await expect(mobiles).toHaveText([
+    '06 12 34 56 78',
+    '07 12 34 56 78Entreprise',
+  ]);
+  expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({
+    departements: '17,94',
+    tri: 'ca-desc',
+    ca: '5-10',
+    contact: 'portable',
+  });
+  await page.getByRole('button', { name: 'Réinitialiser' }).click();
+  await expect(mobiles).toHaveCount(3);
+  expect(new URL(page.url()).search).toBe('');
+});
