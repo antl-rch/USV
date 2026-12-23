@@ -300,6 +300,19 @@
 }
 
 @media (max-width: vars.$tabletWidth) {
+  #commercialAgenda .rbc-time-content .rbc-timeslot-group {
+    min-height: 11rem;
+  }
+  #commercialAgenda .rbc-time-view .rbc-event {
+    padding: 2px 4px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  #commercialAgenda .rbc-time-view .rbc-event-content {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
   #commercialAgenda .commercialAgenda__calendarCard {
     min-height: 34em;
     min-width: 0;

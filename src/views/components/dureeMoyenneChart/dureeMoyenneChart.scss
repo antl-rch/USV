@@ -3,14 +3,11 @@
 #dureeMoyenneChart {
   @include mixins.card(12px, light);
 }
-#dureeMoyenneChart {
-  margin-bottom: 2em;
-}
 #dureeMoyenneChart .dureeMoyenneChart__container {
   display: flex;
   flex-direction: column;
   gap: 1em;
-  padding: 1.5em;
+  padding: 1.25em;
 }
 #dureeMoyenneChart .dureeMoyenneChart__header {
   display: flex;

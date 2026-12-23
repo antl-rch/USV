@@ -9,7 +9,9 @@ import { STATUT_RENDEZ_VOUS_OPTIONS } from '../utils/types/index.ts';
 export function useCommandesCalendar(enabled: boolean, campagnes: Campagne[], initial: CommandesCalendarSnapshot | undefined, initialCampaignId: number | undefined, onOpen: (id: number, snapshot: CommandesCalendarSnapshot) => void) {
   const [selectedCampaignId, setCampaignId] = useState<number | null | undefined>(initial?.campaignId);
   const [date, setDate] = useState(() => initial ? new Date(`${initial.date}T12:00:00`) : new Date());
-  const [view, setView] = useState<CommandesCalendarView>(initial?.view ?? 'month');
+  const [view, setView] = useState<CommandesCalendarView>(() =>
+    initial?.view ?? (window.matchMedia('(max-width: 767px)').matches ? 'day' : 'month'),
+  );
   const [statut, setStatut] = useState<StatutRendezVous | ''>(initial?.statut ?? '');
   const [agentId, setAgentId] = useState<number | null>(initial?.agentId ?? null);
   const [search, setSearch] = useState(initial?.search ?? '');

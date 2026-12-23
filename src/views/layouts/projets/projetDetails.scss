@@ -81,6 +81,7 @@
 
 #projetDetails .projetDetails__header .projetDetails__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
 }
 // Dashboard KPI
@@ -209,6 +210,7 @@
 
 #projetDetails .projetDetails__card .projetDetails__card-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   padding: 1.5em;

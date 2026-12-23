@@ -15,12 +15,14 @@
   -webkit-user-select: none;
   touch-action: manipulation;
   cursor: pointer;
-  transition: all vars.$transitionMedium;
+  transition: box-shadow vars.$transitionMedium, transform vars.$transitionMedium;
 }
 @media (max-width: 1024px) {
   %buttonBase {
     font-size: 0.875rem;
     max-width: 100%;
+    height: auto;
+    overflow-wrap: break-word;
     min-height: 44px;
   }
 }
@@ -76,17 +78,12 @@
 }
 .greyButton {
   @extend %buttonBase;
-  background: #8e8c91;
+  background: #66646b;
   box-shadow:
     0 0.5px 1px rgba(0, 0, 0, 0.1),
     inset 0 0.5px 0.5px rgba(142, 140, 145, 0.5),
     0 0 0 0.5px rgba(0, 0, 0, 0.12);
   color: #ffffff;
-}
-@media (max-width: 1024px) {
-  .greyButton {
-    font-size: 0.8em;
-  }
 }
 .greyButton:focus,
 .greyButton:active {
@@ -109,7 +106,7 @@
 }
 @media (max-width: 1024px) {
   .greenButton {
-    font-size: 0.8em;
+    background: #087749;
   }
 }
 .greenButton:focus,
@@ -186,6 +183,21 @@
   background: #6e6d70;
   cursor: not-allowed;
   transform: none;
+}
+@media (max-width: vars.$tabletWidth), (any-pointer: coarse) {
+  .backButton {
+    min-height: 44px;
+    background: vars.$utilsPrimary;
+  }
+  .orangeButton {
+    background: vars.$webdevContrast;
+  }
+  .gradientButton {
+    background: linear-gradient(135deg, vars.$utilsPrimary, vars.$utilsDark);
+  }
+  %buttonBase > svg, .backButton > svg {
+    flex-shrink: 0;
+  }
 }
 button:disabled {
   @extend %buttonBase;

@@ -874,6 +874,7 @@
 #incidentTraitement .incidents__table-header,
 #incidentList .incidents__table-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   color: vars.$fontColorSecondary;
   margin: 0 0 0.75em;

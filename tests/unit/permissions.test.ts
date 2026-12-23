@@ -443,5 +443,7 @@ test('le transfert utilise le droit Prospects présenté dans le formulaire des 
   for (const [enabled, subsections, expected] of [[true, ['prospects'], true], [false, ['prospects'], false], [true, ['commandes'], false]] as const) {
     const user = createUser({ poste: { id_poste: 5, libelle_poste: 'Poste configuré', permissions: { operations: { enabled, subsections: [...subsections] } } } });
     assert.equal(hasAccessToPath(user, '/operations/prospects/transfert'), expected);
+    assert.equal(hasAccessToPath(user, '/operations/prospects/dirigeants'), expected);
+    assert.equal(hasAccessToPath(user, '/operations/prospects/dirigeants/12'), expected);
   }
 });

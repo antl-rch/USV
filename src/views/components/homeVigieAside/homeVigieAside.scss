@@ -65,6 +65,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
   padding-top: 0.3em;
   border-top: 1px solid vars.$borderColor;
 
@@ -72,8 +74,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3em;
+    min-height: 44px;
     padding: 0.3em 0.6em;
-    font-size: 0.74rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: vars.$utilsPrimary;
     background: rgba(124, 58, 237, 0.08);
@@ -256,7 +259,8 @@
   align-items: center;
   gap: 0.3em;
   padding: 0.35em 0.75em;
-  font-size: 0.76rem;
+  font-size: 0.875rem;
+  min-height: 44px;
   font-weight: 600;
   color: #dc2626;
   background: vars.$whiteBackground;
@@ -282,7 +286,8 @@
     background: vars.$utilsPrimary;
     color: vars.$whiteBackground;
     border: none;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
+    min-height: 44px;
     font-weight: 600;
     cursor: pointer;
     transition: background vars.$transitionSmooth;

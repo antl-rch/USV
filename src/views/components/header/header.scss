@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "../../../utils/styles/variables" as vars;
 @use "../../../utils/styles/mixins" as mixins;
 
@@ -9,7 +10,7 @@
   background: rgba(vars.$utilsPrimary, 0.05);
   backdrop-filter: vars.$blurMedium;
   -webkit-backdrop-filter: vars.$blurMedium;
-  transition: all vars.$transitionSmooth;
+  transition: background-color vars.$transitionSmooth;
 }
 
 #header.webdev {
@@ -18,6 +19,20 @@
 
 #header.utils {
   background: rgba(vars.$utilsPrimary, 0.05);
+}
+
+// Le contenu qui défile sous la barre doit rester invisible, même sans flou.
+@media (max-width: vars.$tabletWidth) {
+  #header,
+  #header.utils {
+    background: color.mix(vars.$utilsPrimary, vars.$whiteBackground, 5%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  #header.webdev {
+    background: color.mix(vars.$webdevPrimary, vars.$whiteBackground, 5%);
+  }
 }
 
 @media (min-width: 1980px) {
@@ -390,10 +405,12 @@ html:has(.mobileMenuOverlay) {
 
 .mobileUserInfo .pwa-install-btn.compact.mobile {
   align-self: center;
-  min-width: 150px;
+  min-width: min(100%, 150px);
+  min-height: 44px;
 }
 
 .mobileUserInfo .mobileLogoutButton {
+  min-height: 44px;
   display: flex !important;
   align-items: center !important;
   gap: 0.5rem !important;

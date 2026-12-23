@@ -1,3 +1,4 @@
+import { mobileLayoutIssues } from './mobileChecks.ts';
 import { expect, test } from '@playwright/test';
 import { apiSuccess, fulfillJson, installApiRoute, SALES_CAMPAIGN } from './support.ts';
 
@@ -23,10 +24,13 @@ test('la grille hebdomadaire conserve les heures hors du pas et enregistre les f
     }
     return false;
   }, unhandled);
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/campagnes/15');
   await page.getByRole('button', { name: 'Choisir les créneaux ouverts aux rendez-vous' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
+  await expect.poll(() => page.evaluate(mobileLayoutIssues)).toEqual([]);
+  await expect.poll(() => dialog.locator('.lead-schedule__scroll').evaluate(el => el.clientHeight)).toBeGreaterThan(100);
   const monday = dialog.getByRole('button', { name: 'Lundi 11:00', exact: true });
   await expect(monday).toHaveAttribute('aria-pressed', 'true');
   await monday.click();

@@ -1,12 +1,10 @@
 @use "../../../utils/styles/variables" as vars;
-@use "../../../utils/styles/mixins" as mixins;
 // Règles par défaut encapsulées (mobile first)
 .filterPanel {
   background-color: #fff;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
   padding: 1em;
-  margin-bottom: 1.5em;
 }
 .filterPanel__content {
   display: flex;
@@ -15,13 +13,15 @@
 }
 .filterPanel__fields {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 0.75em;
 }
 .filterPanel__field {
   display: flex;
   flex-direction: column;
   gap: 0.25em;
+  min-width: 0;
+  flex: 1 1 9rem;
 }
 .filterPanel__field label {
   font-size: 0.9em;
@@ -30,6 +30,8 @@
 }
 .filterPanel__field input[type="date"] {
   padding: 0.5em;
+  width: 100%;
+  min-height: 44px;
   border: 1px solid #ddd;
   border-radius: 4px;
   font-size: 1em;
@@ -43,11 +45,13 @@
 }
 .filterPanel__actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 0.5em;
 }
 .filterPanel__actions button {
   display: flex;
+  flex: 1 0 auto;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 0.5em;
@@ -80,15 +84,12 @@
   }
   .filterPanel__content {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
   }
   .filterPanel__fields {
-    flex-direction: row;
-    flex: 1;
-  }
-  .filterPanel__actions {
-    flex-direction: row;
+    flex: 1 1 20rem;
   }
 }
 // Responsive desktop

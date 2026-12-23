@@ -1,5 +1,5 @@
 import { ReactElement } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import type { TauxAbouti } from '../../../utils/types/index.ts';
 import './tauxAboutiChart.scss';
 
@@ -33,19 +33,17 @@ function TauxAboutiChart({ data }: TauxAboutiChartProps): ReactElement {
           {data.aboutis === 0 && data.non_aboutis === 0 ? (
             <p className="tauxAboutiChart__empty">Aucune donnée disponible</p>
           ) : (
-            <ResponsiveContainer width="100%" height={300}>
+            <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
+                  isAnimationActive={false}
                   data={chartData}
                   cx="50%"
                   cy="50%"
-                  innerRadius={60}
-                  outerRadius={100}
+                  innerRadius="52%"
+                  outerRadius="96%"
                   paddingAngle={5}
                   dataKey="value"
-                  label={({ name, percent }: { name?: string; percent?: number }) =>
-                    `${name || ''} ${percent ? (percent * 100).toFixed(0) : '0'}%`
-                  }
                 >
                   {chartData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
@@ -60,11 +58,6 @@ function TauxAboutiChart({ data }: TauxAboutiChartProps): ReactElement {
                   }}
                   labelStyle={{ color: '#fff' }}
                   itemStyle={{ color: '#fff' }}
-                />
-                <Legend
-                  verticalAlign="bottom"
-                  height={36}
-                  iconType="circle"
                 />
               </PieChart>
             </ResponsiveContainer>

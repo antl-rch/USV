@@ -1,5 +1,5 @@
 import { ReactElement } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import type { StatutAppelCount } from '../../../utils/types/index.ts';
 import { STATUT_LABELS, STATUT_COLORS } from '../../../utils/types/index.ts';
 import './statutsAppelsChart.scss';
@@ -56,37 +56,31 @@ function StatutsAppelsChart({ data }: StatutsAppelsChartProps): ReactElement {
         <div className="statutsAppelsChart__header">
           <h3>Répartition des appels par statut</h3>
           <span className="statutsAppelsChart__total">
-            Total: {total.toLocaleString('fr-FR')} appels
+            {total.toLocaleString('fr-FR')} appels au total
           </span>
         </div>
         <div className="statutsAppelsChart__chart">
           {data.length === 0 ? (
             <p className="statutsAppelsChart__empty">Aucune donnée disponible</p>
           ) : (
-            <ResponsiveContainer width="100%" height={350}>
+            <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
+                  isAnimationActive={false}
                   data={chartData}
                   cx="50%"
                   cy="50%"
-                  innerRadius={50}
-                  outerRadius={120}
+                  innerRadius="52%"
+                  outerRadius="96%"
                   paddingAngle={2}
                   dataKey="value"
                   nameKey="name"
-                  label={({ name, percent }: { name?: string; percent?: number }) =>
-                    percent && percent > 0.05 ? `${name} ${(percent * 100).toFixed(0)}%` : ''
-                  }
                 >
                   {chartData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip content={<StatutTooltip />} />
-                <Legend
-                  verticalAlign="bottom"
-                  height={40}
-                />
               </PieChart>
             </ResponsiveContainer>
           )}

@@ -45,8 +45,9 @@ function SupervisionView(): ReactElement {
           </div>
 
           <div className="supervisionView__selector">
-            <label>Sélectionner une campagne active</label>
+            <label htmlFor="supervision-campagne">Sélectionner une campagne active</label>
             <Select<SupervisionSelectOption>
+              inputId="supervision-campagne"
               options={viewModel.campaignOptions}
               value={viewModel.selectedCampaignOption}
               onChange={viewModel.handleCampaignChange}

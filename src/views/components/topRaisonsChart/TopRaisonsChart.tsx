@@ -34,7 +34,7 @@ function TopRaisonsChart({ data }: TopRaisonsChartProps): ReactElement {
               <BarChart
                 data={chartData}
                 layout="vertical"
-                margin={{ left: 120, right: 20 }}
+                margin={{ left: 0, right: 12 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
                 <XAxis
@@ -59,7 +59,7 @@ function TopRaisonsChart({ data }: TopRaisonsChartProps): ReactElement {
                   labelStyle={{ color: '#fff' }}
                   itemStyle={{ color: '#fff' }}
                 />
-                <Bar dataKey="nombre" radius={[0, 8, 8, 0]} fill="#7c3aed">
+                <Bar isAnimationActive={false} dataKey="nombre" radius={[0, 8, 8, 0]} fill="#7c3aed">
                   {chartData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}

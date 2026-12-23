@@ -136,6 +136,7 @@
 }
 .alerteCard__edit-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
 }
 .alerteCard__seuil {

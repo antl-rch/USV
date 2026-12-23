@@ -184,6 +184,7 @@
 }
 #agentDetails .agentDetails__documents-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4em;
 }
 #agentDetails .agentDetails__documents-actions .actionBtn {
@@ -385,6 +386,7 @@
 }
 #agentDetails .agentDetails__planning-cardHeader {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
   align-items: flex-start;
@@ -531,9 +533,10 @@
   color: vars.$fontColorSecondary;
 }
 #agentDetails .agentDetails__dropzone {
+  flex-shrink: 0;
   border: 2px dashed vars.$borderColor;
   border-radius: 8px;
-  padding: 3rem 2rem;
+  padding: clamp(1rem, 5dvw, 3rem) clamp(.75rem, 4dvw, 2rem);
   text-align: center;
   cursor: pointer;
   transition:
@@ -563,6 +566,8 @@
   margin-bottom: 1rem;
 }
 #agentDetails .agentDetails__dropzone-filename {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-weight: 600;
   color: vars.$fontColorPrimary;
   margin: 0 0 0.25em;
@@ -584,6 +589,7 @@
 }
 #agentDetails .agentDetails__upload-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 1em;
   margin-top: 0.5em;
@@ -817,6 +823,11 @@
   padding: 0.5rem;
 }
 
+#agentDetails .agentDetails__onboarding-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 #agentDetails .agentDetails__sheet-link {
   background: #5b21b6;
   border-radius: 0.4rem;

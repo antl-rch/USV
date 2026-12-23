@@ -456,6 +456,7 @@
 #commerciaux .commerciauxPlaceholder__notes-actions,
 #commerciauxPlaceholder .commerciauxPlaceholder__notes-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4em;
 }
 #commerciaux .commerciauxPlaceholder__notes-actions .actionBtn,
@@ -681,6 +682,7 @@
 #commerciaux .commerciauxPlaceholder__modal-footer,
 #commerciauxPlaceholder .commerciauxPlaceholder__modal-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.75rem;
   padding: 1.25rem 1.5rem;

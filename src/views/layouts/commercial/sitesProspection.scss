@@ -32,7 +32,7 @@
 #sitesProspectionView .sitesProspection__field textarea { min-height: 6em; resize: vertical; }
 #sitesProspectionView .sitesProspection__hint { color: vars.$fontColorSecondary; font-size: .85em; margin: 0; }
 #sitesProspectionView .sitesProspection__error { padding: 1em; border-radius: 8px; color: vars.$errorColor; background: rgba(vars.$errorColor, .1); }
-#sitesProspectionView .sitesProspection__table { overflow-x: auto; border-radius: 12px; background: white; box-shadow: vars.$shadowLight; }
+#sitesProspectionView .sitesProspection__table { position: relative; overflow-x: auto; border-radius: 12px; background: white; box-shadow: vars.$shadowLight; }
 #sitesProspectionView .sitesProspection__table table { border-collapse: collapse; width: 100%; font-size: .9em; }
 #sitesProspectionView .sitesProspection__table th { background: vars.$utilsGradient; color: white; text-align: left; padding: 1em; white-space: nowrap; }
 #sitesProspectionView .sitesProspection__table th button { background: transparent; color: inherit; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
@@ -61,6 +61,6 @@
 }
 @media (max-width: vars.$mobileWidth) {
  #sitesProspectionView .sitesProspection__filters,
- #sitesProspectionView .sitesProspection__formGrid { grid-template-columns: 1fr; }
+ #sitesProspectionView .sitesProspection__formGrid { grid-template-columns: minmax(0, 1fr); }
  #sitesProspectionView .sitesProspection__hero { align-items: flex-start; flex-direction: column; }
 }

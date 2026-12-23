@@ -3,14 +3,11 @@
 #appelsParHeureChart {
   @include mixins.card(12px, light);
 }
-#appelsParHeureChart {
-  margin-bottom: 2em;
-}
 #appelsParHeureChart .appelsParHeureChart__container {
   display: flex;
   flex-direction: column;
   gap: 1em;
-  padding: 1.5em;
+  padding: 1.25em;
 }
 #appelsParHeureChart .appelsParHeureChart__header {
   display: flex;

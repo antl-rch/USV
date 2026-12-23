@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { mobileLayoutIssues } from './mobileChecks.ts';
 
 import {
   apiSuccess,
@@ -60,7 +61,22 @@ function createMinimalPdf(): Buffer {
   return Buffer.from(body, 'utf8');
 }
 
-test('la liste des courriers ouvre EmailModal et conserve le destinataire métier', async ({ page }) => {
+async function openCourrierAction(page: Page, title: string) {
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    const card = page.locator('.courrierCard').filter({ hasText: courrier.fileName });
+    await expect(card).toBeVisible();
+    await expect.poll(() => page.evaluate(mobileLayoutIssues)).toEqual([]);
+    expect(await card.locator('.fileName').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await card.getByTitle(title).click();
+    return;
+  }
+  const row = page.locator('.courriersTable tbody tr').filter({ hasText: courrier.fileName });
+  await expect(row).toBeVisible();
+  await row.getByRole('button', { name: 'Actions' }).click();
+  await row.getByTitle(title).click();
+}
+
+async function sendCourrierEmail({ page }: { page: Page }) {
   const unhandledRequests: string[] = [];
   let emailPayload: EmailRequest | null = null;
 
@@ -90,14 +106,12 @@ test('la liste des courriers ouvre EmailModal et conserve le destinataire métie
   await page.goto('/mail/list');
 
   await expect(page.getByRole('heading', { name: 'Liste des courriers' })).toBeVisible();
-  const row = page.locator('.courriersTable tbody tr').filter({ hasText: courrier.fileName });
-  await expect(row).toBeVisible();
-  await row.getByRole('button', { name: 'Actions' }).click();
-  await row.getByTitle('Envoyer ce courrier par email').click();
+  await openCourrierAction(page, 'Envoyer ce courrier par email');
 
   const modal = page.locator('#emailModal');
   await expect(modal.getByRole('heading', { name: 'Envoyer par email' })).toBeVisible();
   await expect(modal.getByLabel('Sujet *')).toHaveValue(`Courrier: ${courrier.fileName}`);
+  if ((page.viewportSize()?.width ?? 1280) < 1024) await expect.poll(() => page.evaluate(mobileLayoutIssues)).toEqual([]);
   await modal.getByLabel('Destinataire *').fill('juridique@cabinet-horizon.fr');
   await modal.getByLabel('Note personnelle').fill('Merci de confirmer la bonne réception du contrat.');
   await modal.getByRole('button', { name: 'Envoyer', exact: true }).click();
@@ -110,9 +124,9 @@ test('la liste des courriers ouvre EmailModal et conserve le destinataire métie
   });
   await expect(modal).toBeHidden();
   expect(unhandledRequests).toEqual([]);
-});
+}
 
-test('le viewer PDF sécurisé rend un document réel avec ses contrôles', async ({ page }) => {
+async function viewCourrierPdf({ page }: { page: Page }) {
   const unhandledRequests: string[] = [];
   const browserErrors: string[] = [];
   page.on('pageerror', (error) => browserErrors.push(error.message));
@@ -158,11 +172,9 @@ test('le viewer PDF sécurisé rend un document réel avec ses contrôles', asyn
 
   await page.goto('/mail/list');
 
-  const row = page.locator('.courriersTable tbody tr').filter({ hasText: courrier.fileName });
-  await row.getByRole('button', { name: 'Actions' }).click();
-  await row.getByTitle('Visualiser').click();
+  await openCourrierAction(page, 'Visualiser');
 
-  await expect(page.getByRole('heading', { name: courrier.fileName })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: courrier.fileName })).toBeVisible();
   await expect(page.locator('.pdf-viewer-loading')).toBeHidden({ timeout: 15000 });
   await expect(page.locator('.pdf-viewer')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.react-pdf__Document')).toBeVisible();
@@ -174,7 +186,8 @@ test('le viewer PDF sécurisé rend un document réel avec ses contrôles', asyn
   await expect(page.getByLabel('Page 2 sur 2')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Zoom arrière' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Zoom avant' })).toBeEnabled();
-  await expect(page.getByLabel('Niveau de zoom')).toHaveText('110 %');
+  const initialZoom = (page.viewportSize()?.width ?? 1280) <= 1024 ? '100 %' : '110 %';
+  await expect(page.getByLabel('Niveau de zoom')).toHaveText(initialZoom);
   for (const width of [320, 568]) {
     await page.setViewportSize({ width, height: width === 320 ? 568 : 320 });
     await expect(page.getByLabel('Niveau de zoom')).toHaveText('100 %');
@@ -190,4 +203,13 @@ test('le viewer PDF sécurisé rend un document réel avec ses contrôles', asyn
   await expect(page.getByRole('button', { name: 'Suivante' })).toHaveCount(0);
   expect(browserErrors).toEqual([]);
   expect(unhandledRequests).toEqual([]);
+}
+
+test('la liste des courriers ouvre EmailModal et conserve le destinataire métier', sendCourrierEmail);
+test('le viewer PDF sécurisé rend un document réel avec ses contrôles', viewCourrierPdf);
+
+test.describe('Courriers sur mobile', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 320, height: 568 } });
+  test('envoyer depuis une carte', sendCourrierEmail);
+  test('ouvrir le PDF depuis une carte', viewCourrierPdf);
 });

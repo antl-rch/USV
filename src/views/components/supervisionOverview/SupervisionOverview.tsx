@@ -100,8 +100,10 @@ export function SupervisionOverview({ viewModel }: SupervisionOverviewProps): Re
           <div className="supervisionView__agents__list">
             {agentRows.map((agent) => (
               <div key={agent.id} className="agent-row">
-                <span className="agent-dot" style={{ backgroundColor: agent.statusColor }} />
-                <span className="agent-name">{agent.name}</span>
+                <span className="agent-name">
+                  <span className="agent-dot" style={{ backgroundColor: agent.statusColor }} />
+                  {agent.name}
+                </span>
                 <span className="agent-statut">{agent.statusLabel}</span>
                 {agent.sinceLabel && <span className="agent-since">{agent.sinceLabel}</span>}
                 {agent.pauseReason && <span className="agent-pause">({agent.pauseReason})</span>}

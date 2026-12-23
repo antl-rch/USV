@@ -59,6 +59,7 @@ function DureeMoyenneChart({ data }: DureeMoyenneChartProps): ReactElement {
                   itemStyle={{ color: '#fff' }}
                 />
                 <Line
+                  isAnimationActive={false}
                   type="monotone"
                   dataKey="duree"
                   stroke="#7c3aed"

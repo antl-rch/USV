@@ -1,4 +1,4 @@
-.lead-schedule { width: min(1000px, 94vw); max-height: 90vh; border: 0; border-radius: 16px; padding: 24px; color: #2c3e50; }
+.lead-schedule { width: min(1000px, 94vw); max-height: 90dvh; border: 0; border-radius: 16px; padding: 24px; color: #2c3e50; }
 .lead-schedule::backdrop { background: rgba(20, 15, 40, 0.6); }
 .lead-schedule__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .lead-schedule__header button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #5a6c7d; font-size: 28px; flex-shrink: 0; }
@@ -10,14 +10,21 @@
 .lead-schedule__grid button[aria-pressed='true'] { background: #7c3aed; color: white; border-color: #7c3aed; }
 .lead-schedule button:focus-visible { outline: 3px solid #a78bfa; outline-offset: 2px; }
 .lead-schedule__manual { display: flex; gap: 8px; align-items: center; }
-.lead-schedule__actions { display: flex; justify-content: flex-end; gap: 12px; }
-.lead-schedule__actions button { padding: 10px 16px; border-radius: 8px; border: 1px solid #7c3aed; cursor: pointer; }
+.lead-schedule__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.lead-schedule__actions button { min-height: 44px; padding: 10px 16px; border-radius: 8px; border: 1px solid #7c3aed; cursor: pointer; }
 .lead-schedule__actions button:last-child { background: #7c3aed; color: white; }
-.lead-schedule[open] { display: flex; flex-direction: column; overflow: hidden; gap: 8px; }
+.lead-schedule[open] { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; gap: 8px; }
 .lead-schedule p { margin: 4px 0; }
 .lead-schedule .lead-schedule__save-reminder { color: #c0392b; }
 .lead-schedule h2 { margin: 0; }
-.lead-schedule__scroll { flex: 1; min-height: 0; max-height: 40vh; }
+@media (max-width: 40rem) {
+  .lead-schedule { padding: 1rem; max-height: calc(100dvh - 1rem); }
+  .lead-schedule h2 { font-size: 1.125rem; }
+  .lead-schedule p { font-size: 0.875rem; }
+  .lead-schedule__actions button { flex: 1 0 auto; max-width: 100%; }
+  .lead-schedule__grid button { min-height: 44px; }
+}
+.lead-schedule__scroll { flex: 0 0 auto; max-height: clamp(12rem, 40dvh, 30rem); }
 .lead-schedule .lead-schedule__manual { flex-direction: row; justify-content: flex-start; }
 .lead-schedule__manual input { width: auto; }
 #campagneForm .lead-schedule label.lead-schedule__manual { display: flex; flex-direction: row; align-items: center; gap: 8px; }

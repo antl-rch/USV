@@ -50,7 +50,7 @@ function AppelsParHeureChart({ data }: AppelsParHeureChartProps): ReactElement {
                   labelStyle={{ color: '#fff' }}
                   itemStyle={{ color: '#fff' }}
                 />
-                <Bar dataKey="appels" fill="#7c3aed" radius={[8, 8, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="appels" fill="#7c3aed" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}

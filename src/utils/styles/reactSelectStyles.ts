@@ -1,15 +1,16 @@
 import type { StylesConfig, GroupBase } from 'react-select';
 
+const compactScreen = '@media (max-width: 1024px), (pointer: coarse)';
+
 /**
  * Styles react-select alignés sur le mixin `formInput` :
- * - minHeight fixe pour que react-select centre le texte correctement
  * - Même border, focus que les inputs
- * - On NE touche PAS au valueContainer (react-select gère le centrage)
  */
 export const createReactSelectStyles = <Option, IsMulti extends boolean>(isMulti = false): StylesConfig<Option, IsMulti, GroupBase<Option>> => ({
   control: (base, state) => ({
     ...base,
     minHeight: '38px',
+    [compactScreen]: { minHeight: '44px', height: 'auto' },
     height: isMulti ? 'auto' : '38px',
     border: state.isFocused
       ? '2px solid #7c3aed'
@@ -31,6 +32,7 @@ export const createReactSelectStyles = <Option, IsMulti extends boolean>(isMulti
     maxHeight: isMulti ? '116px' : '34px',
     overflowY: isMulti ? 'auto' : 'visible',
     padding: '0 10px',
+    [compactScreen]: { height: 'auto', maxHeight: isMulti ? '116px' : 'none', padding: '6px 10px' },
   }),
 
   input: (provided) => ({
@@ -47,6 +49,7 @@ export const createReactSelectStyles = <Option, IsMulti extends boolean>(isMulti
   singleValue: (provided) => ({
     ...provided,
     color: '#2c3e50',
+    [compactScreen]: { whiteSpace: 'normal', overflowWrap: 'anywhere' },
   }),
 
   indicatorSeparator: () => ({
@@ -90,6 +93,8 @@ export const createReactSelectStyles = <Option, IsMulti extends boolean>(isMulti
     color: state.isSelected ? 'white' : '#2c3e50',
     borderRadius: '6px',
     margin: '2px 0',
+    overflowWrap: 'anywhere',
+    [compactScreen]: { minHeight: '44px' },
     cursor: 'pointer',
     '&:active': {
       backgroundColor: state.isSelected ? '#7c3aed' : 'rgba(124,58,237,0.08)',

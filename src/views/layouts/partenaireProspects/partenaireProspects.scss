@@ -13,7 +13,7 @@
 #partnerProspects .partnerProspects__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin: 1rem 0 1.5rem; }
 #partnerProspects .partnerProspects__header h1 { margin: 0 0 0.35rem; color: vars.$fontColorPrimary; }
 #partnerProspects .partnerProspects__header p { margin: 0; color: vars.$fontColorSecondary; }
-#partnerProspects .partnerProspects__count { padding: 0.45rem 0.9rem; border-radius: 999px; background: rgba(vars.$utilsPrimary, 0.1); color: vars.$utilsPrimary; font-weight: 700; white-space: nowrap; }
+#partnerProspects .partnerProspects__count { padding: 0.45rem 0.9rem; border-radius: 999px; background: rgba(vars.$utilsPrimary, 0.1); color: vars.$utilsPrimary; font-weight: 700; max-width: 100%; overflow-wrap: anywhere; }
 #partnerProspects .partnerProspects__controls { @include mixins.card(12px, light); display: flex; align-items: flex-end; flex-wrap: wrap; gap: 1rem; padding: 1.25rem; margin-bottom: 1.5rem; }
 #partnerProspects .partnerProspects__controls label { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.82rem; font-weight: 700; color: vars.$fontColorSecondary; }
 #partnerProspects .partnerProspects__controls select,
@@ -35,7 +35,7 @@
 #partnerProspects .partnerProspects__badge { display: inline-flex; padding: 0.25rem 0.55rem; border-radius: 999px; background: #eef2ff; color: #4338ca; font-weight: 700; }
 #partnerProspects .partnerProspects__pagination { display: grid; justify-items: center; gap: 0.75rem; padding: 1rem; }
 #partnerProspects .partnerProspects__pagination-info { color: vars.$fontColorSecondary; font-size: 0.82rem; }
-#partnerProspects .partnerProspects__pagination-buttons { display: flex; align-items: center; gap: 0.5rem; }
+#partnerProspects .partnerProspects__pagination-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 #partnerProspects .partnerProspects__pagination-pages { display: flex; gap: 0.35rem; }
 #partnerProspects .partnerProspects__pagination button { display: inline-grid; place-items: center; min-width: 2.25rem; min-height: 2.25rem; padding: 0.35rem; color: vars.$fontColorPrimary; background: #fff; border: 1px solid vars.$borderColor; border-radius: 7px; cursor: pointer; font-weight: 700; }
 #partnerProspects .partnerProspects__pagination button:hover:not(:disabled),

@@ -524,7 +524,8 @@
   justify-content: center;
   gap: 0.5em;
   font-weight: 600;
-  height: 42px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
 }
 #commandeDetails .aside-divider {
   height: 1px;
@@ -649,6 +650,7 @@
 }
 #commandeDetails .commercial-document-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25em;
 }
@@ -708,6 +710,7 @@
 }
 #commandeDetails .appel-history-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 0.75em;
@@ -825,6 +828,7 @@
 }
 #commandeDetails .vente-history-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   padding: 0.85em 1em;
@@ -866,6 +870,7 @@
 }
 #commandeDetails .vente-history-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1em;
 }
@@ -956,6 +961,7 @@
 
 #commandeDetails .sent-status-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
   font-size: 0.85rem;
@@ -1213,6 +1219,7 @@
   padding: 1rem 1.5rem 1.25rem;
   border-top: 1px solid vars.$borderColor;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 0.75rem;

@@ -1,6 +1,8 @@
 @use "../../../utils/styles/variables" as vars;
 
 .agentPrimeGauge {
+  container-type: inline-size;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -157,4 +159,31 @@
   .agentPrimeGauge__headerRight {
     align-items: flex-start;
   }
+}
+
+// En colonne étroite, séparer les libellés des repères placés sur la jauge.
+@container (max-width: 34rem) {
+  .agentPrimeGauge__trackWrapper { padding-bottom: 0; }
+  .agentPrimeGauge__labels {
+    position: static;
+    margin-top: .75rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+    gap: .5rem;
+  }
+  .agentPrimeGauge__labels .agentPrimeGauge__label {
+    position: static;
+    transform: none;
+    align-items: flex-start;
+    border-left: 2px solid vars.$borderColor;
+    padding-left: .5rem;
+  }
+  .agentPrimeGauge__label--unlocked .agentPrimeGauge__labelPercentage { color: vars.$utilsDark; }
+  .agentPrimeGauge__label span {
+    white-space: normal;
+    font-size: .8125rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .agentPrimeGauge__progressText { flex-wrap: wrap; gap: .5rem; }
 }

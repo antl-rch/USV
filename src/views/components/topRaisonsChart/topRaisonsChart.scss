@@ -3,14 +3,11 @@
 #topRaisonsChart {
   @include mixins.card(12px, light);
 }
-#topRaisonsChart {
-  margin-bottom: 2em;
-}
 #topRaisonsChart .topRaisonsChart__container {
   display: flex;
   flex-direction: column;
   gap: 1em;
-  padding: 1.5em;
+  padding: 1.25em;
 }
 #topRaisonsChart .topRaisonsChart__header {
   display: flex;

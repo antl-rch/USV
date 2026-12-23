@@ -59,6 +59,8 @@ const EXPECTED_ROUTES = [
   'operations/qualite/ecoutes',
   'operations/qualite',
   'operations/prospects',
+  'operations/prospects/dirigeants',
+  'operations/prospects/dirigeants/:id',
   'operations/prospects/transfert',
   'operations/prospects/enrichissement',
   'campagnes',

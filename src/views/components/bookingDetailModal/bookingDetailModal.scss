@@ -37,10 +37,12 @@
   -webkit-text-fill-color: transparent;
 }
 #bookingDetailModal .modalHeader .closeBtn {
+  flex: 0 0 44px;
+  min-height: 44px;
   background: none;
   border: none;
   font-size: 1.1em;
-  color: #9ca3af;
+  color: vars.$fontColorSecondary;
   cursor: pointer;
   padding: 0.25em;
   line-height: 1;
@@ -108,11 +110,13 @@
 }
 #bookingDetailModal .confirmZone .confirmActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
   justify-content: flex-end;
 }
 #bookingDetailModal .modalFooter {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75em;
@@ -121,6 +125,7 @@
 }
 #bookingDetailModal .modalFooter .footerRight {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
 }
 #bookingDetailModal button {
@@ -157,4 +162,18 @@
 }
 #bookingDetailModal .btnDanger:hover:not(:disabled) {
   background: #dc2626;
+}
+
+@media (max-width: 42rem) {
+  #bookingDetailModal .modalFooter {
+    padding: 0.75rem;
+    gap: 0.5rem;
+  }
+  #bookingDetailModal .modalFooter .footerRight,
+  #bookingDetailModal .confirmZone .confirmActions button,
+  #bookingDetailModal .modalFooter button {
+    flex: 1 0 auto;
+    max-width: 100%;
+    min-height: 44px;
+  }
 }

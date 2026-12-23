@@ -116,6 +116,7 @@
 }
 #produitForm .produitForm__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 1em;
   margin-top: 1.5em;

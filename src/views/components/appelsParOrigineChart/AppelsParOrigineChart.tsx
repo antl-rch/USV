@@ -1,5 +1,5 @@
 import { ReactElement } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import type { AppelsParOrigine } from '../../../utils/types/index.ts';
 import './appelsParOrigineChart.scss';
 
@@ -68,38 +68,31 @@ function AppelsParOrigineChart({ data }: AppelsParOrigineChartProps): ReactEleme
         <div className="appelsParOrigineChart__header">
           <h3>Appels par origine</h3>
           <span className="appelsParOrigineChart__total">
-            Total: {total.toLocaleString('fr-FR')} appels
+            {total.toLocaleString('fr-FR')} appels au total
           </span>
         </div>
         <div className="appelsParOrigineChart__chart">
           {data.length === 0 ? (
             <p className="appelsParOrigineChart__empty">Aucune donnée disponible</p>
           ) : (
-            <ResponsiveContainer width="100%" height={300}>
+            <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
+                  isAnimationActive={false}
                   data={chartData}
                   cx="50%"
                   cy="50%"
-                  innerRadius={50}
-                  outerRadius={100}
+                  innerRadius="52%"
+                  outerRadius="96%"
                   paddingAngle={2}
                   dataKey="value"
                   nameKey="name"
-                  label={({ name, percent }: { name?: string; percent?: number }) =>
-                    percent && percent > 0.05 ? `${name} ${(percent * 100).toFixed(0)}%` : ''
-                  }
                 >
                   {chartData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip content={<OrigineTooltip />} />
-                <Legend
-                  verticalAlign="bottom"
-                  height={36}
-                  iconType="circle"
-                />
               </PieChart>
             </ResponsiveContainer>
           )}

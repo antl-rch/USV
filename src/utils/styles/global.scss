@@ -170,6 +170,10 @@ img {
   display: block;
 }
 
+:where(button) :where(span, svg, svg *) {
+  color: inherit;
+}
+
 input,
 button,
 textarea,
@@ -202,8 +206,13 @@ html {
 }
 
 @media (max-width: vars.$tabletWidth), (any-pointer: coarse) {
-  :where(h1, h2, h3, h4, p, a, label, dd, legend, button, pre) {
+  :where(h1, h2, h3, h4, p, a, label, dd, legend, pre) {
     overflow-wrap: anywhere;
+  }
+
+  // Réserver la largeur du mot le plus long dans les barres d’actions flexibles.
+  :where(button) {
+    overflow-wrap: break-word;
   }
 
   // Safari agrandit automatiquement les champs dont la police fait moins de 16 px.
@@ -217,6 +226,26 @@ html {
 
   textarea {
     resize: vertical;
+  }
+
+  .rbc-calendar .rbc-event-label,
+  .rbc-calendar .rbc-event-content {
+    color: inherit;
+  }
+
+  .rbc-month-view .rbc-date-cell {
+    padding-right: 0;
+    text-align: center;
+  }
+
+  .rbc-month-view .rbc-date-cell .rbc-button-link {
+    width: 100%;
+    min-height: 32px;
+    font-size: 0.875rem;
+  }
+
+  .rbc-calendar .rbc-toolbar button {
+    min-height: 44px;
   }
 }
 

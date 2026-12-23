@@ -172,10 +172,12 @@
 }
 .alertesHistoryRow__commentaire-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
 }
 .alertesHistoryRow__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
 }
 @media (min-width: vars.$tabletWidth) {

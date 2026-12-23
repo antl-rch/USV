@@ -1,0 +1,200 @@
+@use '../../../utils/styles/mixins' as m;
+@use '../../../utils/styles/variables' as v;
+.dirigeants {
+  @include m.mainView;
+  color: #252339;
+}
+.dirigeants main {
+  @include m.centeredContainer(1380px);
+  padding: 1.5rem 1rem 4rem;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dirigeants main > button {
+  justify-self: start;
+}
+.dirigeants h1,
+.dirigeants h2,
+.dirigeants h3 {
+  margin: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.dirigeants h1 {
+  font-size: 1.8rem;
+}
+.dirigeants h2,
+.dirigeants aside h1 {
+  font-size: 1.4rem;
+}
+.dirigeants :is(h1, h2, h3) small {
+  font-size: 0.88rem;
+  background: #ede9fe;
+  color: v.$utilsDark;
+  padding: 0.25rem 0.65rem;
+  border-radius: 1rem;
+  display: inline-block;
+  vertical-align: middle;
+}
+.dirigeants__filters,
+#dirigeants-table,
+.dirigeants aside,
+.dirigeants article {
+  @include m.card(12px, light);
+  padding: 1.25rem;
+}
+.dirigeants__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.dirigeants__filters label {
+  flex: 1 1 11rem;
+  min-width: 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.dirigeants__filters label:first-child {
+  flex: 2 1 17rem;
+}
+.dirigeants__filters small,
+.dirigeants dt {
+  font-weight: 400;
+  color: #605d71;
+  font-size: 0.84rem;
+}
+.dirigeants__filters > button {
+  margin-top: 1.45rem;
+  min-height: 44px;
+}
+.dirigeants__filters input,
+.dirigeants__filters select {
+  width: 100%;
+  min-width: 0;
+  background: white;
+  border: 1px solid v.$borderColor;
+  padding: 0.6rem;
+  border-radius: 7px;
+  font-size: 1rem;
+  min-height: 44px;
+}
+#dirigeants-table {
+  overflow-x: auto;
+  padding: 0;
+}
+#dirigeants-table table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+#dirigeants-table th,
+#dirigeants-table td {
+  padding: 1rem;
+  border-bottom: 1px solid v.$borderColor;
+  white-space: nowrap;
+}
+#dirigeants-table th {
+  background: #f6f4fb;
+  font-weight: 600;
+}
+#dirigeants-table tr {
+  cursor: pointer;
+}
+#dirigeants-table tr:hover,
+#dirigeants-table tr:focus-within {
+  background: #f5f1ff;
+}
+#dirigeants-table button {
+  font: inherit;
+  font-weight: 600;
+  color: v.$utilsDark;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+.dirigeants main nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.dirigeants__split {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 2.4fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.dirigeants aside {
+  position: sticky;
+  top: calc(#{m.$header-height} + #{m.$subnav-height} + 1rem);
+  max-height: calc(100dvh - #{m.$header-height} - #{m.$subnav-height} - 2rem);
+  overflow-y: auto;
+  border-top: 4px solid v.$utilsPrimary;
+}
+.dirigeants article {
+  margin-top: 1rem;
+}
+.dirigeants article p {
+  color: v.$utilsDark;
+  margin: 0.4rem 0 0;
+}
+.dirigeants dl {
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 1rem;
+}
+.dirigeants dd {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.dirigeants aside dl {
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
+}
+.dirigeants aside dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  border-top: 1px solid v.$borderColor;
+  padding-top: 0.7rem;
+}
+.dirigeants aside dd {
+  margin: 0;
+  text-align: right;
+}
+@media (max-width: 760px) {
+  .dirigeants__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dirigeants aside {
+    position: static;
+    max-height: none;
+  }
+  .dirigeants__filters > button {
+    margin-top: 0;
+  }
+}
+.dirigeants__range {
+  display: flex;
+  flex: 1 0 100%;
+  min-width: 0;
+  gap: 1rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.dirigeants__range label:first-child,
+.dirigeants__range label {
+  flex: 1 1 12rem;
+}
+.dirigeants__range small {
+  flex-basis: 100%;
+}

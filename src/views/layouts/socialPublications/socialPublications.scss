@@ -110,6 +110,7 @@
 #socialPublicationView .socialPublicationView__panel-header {
   align-items: flex-start;
   display: flex;
+  flex-wrap: wrap;
   margin-bottom: 1.1em;
 }
 
@@ -344,6 +345,7 @@
 
 #socialPublicationView .socialPublicationView__form-actions {
   display: flex;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
   justify-content: flex-end;
 }
@@ -661,6 +663,7 @@
 
 #socialPublicationView .socialPublicationView__history-detail-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   margin-top: 1.25em;
 }

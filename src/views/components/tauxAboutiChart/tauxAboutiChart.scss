@@ -3,18 +3,17 @@
 #tauxAboutiChart {
   @include mixins.card(12px, light);
 }
-#tauxAboutiChart {
-  margin-bottom: 2em;
-}
 #tauxAboutiChart .tauxAboutiChart__container {
   display: flex;
   flex-direction: column;
   gap: 1em;
-  padding: 1.5em;
+  padding: 1.25em;
 }
 #tauxAboutiChart .tauxAboutiChart__header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25em 0.75em;
   justify-content: space-between;
 }
 #tauxAboutiChart .tauxAboutiChart__header h3 {
@@ -33,13 +32,13 @@
 }
 #tauxAboutiChart .tauxAboutiChart__chart {
   position: relative;
-  min-height: 20em;
+  height: clamp(12rem, 60vw, 16rem);
 }
 #tauxAboutiChart .tauxAboutiChart__empty {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 20em;
+  height: 100%;
   margin: 0;
   color: vars.$fontColorSecondary;
   font-size: 0.95rem;
@@ -76,6 +75,7 @@
   #tauxAboutiChart .tauxAboutiChart__details {
     flex-direction: row;
     justify-content: center;
-    gap: 2em;
+    flex-wrap: wrap;
+    gap: 1em;
   }
 }
