@@ -54,7 +54,6 @@ export function Directory() {
               <option value="">Toutes</option>
               <option value="multiple">Plusieurs entreprises</option>
               <option value="holding">Avec holding</option>
-              <option value="cible">CA de 5 à 20 M€</option>
             </select>
           </label>
           <label>
@@ -68,9 +67,70 @@ export function Directory() {
               <option value="email">Avec e-mail</option>
             </select>
           </label>
+          <label>
+            CA cumulé
+            <select
+              value={vm.revenue}
+              onChange={(event) => vm.changeRevenue(event.target.value)}
+            >
+              <option value="">Tous les montants</option>
+              <option value="lt2">Moins de 2 M€</option>
+              <option value="2-5">De 2 à 5 M€</option>
+              <option value="5-10">De 5 à 10 M€</option>
+              <option value="10-20">De 10 à 20 M€</option>
+              <option value="20-50">De 20 à 50 M€</option>
+              <option value="ge50">50 M€ et plus</option>
+              <option value="unknown">Non renseigné</option>
+              <option value="custom">Fourchette personnalisée</option>
+            </select>
+          </label>
           <Button style="grey" onClick={vm.reset}>
             Réinitialiser
           </Button>
+          {vm.revenue === 'custom' && (
+            <form
+              className="dirigeants__range"
+              onSubmit={(event) => {
+                event.preventDefault();
+                vm.changeRevenue('custom');
+              }}
+            >
+              <label>
+                CA minimum (€)
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="2 000 000"
+                  value={vm.minimum}
+                  onChange={(e) => vm.setMinimum(e.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                CA maximum (€)
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="5 000 000"
+                  value={vm.maximum}
+                  onChange={(e) => vm.setMaximum(e.target.value)}
+                  required
+                />
+              </label>
+              <Button type="submit" style="gradient" disabled={!vm.validRange}>
+                Appliquer
+              </Button>
+              <small role="status">
+                {!vm.validRange
+                  ? 'Renseignez deux montants positifs ou nuls, du plus petit au plus grand.'
+                  : vm.pendingRange
+                    ? 'Cliquez sur Appliquer pour actualiser les résultats.'
+                    : 'Bornes incluses'}
+              </small>
+            </form>
+          )}
         </section>
         {vm.error ? (
           <p role="alert">{vm.error}</p>

@@ -47,7 +47,22 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
   expect(requests.some((r) => r.includes('q=Ma'))).toBe(false);
   await input.fill('Mar');
   await expect.poll(() => requests.at(-1)).toContain('q=Mar');
-  await page.getByRole('combobox', { name: 'Entreprises' }).selectOption('holding');
+  await page
+    .getByRole('combobox', { name: 'Entreprises' })
+    .selectOption('holding');
+  const revenue = page.getByRole('combobox', { name: 'CA cumulé' });
+  await revenue.selectOption('2-5');
+  await expect.poll(() => requests.at(-1)).toContain('ca=2-5');
+  await revenue.selectOption('custom');
+  await page.getByLabel('CA minimum (€)').fill('2500000');
+  await page.getByLabel('CA maximum (€)').fill('100');
+  const apply = page.getByRole('button', { name: 'Appliquer' });
+  await expect(apply).toBeDisabled();
+  await page.getByLabel('CA maximum (€)').fill('6000000');
+  await apply.click();
+  await expect
+    .poll(() => requests.at(-1))
+    .toContain('caMin=2500000&caMax=6000000');
   await page.getByRole('button', { name: 'Suivant' }).click();
   await expect.poll(() => requests.at(-1)).toContain('page=2');
   const row = page.getByRole('button', { name: 'Camille Martin 20' });
@@ -68,6 +83,9 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
     .poll(() => page.evaluate(() => window.scrollY))
     .toBeCloseTo(y, 0);
   await expect(input).toHaveValue('Mar');
+  await expect(revenue).toHaveValue('custom');
+  await expect(page.getByLabel('CA minimum (€)')).toHaveValue('2500000');
+  await expect(page.getByLabel('CA maximum (€)')).toHaveValue('6000000');
   await expect(page.getByRole('combobox', { name: 'Entreprises' })).toHaveValue(
     'holding',
   );

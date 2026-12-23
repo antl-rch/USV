@@ -162,6 +162,28 @@ export function useDirigeants() {
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(params.get('q') || '');
+  const [custom, setCustom] = useState(params.get('ca') === 'custom');
+  const [minimum, setMinimum] = useState(params.get('caMin') || '');
+  const [maximum, setMaximum] = useState(params.get('caMax') || '');
+  const validAmount = (value: string) =>
+    /^[0-9]{1,13}([.][0-9]{1,2})?$/.test(value);
+  const validRange =
+    validAmount(minimum) &&
+    validAmount(maximum) &&
+    Number(minimum) <= Number(maximum);
+  const changeRevenue = (value: string) => {
+    setCustom(value === 'custom');
+    const next = new URLSearchParams(params);
+    for (const key of ['page', 'ca', 'caMin', 'caMax']) next.delete(key);
+    if (value === 'custom') {
+      if (validRange) {
+        next.set('ca', 'custom');
+        next.set('caMin', minimum);
+        next.set('caMax', maximum);
+      }
+    } else if (value) next.set('ca', value);
+    setParams(next, { replace: true });
+  };
   const page = Number(params.get('page') || 1);
   const query = params.toString();
   const result = useDirectoryData(query, getDirigeants);
@@ -200,6 +222,16 @@ export function useDirigeants() {
     setSearch,
     params,
     update,
+    revenue: custom ? 'custom' : params.get('ca') || '',
+    changeRevenue,
+    minimum,
+    maximum,
+    setMinimum,
+    setMaximum,
+    validRange,
+    pendingRange:
+      custom &&
+      (minimum !== params.get('caMin') || maximum !== params.get('caMax')),
     majorites,
     page,
     pages,
@@ -208,6 +240,9 @@ export function useDirigeants() {
     total: result?.data?.total.toLocaleString('fr-FR'),
     reset: () => {
       setSearch('');
+      setCustom(false);
+      setMinimum('');
+      setMaximum('');
       setParams({}, { replace: true });
     },
     back: () => void navigate('/operations/prospects'),
