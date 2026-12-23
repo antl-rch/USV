@@ -15,6 +15,10 @@ const selectStyles = createReactSelectStyles<
   { value: string; label: string },
   false
 >();
+const departmentStyles = createReactSelectStyles<
+  { value: string; label: string },
+  true
+>(true);
 function SortHeader({
   label,
   header,
@@ -81,6 +85,27 @@ export function Directory() {
               />
             </div>
           ))}
+          <div className="dirigeants__filter dirigeants__departments">
+            <label htmlFor="dirigeants-departements">
+              Départements des sièges
+            </label>
+            <Select
+              inputId="dirigeants-departements"
+              isMulti
+              isSearchable
+              isClearable
+              closeMenuOnSelect={false}
+              blurInputOnSelect={false}
+              options={vm.departments}
+              value={vm.selectedDepartments}
+              onChange={vm.changeDepartments}
+              placeholder="Code ou nom du département…"
+              noOptionsMessage={() => 'Aucun département trouvé'}
+              styles={departmentStyles}
+              classNamePrefix="reactSelect"
+              menuPlacement="auto"
+            />
+          </div>
           <Button style="grey" onClick={vm.reset}>
             Réinitialiser
           </Button>

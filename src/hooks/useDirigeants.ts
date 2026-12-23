@@ -5,6 +5,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
+import { DEPARTEMENTS } from '../utils/constants/index.ts';
 import { getDirigeants, getDirigeant } from '../API/services/index.ts';
 import type {
   Dirigeant,
@@ -262,6 +263,7 @@ export function useDirigeants() {
         : 'asc';
     return { direction, toggle: () => update('tri', column + '-' + next) };
   }
+  const departmentCodes = new Set(params.get('departements')?.split(','));
   const query = params.toString();
   const result = useDirectoryData(query, getDirigeants);
   const pages = Math.max(1, Math.ceil((result?.data?.total ?? 0) / 30));
@@ -297,6 +299,12 @@ export function useDirigeants() {
   return {
     search,
     setSearch,
+    departments: DEPARTEMENTS,
+    selectedDepartments: DEPARTEMENTS.filter(({ value }) =>
+      departmentCodes.has(value),
+    ),
+    changeDepartments: (selection: readonly { value: string }[]) =>
+      update('departements', selection.map((option) => option.value).join(',')),
     filters: filterDefinitions.map((filter) => {
       const value =
         filter.key === 'ca' && custom ? 'custom' : params.get(filter.key) || '';
