@@ -12,6 +12,11 @@ import type {
   FicheDirigeant,
 } from '../utils/types/index.ts';
 
+import {
+  formatPhoneNumber,
+  sanitizePhoneNumber,
+} from '../utils/scripts/index.ts';
+
 const directory = '/operations/prospects/dirigeants';
 const majorites: Record<string, string> = {
   probable_fort: 'Forte probabilité',
@@ -19,6 +24,52 @@ const majorites: Record<string, string> = {
   peu_probable: 'Peu probable',
   a_verifier: 'À vérifier',
 };
+const filterDefinitions = [
+  {
+    key: 'majorite',
+    label: 'Actionnaire majoritaire',
+    values: { '': 'Tous les profils', ...majorites },
+  },
+  {
+    key: 'groupe',
+    label: 'Entreprises',
+    values: {
+      '': 'Toutes',
+      multiple: 'Plusieurs entreprises',
+      holding: 'Avec holding',
+    },
+  },
+  {
+    key: 'contact',
+    label: 'Coordonnées',
+    values: { '': 'Toutes', telephone: 'Avec téléphone', email: 'Avec e-mail' },
+  },
+  {
+    key: 'ca',
+    label: 'CA cumulé',
+    values: {
+      '': 'Tous les montants',
+      lt2: 'Moins de 2 M€',
+      '2-5': 'De 2 à 5 M€',
+      '5-10': 'De 5 à 10 M€',
+      '10-20': 'De 10 à 20 M€',
+      '20-50': 'De 20 à 50 M€',
+      ge50: '50 M€ et plus',
+      unknown: 'Non renseigné',
+      custom: 'Fourchette personnalisée',
+    },
+  },
+].map(({ key, label, values }) => ({
+  key,
+  label,
+  options: Object.entries(values).map(([value, label]) => ({ value, label })),
+}));
+
+type SortColumn = 'nom' | 'ca';
+function mobile(value: string | null) {
+  const digits = sanitizePhoneNumber(value || '').replace(/^(?:00)?330?/, '0');
+  return /^0[67][0-9]{8}$/.test(digits) ? digits : null;
+}
 const euros = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
   currency: 'EUR',
@@ -31,6 +82,12 @@ const join = (...values: (string | number | null)[]) =>
 const date = (s: string | null) =>
   s?.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1');
 function person(d: Dirigeant) {
+  const direct = mobile(d.telephone_direct);
+  const companyMobile = mobile(d.telephone_entreprise_principal);
+  const portable = direct || companyMobile;
+  const other = [d.telephone_direct, d.telephone_entreprise_principal].find(
+    (number) => number && (!portable || mobile(number) !== portable),
+  );
   return {
     id: d.id_dirigeant,
     name:
@@ -44,7 +101,9 @@ function person(d: Dirigeant) {
     count: d.nb_entreprises_total,
     holdings: d.nb_holdings,
     revenue: money(d.ca_cumule_entreprises),
-    phone: d.telephone_direct || d.telephone_entreprise_principal,
+    portable: formatPhoneNumber(portable),
+    companyMobile: !direct && Boolean(companyMobile),
+    phone: other ? formatPhoneNumber(other) : null,
     email: d.email_pro,
   };
 }
@@ -185,6 +244,24 @@ export function useDirigeants() {
     setParams(next, { replace: true });
   };
   const page = Number(params.get('page') || 1);
+  const tri = params.get('tri') || 'nom-asc';
+  function sortHeader(column: SortColumn) {
+    const active = tri.startsWith(column + '-');
+    const asc = tri.endsWith('-asc');
+    const direction: 'ascending' | 'descending' | 'none' = active
+      ? asc
+        ? 'ascending'
+        : 'descending'
+      : 'none';
+    const next = active
+      ? asc
+        ? 'desc'
+        : 'asc'
+      : column === 'ca'
+        ? 'desc'
+        : 'asc';
+    return { direction, toggle: () => update('tri', column + '-' + next) };
+  }
   const query = params.toString();
   const result = useDirectoryData(query, getDirigeants);
   const pages = Math.max(1, Math.ceil((result?.data?.total ?? 0) / 30));
@@ -220,8 +297,18 @@ export function useDirigeants() {
   return {
     search,
     setSearch,
-    params,
-    update,
+    filters: filterDefinitions.map((filter) => {
+      const value =
+        filter.key === 'ca' && custom ? 'custom' : params.get(filter.key) || '';
+      return {
+        ...filter,
+        selected: filter.options.find((option) => option.value === value),
+        change: (v: string) =>
+          filter.key === 'ca' ? changeRevenue(v) : update(filter.key, v),
+      };
+    }),
+    nameHeader: sortHeader('nom'),
+    revenueHeader: sortHeader('ca'),
     revenue: custom ? 'custom' : params.get('ca') || '',
     changeRevenue,
     minimum,
@@ -232,7 +319,7 @@ export function useDirigeants() {
     pendingRange:
       custom &&
       (minimum !== params.get('caMin') || maximum !== params.get('caMax')),
-    majorites,
+
     page,
     pages,
     error: result?.error,
