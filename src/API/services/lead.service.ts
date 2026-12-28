@@ -1,7 +1,7 @@
 import type { AxiosResponse } from 'axios';
 import { getRequest, patchRequest, postRequest } from '../APICalls.ts';
 import { getApiBaseUrl } from '../../utils/scripts/index.ts';
-import type { LeadClient, LeadClientListParams, LeadClientStats } from '../../utils/types/index.ts';
+import type { Appel, LeadClient, LeadClientListParams, LeadClientStats } from '../../utils/types/index.ts';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -95,6 +95,20 @@ export const getAllLeadClientsService = async (params?: LeadClientListParams): P
       limit: leads.length,
     },
   };
+};
+
+interface DirectorHistory {
+  appels: Appel[];
+  leads: LeadClient[];
+  page: number;
+  total: number;
+  totalPages: number;
+}
+
+export const getDirectorHistoryService = async (id: number, page: number): Promise<DirectorHistory> => {
+  const response: AxiosResponse<ApiResponse<DirectorHistory>> = await getRequest(`/leads/${id}/historique-dirigeant?page=${page}&limit=5`);
+  if (!response.data.success || !response.data.data) throw new Error(response.data.message || 'Historique indisponible');
+  return response.data.data;
 };
 
 export const getLeadClientByIdService = async (idLead: number): Promise<LeadClient> => {

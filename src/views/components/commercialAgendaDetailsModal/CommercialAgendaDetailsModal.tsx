@@ -15,7 +15,7 @@ export function CommercialAgendaDetailsModal({ viewModel }: CommercialAgendaDeta
     <div className="commercialAgenda__modalBody">
       <span className="commercialAgenda__status" style={{ backgroundColor: presentation.statusColor, color: presentation.textColor }}>{presentation.statusLabel}</span>
       <dl className="commercialAgenda__details">
-        <div><dt><IoPersonOutline /> Prospect</dt><dd>{presentation.prospectLabel}</dd></div>
+        <div><dt><IoPersonOutline /> {rendezVous.id_dirigeant ? 'Dirigeant' : 'Prospect'}</dt><dd>{presentation.prospectLabel}</dd></div>
         <div><dt><IoCalendarOutline /> Date et heure</dt><dd>{presentation.dateLabel} à {presentation.timeLabel}</dd></div>
         <div><dt><IoMegaphoneOutline /> Campagne</dt><dd>{presentation.campaignLabel}</dd></div>
         {presentation.phone && <div><dt><IoCallOutline /> Téléphone</dt><dd>{presentation.phone}</dd></div>}

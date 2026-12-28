@@ -64,7 +64,8 @@ export interface RendezVousAppelSource {
 export interface RendezVousItem {
   id_rendez_vous: number;
   id_agent: number;
-  id_prospect: number;
+  id_dirigeant?: number | null;
+  id_prospect: number | null;
   id_campagne: number;
   date_rdv: string;
   heure_rdv: string;
@@ -96,6 +97,8 @@ export interface RendezVousItem {
 
 export type LeadClient = Omit<RendezVousItem, 'id_rendez_vous'> & {
   id_lead: number;
+  commentaire_dirigeant?: string;
+  source_telephone?: 'mobile_direct' | 'standard' | null;
   id_appel?: number | null;
   entreprise_plus_de_cinq_salaries: boolean;
   fiche_envoyee_at?: string | null;

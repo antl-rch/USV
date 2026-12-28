@@ -60,6 +60,7 @@ const EXPECTED_ROUTES = [
   'operations/qualite',
   'operations/prospects',
   'operations/prospects/dirigeants',
+  'operations/prospects/dirigeants/inject',
   'operations/prospects/dirigeants/:id',
   'operations/prospects/transfert',
   'operations/prospects/enrichissement',

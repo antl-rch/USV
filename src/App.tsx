@@ -32,7 +32,7 @@ import {
   BookingPage as BookingPageWithAuth,
   CampagneForm as CampagneFormWithAuth,
   ScriptSupport,
-  Dirigeants, DirigeantDetail,
+  Dirigeants, DirigeantInjectionPage, DirigeantDetail,
   ProspectTransfer,
   CampagnesList as CampagnesListWithAuth,
   CentreAppels as CentreAppelsWithAuth,
@@ -217,6 +217,7 @@ function App(): ReactElement {
         <Route path={"operations/qualite"} element={<QualiteWithAuth />}></Route>
         <Route path={"operations/prospects"} element={<ProspectsViewWithAuth />}></Route>
         <Route path="operations/prospects/dirigeants" element={<Dirigeants />} />
+        <Route path="operations/prospects/dirigeants/inject" element={<DirigeantInjectionPage />} />
         <Route path="operations/prospects/dirigeants/:id" element={<DirigeantDetail />} />
         <Route path="operations/prospects/transfert" element={<ProspectTransfer />} />
         <Route path={"operations/prospects/enrichissement"} element={<ProspectEnrichmentWithAuth />}></Route>

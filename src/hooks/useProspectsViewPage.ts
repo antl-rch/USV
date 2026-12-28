@@ -8,7 +8,8 @@ import { useProspectDetailView } from './useProspectDetailView.ts';
 
 export function useProspectsViewPage() {
   const navigate = useNavigate();
-  const { campagnes } = useCampagnes();
+  const { campagnes: allCampaigns } = useCampagnes();
+  const campagnes = useMemo(() => allCampaigns.filter(c => c.source_prospection !== 'dirigeant'), [allCampaigns]);
   const prospectsState = useProspects(campagnes);
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [jumpToPage, setJumpToPage] = useState('');

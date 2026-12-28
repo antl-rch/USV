@@ -122,6 +122,7 @@ export function toCommercialAgendaAgentOption(agent: CommercialAgendaAgent): Com
 
 export function formatCommercialAgendaProspect(rendezVous: RendezVousItem): string {
   const prospect = rendezVous.prospect;
+  if (rendezVous.id_dirigeant) return rendezVous.interlocuteur_nom || `Dirigeant #${rendezVous.id_dirigeant}`;
   if (!prospect) return `Prospect #${rendezVous.id_prospect}`;
   const contact = [prospect.prenom, prospect.nom].filter(Boolean).join(' ').trim();
   return contact || prospect.raison_sociale || `Prospect #${rendezVous.id_prospect}`;
@@ -153,8 +154,8 @@ export function buildCommercialAgendaPresentation(rendezVous: RendezVousItem): C
     dateLabel: format(parseISO(rendezVous.date_rdv), 'EEEE d MMMM yyyy', { locale: fr }),
     editable: lockedMessage === null,
     lockedMessage,
-    notes: rendezVous.is_rappel_force ? rendezVous.notes ?? null : rendezVous.derniere_note_closing ?? null,
-    phone: rendezVous.prospect?.telephone ?? rendezVous.prospect?.telephone_contact ?? null,
+    notes: rendezVous.is_rappel_force ? rendezVous.notes ?? null : rendezVous.derniere_note_closing ?? (rendezVous.id_dirigeant ? rendezVous.notes ?? null : null),
+    phone: rendezVous.telephone_contact_snapshot ?? rendezVous.prospect?.telephone ?? rendezVous.prospect?.telephone_contact ?? null,
     prospectLabel: formatCommercialAgendaProspect(rendezVous),
     statusColor: appearance.color,
     statusLabel: appearance.label,

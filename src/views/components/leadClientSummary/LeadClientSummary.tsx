@@ -52,10 +52,10 @@ export function LeadClientSummary({ scheduleEditor, lead, addressEditor, notesUp
   return (
     <>
       <section className="details-section card-style">
-        <h3 className="section-title"><IoBusiness /> Client & contact</h3>
+        <h3 className="section-title"><IoBusiness /> {lead.id_dirigeant ? 'Rendez-vous avec le dirigeant' : 'Client & contact'}</h3>
         {lead.bookingAntl && <p>Lié au rendez-vous #{lead.bookingAntl.id_booking} de l’agenda ANTL. Le déplacement du rendez-vous synchronise également l’agenda ANTL.</p>}
         <div className="details-grid">
-          <div className="grid-item full-width"><span className="grid-label">Client</span><span className="grid-value grid-value--bold">{formatLeadProspectLabel(lead)}</span></div>
+          {!lead.id_dirigeant && <div className="grid-item full-width"><span className="grid-label">Client</span><span className="grid-value grid-value--bold">{formatLeadProspectLabel(lead)}</span></div>}
           <div className="grid-item">
             <div className="leadClientDetails__notes-label"><span className="grid-label">Interlocuteur</span><button type="button" className="leadClientDetails__notes-edit" onClick={contactEditor.start} disabled={contactUpdateLoading} aria-label="Modifier l’interlocuteur"><IoPencil /></button></div>
             {contactEditor.editing ? <form className="leadClientDetails__notes-form" onSubmit={(event) => { void contactEditor.submit(event); }}>
@@ -65,9 +65,9 @@ export function LeadClientSummary({ scheduleEditor, lead, addressEditor, notesUp
             </form> : <span className="grid-value leadClientDetails__contact"><IoPerson />{resolveLeadContactName(lead)}</span>}
           </div>
           <div className="grid-item"><span className="grid-label">Fonction</span><span className="grid-value">{resolveLeadContactRole(lead)}</span></div>
-          <div className="grid-item"><span className="grid-label">Téléphone</span><span className="grid-value">{resolveLeadContactPhone(lead)}</span></div>
+          <div className="grid-item"><span className="grid-label">{lead.source_telephone === 'standard' ? 'Standard de contact' : 'Téléphone'}</span><span className="grid-value">{resolveLeadContactPhone(lead)}</span></div>
           <div className="grid-item"><span className="grid-label">Email</span><span className="grid-value">{resolveLeadContactEmail(lead)}</span></div>
-          <div className="grid-item full-width"><AddressEditor title="Adresse du prospect" lines={[formatLeadProspectAddress(lead)]} viewModel={addressEditor} notice="Cette adresse est celle de la fiche prospect, partagée avec ses autres rendez-vous client. Les adresses des commandes existantes ne sont pas modifiées." /></div>
+          {!lead.id_dirigeant && <div className="grid-item full-width"><AddressEditor title="Adresse du prospect" lines={[formatLeadProspectAddress(lead)]} viewModel={addressEditor} notice="Cette adresse est celle de la fiche prospect, partagée avec ses autres rendez-vous client. Les adresses des commandes existantes ne sont pas modifiées." /></div>}
         </div>
       </section>
       <section className="details-section card-style">
@@ -91,6 +91,7 @@ export function LeadClientSummary({ scheduleEditor, lead, addressEditor, notesUp
           <div className="grid-item full-width"><span className="grid-label">Motif</span><span className="grid-value">{lead.motif ?? '—'}</span></div>
           <div className="grid-item full-width">
             <div className="leadClientDetails__notes-label"><span className="grid-label">Notes du rendez-vous</span><button type="button" className="leadClientDetails__notes-edit" onClick={startNotesEdition} title="Modifier les notes" aria-label="Modifier les notes du rendez-vous"><IoPencil /></button></div>
+            {lead.id_dirigeant && lead.commentaire_dirigeant && <p className="notes-text" style={{ whiteSpace: 'pre-line' }}>{lead.commentaire_dirigeant}</p>}
             {isEditingNotes ? (
               <form className="leadClientDetails__notes-form" onSubmit={(event) => { void submitNotes(event); }}>
                 <textarea value={notesDraft} onChange={(event) => setNotesDraft(event.target.value)} maxLength={10000} autoFocus disabled={notesUpdateLoading} aria-label="Notes du rendez-vous" />

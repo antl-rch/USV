@@ -17,6 +17,9 @@ export function CampagneGeneralFields({ viewModel }: CampagneGeneralFieldsProps)
     isLeadCampaign,
     isCreantlCampaign,
     handleChange,
+    sourceOptions,
+    sourceOption,
+    handleSourceChange,
     handleVariantChange,
     handleDeleteLogo,
     handleLeadBookingWeekdayChange,
@@ -46,7 +49,22 @@ export function CampagneGeneralFields({ viewModel }: CampagneGeneralFieldsProps)
         <label>Date de début *<input type="date" name="date_debut" value={form.date_debut} onChange={handleChange} required /></label>
         <label>Date de fin<input type="date" name="date_fin" value={form.date_fin} onChange={handleChange} /></label>
       </div>
-      <div className="campagneForm__row"><label>Budget (€)<input type="number" name="budget" value={form.budget} onChange={handleChange} min="0" step="0.01" placeholder="0.00" /></label></div>
+      <div className="campagneForm__row">
+        <label htmlFor="campagne-source">Base d’injection
+          <Select
+            inputId="campagne-source"
+            name="source_prospection"
+            className="campagneForm__select"
+            classNamePrefix="reactSelect"
+            options={sourceOptions}
+            value={sourceOption}
+            onChange={(option) => { if (option) handleSourceChange(option.value); }}
+            isSearchable={false}
+            required
+          />
+          <span className="campagneForm__hint">La campagne apparaît dans le formulaire de la base choisie. Pour les dirigeants, seuls les appels et rappels sont disponibles hors Lead B2B.</span>
+        </label>
+        <label>Budget (€)<input type="number" name="budget" value={form.budget} onChange={handleChange} min="0" step="0.01" placeholder="0.00" /></label></div>
       <div className="campagneForm__row">
         <label>Code postal du centre de prospection
           <input

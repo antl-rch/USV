@@ -14,6 +14,8 @@ import type {
 } from '../utils/types/index.ts';
 
 import {
+  parseDirigeantNotes,
+  dirigeantContactHref,
   formatPhoneNumber,
   sanitizePhoneNumber,
 } from '../utils/scripts/index.ts';
@@ -26,6 +28,14 @@ const majorites: Record<string, string> = {
   a_verifier: 'À vérifier',
 };
 const filterDefinitions = [
+  {
+    key: 'zone',
+    label: 'Type d’implantation',
+    values: {
+      '': 'Siège dans le département',
+      implantation: 'Tout établissement actif, siège compris',
+    },
+  },
   {
     key: 'majorite',
     label: 'Actionnaire majoritaire',
@@ -113,9 +123,27 @@ function person(d: Dirigeant) {
     email: d.email_pro,
   };
 }
-type Field = [string, string | number | null | undefined];
+type Field = [
+  string,
+  string | number | null | undefined,
+  ('web' | 'email')?,
+];
 function fields(...rows: Field[]) {
-  return rows.filter(([, v]) => v != null && v !== '' && v !== '—');
+  return rows
+    .filter(([, v]) => v != null && v !== '' && v !== '—')
+    .map(([label, value, kind]) => ({
+      label,
+      parts: (kind
+        ? String(value)
+            .split(/\s*[|;]\s*/)
+            .filter(Boolean)
+        : [String(value)]
+      ).map((text) => ({
+        text,
+        href: kind ? dirigeantContactHref(text, kind) : undefined,
+        external: kind === 'web',
+      })),
+    }));
 }
 function company(e: EntrepriseDirigeant) {
   return {
@@ -153,8 +181,8 @@ function company(e: EntrepriseDirigeant) {
       ['Siège', join(e.adresse_siege, e.code_postal_siege, e.ville_siege)],
       ['Téléphone', e.telephone_prospect],
       ['Contact', e.telephone_contact_prospect],
-      ['Site web', e.site_web],
-      ['LinkedIn', e.linkedin_company_url],
+      ['Site web', e.site_web, 'web'],
+      ['LinkedIn', e.linkedin_company_url, 'web'],
       ['Effectif', join(e.effectif_libelle, e.annee_effectif)],
       ['Capital', money(e.capital_social)],
       ['Chiffre d’affaires', money(e.ca_dernier)],
@@ -167,6 +195,7 @@ function company(e: EntrepriseDirigeant) {
 }
 function profile(d: FicheDirigeant) {
   const p = person(d);
+  const notes = parseDirigeantNotes(d.notes);
   return {
     ...p,
     fields: fields(
@@ -175,8 +204,8 @@ function profile(d: FicheDirigeant) {
       ['Nationalité', d.nationalite],
       ['Ligne directe', d.telephone_direct],
       ['Standard', d.telephone_entreprise_principal],
-      ['E-mail', p.email],
-      ['LinkedIn', d.linkedin_url],
+      ['E-mail', p.email, 'email'],
+      ['LinkedIn', d.linkedin_url, 'web'],
       ['Actionnaire majoritaire', p.majority],
       ['Score', d.actionnaire_majoritaire_score],
       ['Entreprises actives', d.nb_entreprises_actives],
@@ -190,8 +219,9 @@ function profile(d: FicheDirigeant) {
           ? 'À qualifier'
           : d.statut_prospection,
       ],
-      ['Notes', d.notes],
+      ['Notes', notes.text],
     ),
+    sources: notes.sources,
     companies: d.entreprises.map(company),
   };
 }
@@ -303,6 +333,22 @@ export function useDirigeants() {
   }, [search, params, setParams]);
   return {
     search,
+    params,
+    update,
+    pendingSearch:
+      (search.trim().length >= 3 ? search.trim() : '') !==
+      (params.get('q') || ''),
+    loadFilters: (criteria: Record<string, string>) => {
+      setSearch(criteria.q || '');
+      setCustom(criteria.ca === 'custom');
+      setMinimum(criteria.caMin || '');
+      setMaximum(criteria.caMax || '');
+      setParams(criteria, { replace: true });
+    },
+    inject: () => void navigate(directory + '/inject' + location.search),
+    returnToDirectory: () =>
+      void navigate(directory + location.search, { replace: true }),
+    departmentLabel: 'Départements d’implantation',
     setSearch,
     departments: DEPARTEMENTS,
     selectedDepartments: DEPARTEMENTS.filter(({ value }) =>

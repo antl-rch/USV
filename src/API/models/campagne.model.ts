@@ -19,6 +19,7 @@ export class CampagneModel implements Campagne {
   budget: number | null;
   code_postal_maison_mere: string | null;
   code_postal_centre_prospection: string | null;
+  source_prospection: 'prospect' | 'dirigeant';
   autoriser_mobile: boolean;
   agents_count?: number;
   created_at?: string;
@@ -54,6 +55,7 @@ export class CampagneModel implements Campagne {
     this.budget = data.budget ?? null;
     this.code_postal_maison_mere = data.code_postal_maison_mere ?? null;
     this.code_postal_centre_prospection = data.code_postal_centre_prospection ?? null;
+    this.source_prospection = data.source_prospection ?? 'prospect';
     this.autoriser_mobile = data.autoriser_mobile ?? false;
     this.agents_count = data.agents_count;
     this.created_at = data.created_at;
@@ -103,6 +105,7 @@ export class CampagneModel implements Campagne {
       budget: this.budget,
       code_postal_maison_mere: this.code_postal_maison_mere,
       code_postal_centre_prospection: this.code_postal_centre_prospection,
+      source_prospection: this.source_prospection,
       autoriser_mobile: this.autoriser_mobile,
       agents_count: this.agents_count,
       created_at: this.created_at,

@@ -32,6 +32,7 @@ test('CampagneModel conserve Cigales en variante vente pour le workflow historiq
     budget: null,
     code_postal_maison_mere: null,
     code_postal_centre_prospection: null,
+    source_prospection: 'prospect',
     autoriser_mobile: false,
     agents_count: undefined,
     created_at: undefined,

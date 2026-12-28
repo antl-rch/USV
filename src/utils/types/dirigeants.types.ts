@@ -64,3 +64,45 @@ export interface PageDirigeants {
   total: number;
   items: Dirigeant[];
 }
+export type LotAction = 'inject' | 'withdraw' | 'exclude' | 'restore';
+export type LotRequest = {
+  campaign: number;
+  action: LotAction;
+  name: string;
+  limit: number;
+};
+export type LotRow = {
+  id_dirigeant: number;
+  nom_complet: string;
+  raison_sociale: Texte;
+  siren: Texte;
+  ca_dernier: number | null;
+  ca_cumule_entreprises: number | null;
+  tel: Texte;
+  source: 'mobile_direct' | 'standard';
+  reason: Texte;
+};
+export type LotAnalysis = { id: string; rows: LotRow[] };
+export type LotOptions = {
+  campaigns: {
+    id_campagne: number;
+    nom_campagne: string;
+    statut: string;
+    autoriser_mobile: boolean;
+  }[];
+  lots: {
+    id: string;
+    id_campagne: number;
+    nom: string;
+    action: LotAction;
+    created_at: string;
+    resultat: { count: number } | null;
+    criteres: Record<string, string>;
+  }[];
+  saved: {
+    id: string;
+    nom: string;
+    id_campagne: number;
+    criteres: Record<string, string>;
+  }[];
+};

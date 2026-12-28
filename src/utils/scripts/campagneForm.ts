@@ -19,6 +19,7 @@ export interface CampagneFormState {
   budget: string;
   code_postal_maison_mere: string;
   code_postal_centre_prospection: string;
+  source_prospection: NonNullable<Campagne['source_prospection']>;
   autoriser_mobile: boolean;
   siret: string;
   tva: string;
@@ -94,6 +95,7 @@ export const INITIAL_CAMPAGNE_FORM: CampagneFormState = {
   budget: '',
   code_postal_maison_mere: '',
   code_postal_centre_prospection: '',
+  source_prospection: 'prospect',
   autoriser_mobile: false,
   siret: '',
   tva: '',
@@ -182,6 +184,7 @@ export function buildCampagneFormState(campagne: Campagne): CampagneFormState {
     budget: campagne.budget != null ? String(campagne.budget) : '',
     code_postal_maison_mere: campagne.code_postal_maison_mere || '',
     code_postal_centre_prospection: campagne.code_postal_centre_prospection || '',
+    source_prospection: campagne.source_prospection ?? 'prospect',
     autoriser_mobile: campagne.autoriser_mobile,
     siret: campagne.siret || '',
     tva: campagne.tva || '',
@@ -327,6 +330,7 @@ export function buildCampagnePayload(form: CampagneFormState, campagneId: number
     budget: form.budget ? Number(form.budget) : undefined,
     code_postal_maison_mere: form.code_postal_maison_mere || undefined,
     code_postal_centre_prospection: form.code_postal_centre_prospection.trim() || null,
+    source_prospection: form.source_prospection,
     autoriser_mobile: form.autoriser_mobile,
     siret: form.siret || undefined,
     tva: form.tva || undefined,

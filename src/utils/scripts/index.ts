@@ -709,3 +709,4 @@ export {
   prepareEmployeeAccessSheet,
   takeEmployeeAccessSheet,
 } from './employeeAccessSheet.ts';
+export { parseDirigeantNotes, dirigeantContactHref } from './dirigeantNotes.ts';

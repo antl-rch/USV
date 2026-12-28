@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { apiSuccess, fulfillJson, installApiRoute } from './support.ts';
+import {
+  apiSuccess,
+  fulfillJson,
+  installApiRoute,
+  SALES_CAMPAIGN,
+} from './support.ts';
 test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tableau', async ({
   page,
 }) => {
@@ -96,7 +101,7 @@ test('Dirigeants : seuil, filtres, pagination, fiche fixe et restauration du tab
   await page.getByRole('button', { name: 'Suivant' }).click();
   await expect.poll(() => requests.at(-1)).toContain('page=2');
   const departments = page.getByRole('combobox', {
-    name: 'Départements des sièges',
+    name: 'Départements d’implantation',
   });
   await departments.fill('17');
   await page.getByRole('option', { name: '17 – Charente-Maritime' }).click();
@@ -216,4 +221,188 @@ test('Numéro de portable conserve les autres filtres et revient à la première
   await page.getByRole('button', { name: 'Réinitialiser' }).click();
   await expect(mobiles).toHaveCount(3);
   expect(new URL(page.url()).search).toBe('');
+});
+
+test('sources numérotées puis analyse et confirmation de la sélection', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  const person = {
+    id_dirigeant: 3,
+    nom_complet: 'Dominique Martin',
+    notes: 'Note libre. Sources: https://example.org/a | https://example.org/b',
+    linkedin_url: 'linkedin.com/in/dominique',
+    email_pro: 'direction@example.org',
+    telephone_direct: '+33 (0)6 12 34 56 78',
+    entreprises: [
+      {
+        id_lien: 1,
+        raison_sociale: 'Test',
+        site_web: 'www.example.org',
+        linkedin_company_url: 'https://linkedin.com/company/test',
+        telephone_prospect: '05 12 34 56 78',
+      },
+    ],
+  };
+  await installApiRoute(
+    page,
+    async (route, req) => {
+      let data: unknown;
+      if (req.path === '/dirigeants/3') data = person;
+      else if (req.path === '/dirigeants') data = { items: [person], total: 1 };
+      else if (req.path === '/dirigeants/lots')
+        data = {
+          campaigns: [
+            {
+              id_campagne: 20,
+              nom_campagne: 'CORPORATE CONNECTION',
+              statut: 'inactive',
+              autoriser_mobile: true,
+            },
+          ],
+          saved: [],
+          lots: [],
+        };
+      else if (req.path === '/dirigeants/lots/analyse') {
+        requests.push(route.request().url());
+        data = {
+          id: 'demo',
+          rows: [
+            {
+              ...person,
+              source: 'standard',
+              tel: '0512345678',
+              raison_sociale: 'Société test',
+              ca_dernier: 6000000,
+              reason: null,
+            },
+          ],
+        };
+      } else if (req.path === '/dirigeants/lots/demo/executer')
+        data = { count: 1 };
+      else return false;
+      await fulfillJson(route, apiSuccess(data));
+      return true;
+    },
+    [],
+  );
+  await page.goto(
+    '/operations/prospects/dirigeants?departements=17,94&zone=implantation',
+  );
+  await page.getByText('Dominique Martin').click();
+  await expect(page.getByText('Note libre.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Source 2' })).toHaveAttribute(
+    'href',
+    'https://example.org/b',
+  );
+  await expect(
+    page.getByRole('link', { name: 'linkedin.com/in/dominique' }),
+  ).toHaveAttribute('href', 'https://linkedin.com/in/dominique');
+  await expect(
+    page.getByRole('link', { name: 'www.example.org' }),
+  ).toHaveAttribute('href', 'https://www.example.org/');
+  await expect(
+    page.getByRole('link', { name: 'https://linkedin.com/company/test' }),
+  ).toHaveAttribute('target', '_blank');
+  await expect(
+    page.locator('a[href="mailto:direction@example.org"]'),
+  ).toBeVisible();
+  await expect(
+    page.getByText('+33 (0)6 12 34 56 78', { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText('05 12 34 56 78', { exact: true })).toBeVisible();
+  await expect(page.locator('.dirigeants__split a[href^="tel:"]')).toHaveCount(
+    0,
+  );
+  await page.goBack();
+  await page.getByRole('button', { name: 'Injecter' }).click();
+  await expect(
+    page.getByRole('combobox', { name: 'Départements d’implantation' }),
+  ).toBeVisible();
+  await page.getByLabel('Nom du lot').fill('Essai 17 et 94');
+  await page.getByRole('button', { name: 'Analyser le lot' }).click();
+  await expect(page.getByText('05 12 34 56 78')).toBeVisible();
+  expect(new URL(requests[0]).searchParams.get('departements')).toBe('17,94');
+  expect(new URL(requests[0]).searchParams.get('zone')).toBe('implantation');
+  await page.getByLabel(/Je confirme/).check();
+  await page.getByRole('button', { name: /Injecter · 1/ }).click();
+  await expect(page.getByText('1 fiches traitées.')).toBeVisible();
+});
+
+test('la base de campagne est enregistrée et relue, indépendamment de la variante', async ({
+  page,
+}) => {
+  let source = 'prospect';
+  const saves: string[] = [];
+  await installApiRoute(
+    page,
+    async (route, req) => {
+      if (req.path === '/campagnes/7') {
+        if (req.method === 'PUT') {
+          const data: { source_prospection: string } = route
+            .request()
+            .postDataJSON();
+          source = data.source_prospection;
+          saves.push(source);
+        }
+        await fulfillJson(
+          route,
+          apiSuccess({ ...SALES_CAMPAIGN, source_prospection: source }),
+        );
+      } else if (
+        req.path === '/campagnes/7/agents' ||
+        req.path === '/campagnes'
+      )
+        await fulfillJson(route, apiSuccess([]));
+      else if (req.path === '/dirigeants/lots')
+        await fulfillJson(
+          route,
+          apiSuccess({
+            campaigns: [
+              SALES_CAMPAIGN,
+              {
+                ...SALES_CAMPAIGN,
+                id_campagne: 24,
+                nom_campagne: 'Nouvelle campagne',
+              },
+            ],
+            saved: [],
+            lots: [],
+          }),
+        );
+      else if (req.path === '/dirigeants')
+        await fulfillJson(route, apiSuccess({ items: [], total: 0 }));
+      else if (req.path === '/campagnes/7/documents-script')
+        await fulfillJson(
+          route,
+          apiSuccess({
+            documents: [],
+            mailbox: { sender_name: '', sender_email: '' },
+          }),
+        );
+      else return false;
+      return true;
+    },
+    [],
+  );
+  await page.goto('/campagnes/7');
+  await page.locator('label[for=campagne-source] .reactSelect__control').click();
+  await page.getByRole('option', { name: 'Dirigeants', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Mettre à jour', exact: true })
+    .click();
+  await expect.poll(() => saves).toEqual(['dirigeant']);
+  await page.reload();
+  await expect(page.locator('input[name=source_prospection]')).toHaveValue(
+    'dirigeant',
+  );
+  await page.goto('/operations/prospect/7/inject');
+  await expect(page).toHaveURL(/dirigeants\/inject$/);
+  await expect(
+    page.getByText('Les Cigales · active', { exact: true }),
+  ).toBeVisible();
+  await page.locator('#lot-campaign').click();
+  await expect(
+    page.getByRole('option', { name: 'Nouvelle campagne · active' }),
+  ).toBeVisible();
 });
