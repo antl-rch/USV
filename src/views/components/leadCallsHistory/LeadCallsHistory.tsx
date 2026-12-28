@@ -12,7 +12,7 @@ export function LeadCallsHistory(props: LeadCallsHistoryProps): ReactElement {
       <h3 className="section-title"><IoCall /> Historique des appels campagne ({props.appelsTotal})</h3>
       {props.appelsLoading && <Loader message="Chargement des appels..." />}
       {props.appelsError && <p className="history-error">{props.appelsError}</p>}
-      {!props.appelsLoading && !props.appelsError && props.appels.length === 0 && <p className="history-empty">Aucun appel enregistré pour ce prospect sur cette campagne.</p>}
+      {!props.appelsLoading && !props.appelsError && props.appels.length === 0 && <p className="history-empty">Aucun appel enregistré pour ce contact sur cette campagne.</p>}
       {!props.appelsLoading && !props.appelsError && props.appels.length > 0 && (
         <div className="appels-history-list">
           {props.appels.map((appel) => (

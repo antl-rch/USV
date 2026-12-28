@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  getDirectorHistoryService,
   getLeadClientByIdService,
   getLeadClientDocumentUrl,
   getLeadClientsByProspectService,
@@ -55,7 +56,7 @@ export function useLeadClientDetails(idLead: number) {
   const [emailMessage, setEmailMessage] = useState('');
   const [isSendingEmail, setIsSendingEmail] = useState(false);
   const showEmployeeCountQualification = lead
-    ? shouldShowLeadEmployeeCountQualification(lead)
+    ? !lead.id_dirigeant && shouldShowLeadEmployeeCountQualification(lead)
     : false;
 
   const loadLead = useCallback(async (): Promise<void> => {
@@ -70,7 +71,7 @@ export function useLeadClientDetails(idLead: number) {
       setError(null);
       const result = await getLeadClientByIdService(idLead);
       if (!isLeadClientRendezVous(result.motif)) {
-        throw new Error('Ce rendez-vous ne correspond pas à un rendez-vous client MMA');
+        throw new Error('Ce rendez-vous ne correspond pas à un rendez-vous client');
       }
       setLead(result);
     } catch (loadError) {
@@ -83,14 +84,16 @@ export function useLeadClientDetails(idLead: number) {
   const loadAppels = useCallback(async (page = 1): Promise<void> => {
     const prospectId = lead?.prospect?.id_prospect;
     const campagneId = lead?.id_campagne;
-    if (!prospectId || !campagneId) {
-      return;
-    }
-
+    if (!lead || (!prospectId && !lead.id_dirigeant) || !campagneId) return;
     try {
       setAppelsLoading(true);
       setAppelsError(null);
-      const result = await getProspectAppelsService(prospectId, { page, limit: 5, campagne: campagneId });
+      const result = prospectId
+        ? await getProspectAppelsService(prospectId, { page, limit: 5, campagne: campagneId })
+        : await getDirectorHistoryService(lead.id_lead, page).then(history => {
+          setLeadHistory(history.leads);
+          return history;
+        });
       setAppels(result.appels);
       setAppelsPage(result.page);
       setAppelsTotalPages(result.totalPages);

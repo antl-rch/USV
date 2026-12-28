@@ -233,3 +233,44 @@
 .dirigeants__range small {
   flex-basis: 100%;
 }
+.dirigeants__sources {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem 1rem;
+}
+.dirigeants dd a {
+  overflow-wrap: anywhere;
+  text-underline-offset: 3px;
+  color: v.$utilsDark;
+  text-decoration: underline;
+}
+.dirigeants__filters input[type='number'],
+.dirigeants__filters input[type='text'] {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1rem;
+  padding: 0.5rem;
+  border: 1px solid v.$borderColor;
+  border-radius: 8px;
+}
+.dirigeants__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0.6rem 0;
+}
+.dirigeants main details {
+  @include m.card(12px, light);
+  padding: 1rem;
+}
+.dirigeants main summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+.dirigeants__filters .reactSelect__single-value {
+  white-space: normal;
+}

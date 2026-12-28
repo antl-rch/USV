@@ -16,6 +16,7 @@ import type {
   ModePaiement,
 } from '../utils/types/index.ts';
 import {
+  getErrorMessage,
   CAMPAGNE_PAYMENT_OPTIONS,
   INITIAL_CAMPAGNE_FORM,
   buildCampagneFormState,
@@ -90,6 +91,14 @@ export function useCampagneForm() {
     } else {
       setForm(prev => ({ ...prev, [name]: value }));
     }
+  };
+
+  const sourceOptions = [
+    { value: 'prospect', label: 'Prospects' },
+    { value: 'dirigeant', label: 'Dirigeants' },
+  ] as const;
+  const handleSourceChange = (source: CampagneFormState['source_prospection']) => {
+    setForm(previous => ({ ...previous, source_prospection: source }));
   };
 
   const handleVariantChange = (variant: CampaignVariant) => {
@@ -228,6 +237,7 @@ export function useCampagneForm() {
       const payload = buildCampagnePayload(form, campagneId);
 
       if (isEdit) {
+        if (existing?.source_prospection === payload.source_prospection) delete payload.source_prospection;
         await updateCampagneService(Number(id), payload);
         setSuccess('Campagne mise à jour avec succès');
         setTimeout(() => { void navigate('/campagnes'); }, 1500);
@@ -237,7 +247,7 @@ export function useCampagneForm() {
         void navigate('/campagnes');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur lors de l\'enregistrement');
+      setError(getErrorMessage(err, 'Erreur lors de l’enregistrement'));
     } finally {
       setIsLoading(false);
     }
@@ -257,6 +267,9 @@ export function useCampagneForm() {
     usesEmployeeCountLeadPricing,
     isCreantlCampaign: campagneId === 15,
     handleChange,
+    sourceOptions,
+    sourceOption: sourceOptions.find(option => option.value === form.source_prospection),
+    handleSourceChange,
     handleVariantChange,
     handleModesPaiementChange,
     handleLeadBookingWeekdayChange,

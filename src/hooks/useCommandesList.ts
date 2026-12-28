@@ -641,6 +641,7 @@ export function useCommandesList(initialSnapshot: CommandesListSnapshot | null =
     isCorbeille,
     isLeadCampaign,
     leadClients,
+    directorLeads: leadClients.length > 0 && leadClients.every(lead => Boolean(lead.id_dirigeant)),
     leadPage: leadFilters.page ?? 1,
     leadPagination,
     leadStats,

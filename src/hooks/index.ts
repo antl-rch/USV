@@ -285,3 +285,4 @@ export { useMonthlyProspection } from './useMonthlyProspection.ts';
 export type { MonthlyProspectionViewModel } from './useMonthlyProspection.ts';
 export { useWorkingTime, type WorkingTimeDetailView } from './useWorkingTime.ts';
 export { useDirigeants, useDirigeantDetail } from './useDirigeants.ts';
+export { useDirigeantLot } from './useDirigeantLot.ts';

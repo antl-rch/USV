@@ -3,6 +3,7 @@ import type { LeadBookingConfig, RendezVousAgent, RendezVousCampagne, RendezVous
 
 export interface CommandesCalendarLead {
   id_lead: number;
+  id_dirigeant?: number | null;
   id_campagne: number;
   id_agent: number;
   date_rdv: string;

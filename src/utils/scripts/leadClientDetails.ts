@@ -36,6 +36,7 @@ export function formatLeadDateTime(dateValue?: string | null, timeValue?: string
 }
 
 export function formatLeadProspectLabel(lead: LeadClient): string {
+  if (lead.id_dirigeant) return lead.interlocuteur_nom?.trim() || `Dirigeant #${lead.id_dirigeant}`;
   if (lead.raison_sociale_snapshot?.trim()) return lead.raison_sociale_snapshot.trim();
   if (!lead.prospect) {
     return '—';

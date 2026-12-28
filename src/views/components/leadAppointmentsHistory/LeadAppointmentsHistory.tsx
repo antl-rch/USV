@@ -13,7 +13,7 @@ export function LeadAppointmentsHistory({ leadHistory, leadHistoryError, leadHis
       <h3 className="section-title"><IoCall /> Historique des rendez-vous client ({leadHistory.length})</h3>
       {leadHistoryLoading && <Loader message="Chargement des rendez-vous..." />}
       {leadHistoryError && <p className="history-error">{leadHistoryError}</p>}
-      {!leadHistoryLoading && !leadHistoryError && leadHistory.length === 0 && <p className="history-empty">Aucun autre rendez-vous client sur cette campagne pour ce prospect.</p>}
+      {!leadHistoryLoading && !leadHistoryError && leadHistory.length === 0 && <p className="history-empty">Aucun autre rendez-vous client sur cette campagne pour ce contact.</p>}
       {!leadHistoryLoading && !leadHistoryError && leadHistory.length > 0 && (
         <div className="ventes-history-list">
           {leadHistory.map((historyItem) => (

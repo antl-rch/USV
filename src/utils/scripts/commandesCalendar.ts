@@ -11,6 +11,7 @@ export function getCalendarLeadDate(lead: CommandesCalendarLead): Date {
   return new Date(`${lead.date_rdv.slice(0, 10)}T${lead.heure_rdv.slice(0, 8)}`);
 }
 export function getCalendarLeadLabel(lead: CommandesCalendarLead): string {
+  if (lead.id_dirigeant) return lead.interlocuteur_nom || `Dirigeant #${lead.id_dirigeant}`;
   return lead.raison_sociale_snapshot || lead.prospect?.raison_sociale || [lead.prospect?.prenom, lead.prospect?.nom].filter(Boolean).join(' ') || lead.interlocuteur_nom || `L-${String(lead.id_lead).padStart(5, '0')}`;
 }
 export function buildCommandesCalendarEvents(data: CommandesCalendarData, start: string, end: string, view: CommandesCalendarView) {

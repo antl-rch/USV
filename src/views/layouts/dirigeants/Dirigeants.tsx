@@ -55,105 +55,14 @@ export function Directory() {
         <h1>
           Dirigeants <small aria-live="polite">{vm.total}</small>
         </h1>
-        <section
-          className="dirigeants__filters"
-          aria-label="Recherche et filtres"
+        <Button
+          style="gradient"
+          onClick={vm.inject}
+          disabled={vm.pendingSearch || vm.pendingRange}
         >
-          <label>
-            Recherche globale
-            <input
-              type="search"
-              maxLength={120}
-              placeholder="Nom, entreprise, SIREN, ville…"
-              value={vm.search}
-              onChange={(event) => vm.setSearch(event.target.value)}
-            />
-            <small>À partir de 3 caractères</small>
-          </label>
-          {vm.filters.map((filter) => (
-            <div key={filter.key} className="dirigeants__filter">
-              <label htmlFor={'dirigeants-' + filter.key}>{filter.label}</label>
-              <Select
-                inputId={'dirigeants-' + filter.key}
-                options={filter.options}
-                value={filter.selected}
-                onChange={(option) => filter.change(option?.value ?? '')}
-                styles={selectStyles}
-                isSearchable={false}
-                classNamePrefix="reactSelect"
-                menuPlacement="auto"
-              />
-            </div>
-          ))}
-          <div className="dirigeants__filter dirigeants__departments">
-            <label htmlFor="dirigeants-departements">
-              Départements des sièges
-            </label>
-            <Select
-              inputId="dirigeants-departements"
-              isMulti
-              isSearchable
-              isClearable
-              closeMenuOnSelect={false}
-              blurInputOnSelect={false}
-              options={vm.departments}
-              value={vm.selectedDepartments}
-              onChange={vm.changeDepartments}
-              placeholder="Code ou nom du département…"
-              noOptionsMessage={() => 'Aucun département trouvé'}
-              styles={departmentStyles}
-              classNamePrefix="reactSelect"
-              menuPlacement="auto"
-            />
-          </div>
-          <Button style="grey" onClick={vm.reset}>
-            Réinitialiser
-          </Button>
-          {vm.revenue === 'custom' && (
-            <form
-              className="dirigeants__range"
-              onSubmit={(event) => {
-                event.preventDefault();
-                vm.changeRevenue('custom');
-              }}
-            >
-              <label>
-                CA minimum (€)
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="2 000 000"
-                  value={vm.minimum}
-                  onChange={(e) => vm.setMinimum(e.target.value)}
-                  required
-                />
-              </label>
-              <label>
-                CA maximum (€)
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="5 000 000"
-                  value={vm.maximum}
-                  onChange={(e) => vm.setMaximum(e.target.value)}
-                  required
-                />
-              </label>
-              <Button type="submit" style="gradient" disabled={!vm.validRange}>
-                Appliquer
-              </Button>
-              <small role="status">
-                {!vm.validRange
-                  ? 'Renseignez deux montants positifs ou nuls, du plus petit au plus grand.'
-                  : vm.pendingRange
-                    ? 'Cliquez sur Appliquer pour actualiser les résultats.'
-                    : 'Bornes incluses'}
-              </small>
-            </form>
-          )}
-        </section>
+          Injecter
+        </Button>
+        <DirectoryFilters vm={vm} />
         {vm.error ? (
           <p role="alert">{vm.error}</p>
         ) : !vm.rows ? (
@@ -225,6 +134,40 @@ export function Directory() {
     </div>
   );
 }
+function DetailFields({
+  fields,
+}: {
+  fields: NonNullable<ReturnType<typeof useDirigeantDetail>['data']>['fields'];
+}) {
+  return (
+    <>
+      {fields.map(({ label, parts }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>
+            {parts.map(({ text, href, external }, index) => (
+              <span key={index}>
+                {index > 0 && ' · '}
+                {href ? (
+                  <a
+                    href={href}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noopener noreferrer' : undefined}
+                  >
+                    {text}
+                  </a>
+                ) : (
+                  text
+                )}
+              </span>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </>
+  );
+}
+
 export function Detail() {
   const { data, error, back } = useDirigeantDetail();
   return (
@@ -244,12 +187,24 @@ export function Detail() {
             <aside>
               <h1>{data.name}</h1>
               <dl>
-                {data.fields.map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
+                <DetailFields fields={data.fields} />
+                {data.sources.length > 0 && (
+                  <div>
+                    <dt>Sources</dt>
+                    <dd className="dirigeants__sources">
+                      {data.sources.map((href, index) => (
+                        <a
+                          key={href}
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Source {index + 1}
+                        </a>
+                      ))}
+                    </dd>
                   </div>
-                ))}
+                )}
               </dl>
             </aside>
             <section>
@@ -264,12 +219,7 @@ export function Detail() {
                   </h3>
                   <p>{e.role}</p>
                   <dl>
-                    {e.fields.map(([label, value]) => (
-                      <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
+                    <DetailFields fields={e.fields} />
                   </dl>
                 </article>
               ))}
@@ -279,5 +229,108 @@ export function Detail() {
       </main>
       <BackToTop />
     </div>
+  );
+}
+
+export function DirectoryFilters({
+  vm,
+}: {
+  vm: ReturnType<typeof useDirigeants>;
+}) {
+  return (
+    <section className="dirigeants__filters" aria-label="Recherche et filtres">
+      <label>
+        Recherche globale
+        <input
+          type="search"
+          maxLength={120}
+          placeholder="Nom, entreprise, SIREN, ville…"
+          value={vm.search}
+          onChange={(event) => vm.setSearch(event.target.value)}
+        />
+        <small>À partir de 3 caractères</small>
+      </label>
+      {vm.filters.map((filter) => (
+        <div key={filter.key} className="dirigeants__filter">
+          <label htmlFor={'dirigeants-' + filter.key}>{filter.label}</label>
+          <Select
+            inputId={'dirigeants-' + filter.key}
+            options={filter.options}
+            value={filter.selected}
+            onChange={(option) => filter.change(option?.value ?? '')}
+            styles={selectStyles}
+            isSearchable={false}
+            classNamePrefix="reactSelect"
+            menuPlacement="auto"
+          />
+        </div>
+      ))}
+      <div className="dirigeants__filter dirigeants__departments">
+        <label htmlFor="dirigeants-departements">{vm.departmentLabel}</label>
+        <Select
+          inputId="dirigeants-departements"
+          isMulti
+          isSearchable
+          isClearable
+          closeMenuOnSelect={false}
+          blurInputOnSelect={false}
+          options={vm.departments}
+          value={vm.selectedDepartments}
+          onChange={vm.changeDepartments}
+          placeholder="Code ou nom du département…"
+          noOptionsMessage={() => 'Aucun département trouvé'}
+          styles={departmentStyles}
+          classNamePrefix="reactSelect"
+          menuPlacement="auto"
+        />
+      </div>
+      <Button style="grey" onClick={vm.reset}>
+        Réinitialiser
+      </Button>
+      {vm.revenue === 'custom' && (
+        <form
+          className="dirigeants__range"
+          onSubmit={(event) => {
+            event.preventDefault();
+            vm.changeRevenue('custom');
+          }}
+        >
+          <label>
+            CA minimum (€)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="2 000 000"
+              value={vm.minimum}
+              onChange={(e) => vm.setMinimum(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            CA maximum (€)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="5 000 000"
+              value={vm.maximum}
+              onChange={(e) => vm.setMaximum(e.target.value)}
+              required
+            />
+          </label>
+          <Button type="submit" style="gradient" disabled={!vm.validRange}>
+            Appliquer
+          </Button>
+          <small role="status">
+            {!vm.validRange
+              ? 'Renseignez deux montants positifs ou nuls, du plus petit au plus grand.'
+              : vm.pendingRange
+                ? 'Cliquez sur Appliquer pour actualiser les résultats.'
+                : 'Bornes incluses'}
+          </small>
+        </form>
+      )}
+    </section>
   );
 }

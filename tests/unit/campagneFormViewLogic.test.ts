@@ -200,6 +200,7 @@ test('le payload campagne normalise les nombres modes et facturation tierce', ()
     budget: 2500,
     code_postal_maison_mere: undefined,
     code_postal_centre_prospection: null,
+    source_prospection: 'prospect',
     autoriser_mobile: false,
     siret: undefined,
     tva: undefined,
@@ -357,4 +358,11 @@ test('le formulaire conserve le tarif HT par compte client dans la configuration
   assert.equal(form.client_account_unit_price_ht, '52.75');
   assert.deepEqual(buildCampagnePayload({ ...form, client_account_unit_price_ht: '61,25' }).bon_commande_config?.client_account_billing,
     { unit_price_ht: 61.25 });
+});
+
+test('la base dirigeants reste indépendante de la variante du script', () => {
+  const form = buildCampagneFormState(createCampagne({source_prospection: 'dirigeant',type_campagne:'vente'}));
+  assert.equal(form.source_prospection, 'dirigeant');
+  assert.equal(buildCampagnePayload(form).source_prospection, 'dirigeant');
+  assert.equal(buildCampagnePayload({...form,source_prospection:'prospect'}).source_prospection, 'prospect');
 });

@@ -721,3 +721,48 @@ test('distingue les prestations partiellement et entièrement facturées', async
   await expect(full).toContainText('Entièrement réservé ou facturé');
   await expect(full.getByRole('button', { name: 'Ajouter cette ligne' })).toBeDisabled();
 });
+
+test('le lead dirigeant affiche la personne et ses historiques sans entreprise', async ({ page }) => {
+  const personal = {
+    ...lead, id_dirigeant: 31, id_campagne: 20, id_prospect: null, prospect: null,
+    commentaire_dirigeant: 'CA cumulé des entreprises : 3 400 000 €\nDate de naissance : 03/1980 (46 ans au rendez-vous)',
+    interlocuteur_role: 'Dirigeant', raison_sociale_snapshot: 'Ancienne entreprise',
+    source_telephone: 'standard', campagne: { ...lead.campagne, id_campagne: 20, nom_campagne: 'CORPORATE CONNECTION' },
+  };
+  await installApiRoute(page, async (route, req) => {
+    if (req.path === '/leads/501') await fulfillJson(route, apiSuccess(personal));
+    else if (req.path === '/leads/501/historique-dirigeant') await fulfillJson(route, apiSuccess({
+      appels: [{ id_appel: 901, agent: lead.agent, created_at: lead.created_at, statut_appel: 'rendez_vous_pris', duree_secondes: 120, notes: 'Appel personnel confirmé' }],
+      leads: [{ ...personal, id_lead: 500, notes: 'Premier échange individuel' }],
+      page: 1, total: 1, totalPages: 1,
+    }));
+    else if (req.path === '/documents-commerciaux/leads/501') await fulfillJson(route, apiSuccess([]));
+    else return false;
+    return true;
+  }, []);
+  await page.goto('/operations/commandes/details/501?mode=lead');
+  await expect(page.getByText('Rendez-vous avec le dirigeant')).toBeVisible();
+  await expect(page.getByText('Claire Durand').first()).toBeVisible();
+  await expect(page.getByText('Standard de contact')).toBeVisible();
+  await expect(page.getByText(/CA cumulé des entreprises.*3 400 000/)).toBeVisible();
+  await expect(page.getByText(/03\/1980.*46 ans/)).toBeVisible();
+  await expect(page.getByText('Appel personnel confirmé')).toBeVisible();
+  await expect(page.getByText(/Premier échange individuel/)).toBeVisible();
+  await expect(page.getByText(/Ancienne entreprise|Adresse du prospect|Siège de l’entreprise/)).toHaveCount(0);
+});
+
+test('la liste des rendez-vous dirigeants présente la personne et son téléphone', async ({page}) => {
+  await installApiRoute(page, async (route, req) => {
+    if (req.path === '/campagnes') await fulfillJson(route,apiSuccess([{...MMA_CAMPAIGN,id_campagne:20,nom_campagne:'Corporate Connection',source_prospection:'dirigeant'}]));
+    else if (req.path === '/leads/operations') await fulfillJson(route,{
+      ...apiSuccess([{...lead,id_campagne:20,id_dirigeant:31,id_prospect:null,prospect:null}]),
+      agents:[BOOKING_EMPLOYEE],pagination:{page:1,limit:20,total:1,totalPages:1}
+    });
+    else return false;
+    return true;
+  }, []);
+  await page.goto('/operations/commandes');
+  await expect(page.getByRole('columnheader',{name:'Dirigeant'})).toBeVisible();
+  await expect(page.getByRole('columnheader',{name:'5+ salariés'})).toHaveCount(0);
+  await expect(page.getByRole('row',{name:/Claire Durand.*0555443323/})).toBeVisible();
+});

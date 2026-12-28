@@ -96,13 +96,21 @@ export function useProspectInjectionPage() {
       setPage(1);
       setError("");
     });
-    void Promise.all([
-      getTargetingCatalog(campagneId),
-      getCampagneByIdService(campagneId),
-      getTargetings(campagneId),
-      getTargetingHistory(campagneId),
-    ])
-      .then(([available, campaign, rules, operations]) => {
+    void getCampagneByIdService(campagneId)
+      .then(async (campaign) => {
+        if (cancelled) return;
+        if (campaign.source_prospection === 'dirigeant') {
+          void navigate('/operations/prospects/dirigeants/inject', {
+            replace: true,
+            state: { campagneId, action: searchParams.get('action') },
+          });
+          return;
+        }
+        const [available, rules, operations] = await Promise.all([
+          getTargetingCatalog(campagneId),
+          getTargetings(campagneId),
+          getTargetingHistory(campagneId),
+        ]);
         if (!cancelled) {
           setCatalog(available);
           setCampagneNom(campaign.toJSON().nom_campagne);
@@ -122,7 +130,7 @@ export function useProspectInjectionPage() {
       cancelled = true;
       revision.current += 1;
     };
-  }, [campagneId]);
+  }, [campagneId, navigate, searchParams]);
   async function run(work: () => Promise<void>): Promise<void> {
     if (running.current) return;
     running.current = true;
